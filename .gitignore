@@ -21,6 +21,10 @@ art_src/
 # ===== 大型第三方工具（需要用的人自己下载）=====
 tools/vgmstream/
 
+# ===== Python 缓存 =====
+__pycache__/
+*.pyc
+
 # ===== 系统文件 =====
 Thumbs.db
 desktop.ini
