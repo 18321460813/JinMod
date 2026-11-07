@@ -1,0 +1,95 @@
+{
+ "scale": 1.5736,
+ "canvas": [
+  1333,
+  768
+ ],
+ "anims": {
+  "idle": {
+   "frames": 10,
+   "loop": true
+  },
+  "glove": {
+   "frames": 10,
+   "loop": false
+  },
+  "guard": {
+   "frames": 6,
+   "loop": false
+  },
+  "crouch": {
+   "frames": 6,
+   "loop": false
+  },
+  "hit": {
+   "frames": 6,
+   "loop": false
+  },
+  "victory": {
+   "frames": 9,
+   "loop": false
+  },
+  "overload": {
+   "frames": 11,
+   "loop": false
+  },
+  "attack": {
+   "frames": 6,
+   "loop": false
+  },
+  "death": {
+   "frames": 9,
+   "loop": false
+  }
+ },
+ "sole": {
+  "idle": [
+   666.0,
+   667.0,
+   667.0,
+   667.0,
+   666.0,
+   666.0,
+   667.0,
+   667.0,
+   666.0,
+   666.0
+  ],
+  "glove": [
+   666.0,
+   667.0,
+   667.0,
+   666.0,
+   666.0,
+   667.0,
+   667.0,
+   666.0,
+   666.0,
+   667.0
+  ],
+  "guard": [
+   666.5,
+   666.5,
+   666.5,
+   666.5,
+   666.5,
+   667.0
+  ],
+  "crouch": [
+   666.5,
+   666.0,
+   666.5,
+   666.0,
+   666.5,
+   666.5
+  ],
+  "hit": [
+   667.0,
+   666.5,
+   666.5,
+   666.5,
+   666.0,
+   666.5
+  ]
+ }
+}

@@ -1,0 +1,418 @@
+{
+  "PAEL": {
+    "cn": "佩尔",
+    "groups": [
+      {
+        "lines": [
+          {
+            "speaker": "佩尔",
+            "text": "[thinky_dots]在追寻你的执念吗......不要那么匆忙......[/thinky_dots]",
+            "flags": []
+          }
+        ]
+      },
+      {
+        "lines": [
+          {
+            "speaker": "佩尔",
+            "text": "[thinky_dots]还没找到那个人吗......\\n父亲或许会给你答案......[/thinky_dots]",
+            "flags": []
+          }
+        ]
+      },
+      {
+        "lines": [
+          {
+            "speaker": "佩尔",
+            "text": "[thinky_dots]收下这个吧......\\n或许会带给你平和........[/thinky_dots]",
+            "flags": []
+          }
+        ]
+      }
+    ]
+  },
+  "TANX": {
+    "cn": "坦克斯",
+    "groups": [
+      {
+        "lines": [
+          {
+            "speaker": "坦克斯",
+            "text": "[b]从未见过如此神奇的剑！[/b]",
+            "flags": []
+          }
+        ]
+      },
+      {
+        "lines": [
+          {
+            "speaker": "坦克斯",
+            "text": "[b]让我见识一下那把剑吧！与我一战！[/b]",
+            "flags": []
+          },
+          {
+            "speaker": "琴恩",
+            "text": "[i][font_size=22]琴恩头也不回地离开了。[/font_size][/i]",
+            "flags": []
+          },
+          {
+            "speaker": "坦克斯",
+            "text": "[b]真是扫兴......至少收下这个吧！[/b]",
+            "flags": []
+          }
+        ]
+      },
+      {
+        "lines": [
+          {
+            "speaker": "坦克斯",
+            "text": "[b]喂！你和我之间还有一场战斗呢！[/b]",
+            "flags": []
+          },
+          {
+            "speaker": "琴恩",
+            "text": "如果你阻碍我，我不介意也将你杀掉。",
+            "flags": []
+          },
+          {
+            "speaker": "坦克斯",
+            "text": "[b]战斗不是为了杀戮！[/b]",
+            "flags": []
+          }
+        ]
+      }
+    ]
+  },
+  "THE_ARCHITECT": {
+    "cn": "建筑师",
+    "groups": [
+      {
+        "lines": [
+          {
+            "speaker": "琴恩",
+            "text": "怎么才能找到尼桑？",
+            "flags": []
+          },
+          {
+            "speaker": "建筑师",
+            "text": "等你下次再见到我时......",
+            "flags": [
+              "攻击"
+            ]
+          },
+          {
+            "speaker": "",
+            "text": "琴恩（死亡）",
+            "flags": []
+          }
+        ]
+      },
+      {
+        "lines": [
+          {
+            "speaker": "琴恩",
+            "text": "尼桑到底在哪里？",
+            "flags": []
+          },
+          {
+            "speaker": "建筑师",
+            "text": "10天喊了36次尼桑9天骂了2次诺爱尔",
+            "flags": []
+          },
+          {
+            "speaker": "琴恩",
+            "text": "根本没有这样的尼桑！",
+            "flags": [
+              "攻击"
+            ]
+          },
+          {
+            "speaker": "建筑师",
+            "text": "你只是怕了。",
+            "flags": [
+              "攻击"
+            ]
+          },
+          {
+            "speaker": "",
+            "text": "琴恩（死亡）",
+            "flags": []
+          }
+        ]
+      },
+      {
+        "lines": [
+          {
+            "speaker": "琴恩",
+            "text": "别再推荐猎奇本子了，我一点都不想看。",
+            "flags": []
+          },
+          {
+            "speaker": "建筑师",
+            "text": "5顿饭吃了63个饺子4碗饭82碗面条",
+            "flags": []
+          },
+          {
+            "speaker": "琴恩",
+            "text": "死吧！",
+            "flags": [
+              "攻击"
+            ]
+          },
+          {
+            "speaker": "",
+            "text": "建筑师（攻击）",
+            "flags": []
+          },
+          {
+            "speaker": "",
+            "text": "琴恩（死亡）",
+            "flags": []
+          }
+        ]
+      }
+    ]
+  },
+  "OROBAS": {
+    "cn": "欧洛巴斯",
+    "groups": [
+      {
+        "lines": [
+          {
+            "speaker": "欧洛巴斯",
+            "text": "异乡人？迦具土？魔素？",
+            "flags": []
+          }
+        ]
+      },
+      {
+        "lines": [
+          {
+            "speaker": "欧洛巴斯",
+            "text": "寻找兄弟？杀死兄弟？杀人不对！！",
+            "flags": []
+          }
+        ]
+      },
+      {
+        "lines": [
+          {
+            "speaker": "欧洛巴斯",
+            "text": "还在寻找？不要暴力！！",
+            "flags": []
+          },
+          {
+            "speaker": "琴恩",
+            "text": "你不理解。",
+            "flags": []
+          },
+          {
+            "speaker": "欧洛巴斯",
+            "text": "或许谈谈？不要杀戮！！",
+            "flags": []
+          }
+        ]
+      }
+    ]
+  },
+  "NEOW": {
+    "cn": "涅奥",
+    "groups": [
+      {
+        "lines": [
+          {
+            "speaker": "涅奥",
+            "text": "[sine]...在.. 寻找.. ..什么.. [/sine]",
+            "flags": []
+          }
+        ]
+      },
+      {
+        "lines": [
+          {
+            "speaker": "涅奥",
+            "text": "[sine]...还在.. 寻找... ..吗...[/sine]",
+            "flags": []
+          },
+          {
+            "speaker": "琴恩",
+            "text": "知道最好告诉我。",
+            "flags": []
+          },
+          {
+            "speaker": "涅奥",
+            "text": "[sine]...去.. 塔顶.. ...吧...[/sine]",
+            "flags": []
+          }
+        ]
+      },
+      {
+        "lines": [
+          {
+            "speaker": "涅奥",
+            "text": "[sine]...至亲.. 也会... \\n...成为.. ...威胁...[/sine]",
+            "flags": []
+          }
+        ]
+      }
+    ]
+  },
+  "TEZCATARA": {
+    "cn": "特兹卡塔拉",
+    "groups": [
+      {
+        "lines": [
+          {
+            "speaker": "特兹卡塔拉",
+            "text": "啊呀呀！来自远方的客人！快进屋里来吧！",
+            "flags": []
+          }
+        ]
+      },
+      {
+        "lines": [
+          {
+            "speaker": "特兹卡塔拉",
+            "text": "你的寒冷不属于[jitter][b]自然[/b][/jitter]！快来屋里取暖吧！",
+            "flags": []
+          }
+        ]
+      },
+      {
+        "lines": [
+          {
+            "speaker": "特兹卡塔拉",
+            "text": "建筑师会告诉你答案吗？/n如果还没找到，不妨将他[jitter][b]杀掉[/b][/jitter]呢！",
+            "flags": []
+          }
+        ]
+      }
+    ]
+  },
+  "VAKUU": {
+    "cn": "瓦库",
+    "groups": [
+      {
+        "lines": [
+          {
+            "speaker": "瓦库",
+            "text": "我知道你在追寻什么！而我或许知道答案......",
+            "flags": []
+          }
+        ]
+      },
+      {
+        "lines": [
+          {
+            "speaker": "瓦库",
+            "text": "只需要签订这个契约......你所渴求的......",
+            "flags": []
+          }
+        ]
+      },
+      {
+        "lines": [
+          {
+            "speaker": "瓦库",
+            "text": "还是不为所动吗？",
+            "flags": []
+          },
+          {
+            "speaker": "琴恩",
+            "text": "我感受到了你的扭曲。",
+            "flags": []
+          },
+          {
+            "speaker": "瓦库",
+            "text": "至少......你还要这个。[i][font_size=22]瓦库笑着掏出几份契约。[/font_size][/i]",
+            "flags": []
+          }
+        ]
+      }
+    ]
+  },
+  "NONUPEIPE": {
+    "cn": "诺奴佩普",
+    "groups": [
+      {
+        "lines": [
+          {
+            "speaker": "诺奴佩普",
+            "text": "过来接受我的赐福吧，异世界的「英雄」。",
+            "flags": []
+          }
+        ]
+      },
+      {
+        "lines": [
+          {
+            "speaker": "诺奴佩普",
+            "text": "是什么人值得我们的「英雄」一次次地爬上来呢？",
+            "flags": []
+          }
+        ]
+      },
+      {
+        "lines": [
+          {
+            "speaker": "琴恩",
+            "text": "我需要你的力量。",
+            "flags": []
+          },
+          {
+            "speaker": "诺奴佩普",
+            "text": "我欣赏你......拿上这个杀死建筑师吧。",
+            "flags": []
+          }
+        ]
+      }
+    ]
+  },
+  "DARV": {
+    "cn": "达弗",
+    "groups": [
+      {
+        "lines": [
+          {
+            "speaker": "达弗",
+            "text": "新面孔啊......或许这个能让你适应这里的环境。",
+            "flags": []
+          }
+        ]
+      },
+      {
+        "lines": [
+          {
+            "speaker": "达弗",
+            "text": "异世界或有我所没见过的藏品？",
+            "flags": []
+          },
+          {
+            "speaker": "琴恩",
+            "text": "不关你的事。",
+            "flags": []
+          }
+        ]
+      },
+      {
+        "lines": [
+          {
+            "speaker": "达弗",
+            "text": "你手上的那把武器......我是说......",
+            "flags": []
+          },
+          {
+            "speaker": "琴恩",
+            "text": "......",
+            "flags": []
+          },
+          {
+            "speaker": "达弗",
+            "text": "算了，把这个拿去吧。",
+            "flags": []
+          }
+        ]
+      }
+    ]
+  }
+}

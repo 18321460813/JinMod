@@ -1,0 +1,36 @@
+using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
+using MegaCrit.Sts2.Core.Models.Powers;
+
+namespace JinMod.JinModCode.Cards;
+
+/// <summary>
+/// 能力（Power）型卡牌的模板。能力牌是卡池的必需品：
+/// 商店固定有 5 格角色卡位（攻击/攻击/技能/技能/能力），没有能力牌就会崩。
+/// 这张 1 费获得 2 点力量，升级后 3 点。用的是原版 StrengthPower，不需要自己写能力类。
+/// </summary>
+public class IronResolve : JinModCard
+{
+    public IronResolve() : base(1, CardType.Power, CardRarity.Uncommon, TargetType.Self)
+    {
+    }
+
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<StrengthPower>(2m)];
+
+    protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
+    {
+        await PowerCmd.Apply<StrengthPower>(
+            choiceContext,
+            Owner.Creature,
+            DynamicVars["StrengthPower"].BaseValue,
+            Owner.Creature,
+            this);
+    }
+
+    protected override void OnUpgrade()
+    {
+        DynamicVars["StrengthPower"].UpgradeValueBy(1m);
+    }
+}

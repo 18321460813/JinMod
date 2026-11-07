@@ -1,0 +1,156 @@
+using System.Text.Json;
+using Godot;
+
+namespace JinMod.JinModCode.Visuals;
+
+/// <summary>位置微调（画布像素）：X 正数向右，Y 正数向下。</summary>
+public sealed class AnimOffset
+{
+    public float X { get; set; }
+    public float Y { get; set; }
+}
+
+/// <summary>
+/// 立绘的可调参数。优先读 mods\JinMod\visuals.json，读不到就用默认值并自动生成一份。
+/// 修改后需要完全退出游戏再启动才生效。
+/// </summary>
+public sealed class JinVisualSettings
+{
+    public float SizeMultiplier { get; set; } = 1.15f;
+    public float YOffset { get; set; } = 0f;
+
+    /// <summary>true = 朝右（面向敌人）。</summary>
+    public bool FlipHorizontal { get; set; } = false;
+
+    public float IdleFps { get; set; } = 8f;
+    public float GloveFps { get; set; } = 8f;
+    public float GuardFps { get; set; } = 14f;
+    public float HitFps { get; set; } = 14f;
+    public float VictoryFps { get; set; } = 8f;
+    public float OverloadFps { get; set; } = 12f;
+    public float AttackFps { get; set; } = 16f;
+    public float DeathFps { get; set; } = 10f;
+
+    /// <summary>站立多久后播放一次整理手套（秒）。</summary>
+    public float GloveInterval { get; set; } = 9f;
+
+    /// <summary>摆动补偿：0 = 不补偿；1 = 完全抵消身体摆动。</summary>
+    public float SwayBlend { get; set; } = 0f;
+
+    /// <summary>整个动作的微调（覆盖该动作所有帧）。</summary>
+    public Dictionary<string, AnimOffset> AnimOffsets { get; set; } = DefaultAnimOffsets();
+
+    /// <summary>
+    /// 每个动作的缩放倍率（1.0 = 默认）。用来单独放大/缩小某个动作，
+    /// 不影响其它动作。缺省键 = 1.0。
+    /// </summary>
+    public Dictionary<string, float> AnimScales { get; set; } = DefaultAnimScales();
+
+    /// <summary>
+    /// 逐帧微调：每个动作对应一个数组，第 i 个元素是第 i 帧的偏移。
+    /// 数组长度可以少于帧数（缺的按 0 处理）。
+    /// </summary>
+    public Dictionary<string, List<AnimOffset>> FrameOffsets { get; set; } = DefaultFrameOffsets();
+
+
+    // ---------- 默认值（与当前 visuals.json 一致，缺少配置文件时兜底） ----------
+
+    private static AnimOffset O(float x, float y) => new() { X = x, Y = y };
+
+    private static List<AnimOffset> Zeros(int n)
+    {
+        var list = new List<AnimOffset>(n);
+        for (int i = 0; i < n; i++) list.Add(O(0f, 0f));
+        return list;
+    }
+
+    private static Dictionary<string, float> DefaultAnimScales() => new()
+    {
+        ["idle"] = 1f,
+        ["glove"] = 1f,
+        ["guard"] = 1f,
+        ["crouch"] = 1f,
+        ["hit"] = 1f,
+        ["victory"] = 1f,
+        ["overload"] = 1.1f,
+        ["attack"] = 1f,
+    };
+
+    private static Dictionary<string, AnimOffset> DefaultAnimOffsets() => new()
+    {
+        ["idle"] = O(0f, 0f),
+        ["glove"] = O(0f, 0f),
+        ["guard"] = O(-10f, 0f),
+        ["crouch"] = O(-80f, 4f),
+        ["hit"] = O(-200f, 0f),
+        ["victory"] = O(0f, 0f),
+        ["overload"] = O(-100f, 0f),
+        ["attack"] = O(0f, 0f),
+    };
+
+    private static Dictionary<string, List<AnimOffset>> DefaultFrameOffsets() => new()
+    {
+        ["idle"] = Zeros(10),
+        ["glove"] = Zeros(10),
+        ["guard"] = Zeros(6),
+        ["crouch"] = new List<AnimOffset> { O(-15f, 5f), O(5f, 35f), O(0f, 40f), O(0f, 40f), O(0f, 40f), O(-10f, 45f) },
+        ["hit"] = new List<AnimOffset> { O(200f, 0f), O(0f, 0f), O(0f, 0f), O(0f, 0f), O(0f, 0f), O(0f, 0f) },
+        ["victory"] = Zeros(9),
+        ["overload"] = Zeros(11),
+        ["attack"] = Zeros(6),
+    };
+
+    /// <summary>取某个动作的缩放倍率（缺省 1.0）。</summary>
+    public float ScaleFor(string anim)
+        => AnimScales.TryGetValue(anim, out float s) && s > 0.01f ? s : 1f;
+
+    public AnimOffset OffsetFor(string anim, int frame)
+    {
+        float x = 0f, y = 0f;
+
+        if (AnimOffsets.TryGetValue(anim, out AnimOffset? a) && a != null)
+        {
+            x += a.X;
+            y += a.Y;
+        }
+
+        if (FrameOffsets.TryGetValue(anim, out List<AnimOffset>? list)
+            && list != null
+            && frame >= 0
+            && frame < list.Count
+            && list[frame] != null)
+        {
+            x += list[frame].X;
+            y += list[frame].Y;
+        }
+
+        return new AnimOffset { X = x, Y = y };
+    }
+
+    public static JinVisualSettings Load()
+    {
+        string dir = Path.GetDirectoryName(typeof(JinVisualSettings).Assembly.Location) ?? ".";
+        string path = Path.Combine(dir, "visuals.json");
+
+        try
+        {
+            if (File.Exists(path))
+            {
+                string json = File.ReadAllText(path);
+                JinVisualSettings? loaded = JsonSerializer.Deserialize<JinVisualSettings>(
+                    json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                if (loaded != null)
+                {
+                    MainFile.Logger.Info($"[JinMod] 读取 visuals.json：大小x{loaded.SizeMultiplier} 摆动补偿{loaded.SwayBlend} 逐帧微调{loaded.FrameOffsets.Count}组");
+                    return loaded;
+                }
+            }
+        }
+        catch (Exception e)
+        {
+            MainFile.Logger.Warn($"[JinMod] 读取 visuals.json 失败（用默认值）：{e.Message}");
+        }
+
+        return new JinVisualSettings();
+    }
+}

@@ -1,0 +1,16 @@
+{
+  "JINMOD-JIN_MOD.title": "Jin Kisaragi",
+  "JINMOD-JIN_MOD.titleObject": "Jin Kisaragi",
+  "JINMOD-JIN_MOD.description": "[gold]Jin Kisaragi[/gold]\nA \"hero\" from Kagutsuchi.\nHe wields the Yuki-onna to freeze and cut down all who stand in his way.",
+  "JINMOD-JIN_MOD.pronounSubject": "they",
+  "JINMOD-JIN_MOD.pronounObject": "them",
+  "JINMOD-JIN_MOD.pronounPossessive": "theirs",
+  "JINMOD-JIN_MOD.possessiveAdjective": "their",
+  "JINMOD-JIN_MOD.goldMonologue": "...",
+  "JINMOD-JIN_MOD.eventDeathPrevention": "...",
+  "JINMOD-JIN_MOD.aromaPrinciple": "...",
+  "JINMOD-JIN_MOD.cardsModifierTitle": "JinMod Cards",
+  "JINMOD-JIN_MOD.cardsModifierDescription": "JinMod's cards now appear in rewards and shops.",
+  "JINMOD-JIN_MOD.banter.alive.endTurnPing": "...",
+  "JINMOD-JIN_MOD.banter.dead.endTurnPing": "..."
+}

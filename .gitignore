@@ -1,0 +1,27 @@
+# ===== 构建产物 / 编辑器缓存（不进仓库）=====
+.godot/
+bin/
+obj/
+publish/
+.vs/
+.idea/
+*.user
+*.suo
+
+# ===== 机器相关配置（每人自己建，不提交）=====
+local.props
+
+# ===== 打包与备份产物 =====
+dist/
+backup/
+
+# ===== 参考素材（体积太大，用网盘/共享盘同步，不进 Git）=====
+art_src/
+
+# ===== 大型第三方工具（需要用的人自己下载）=====
+tools/vgmstream/
+
+# ===== 系统文件 =====
+Thumbs.db
+desktop.ini
+.DS_Store

@@ -1,0 +1,11 @@
+import io
+src = io.open(r"C:\dev\JinMod\tools\make_overload_frames.py", encoding="utf-8").read()
+src = src.replace('FRAME_COUNT = 11', 'FRAME_COUNT = 6')
+src = src.replace('PREFIX = "jn333"', 'PREFIX = "jn200"')
+src = src.replace('"""生成「超载」动作帧（jn333 前 11 帧，站姿超载）。', '"""生成「轻攻击」动作帧（jn200 全部 6 帧）。')
+src = src.replace('f"overload_{i:02d}.png"', 'f"attack_{i:02d}.png"')
+src = src.replace('["overload"]', '["attack"]')
+src = src.replace('offs["overload"]', 'offs["attack"]')
+src = src.replace('print(f"  overload_{i:02d}.png', 'print(f"  attack_{i:02d}.png')
+io.open(r"C:\dev\JinMod\tools\make_attack_frames.py", "w", encoding="utf-8", newline="").write(src)
+print("attack generator created")

@@ -1,0 +1,16 @@
+{
+  "JINMOD-JIN_MOD.title": "如月琴恩",
+  "JINMOD-JIN_MOD.titleObject": "如月琴恩",
+  "JINMOD-JIN_MOD.description": "[gold]如月琴恩[/gold]\n一位来自迦具土的「英雄」。\n使用雪女，冻结并斩杀一切阻碍他的敌人。",
+  "JINMOD-JIN_MOD.pronounSubject": "他",
+  "JINMOD-JIN_MOD.pronounObject": "他",
+  "JINMOD-JIN_MOD.pronounPossessive": "他的",
+  "JINMOD-JIN_MOD.possessiveAdjective": "他的",
+  "JINMOD-JIN_MOD.goldMonologue": "……",
+  "JINMOD-JIN_MOD.eventDeathPrevention": "……",
+  "JINMOD-JIN_MOD.aromaPrinciple": "……",
+  "JINMOD-JIN_MOD.cardsModifierTitle": "如月琴恩 卡牌",
+  "JINMOD-JIN_MOD.cardsModifierDescription": "如月琴恩 的卡牌现在会出现在奖励和商店中。",
+  "JINMOD-JIN_MOD.banter.alive.endTurnPing": "……",
+  "JINMOD-JIN_MOD.banter.dead.endTurnPing": "……"
+}

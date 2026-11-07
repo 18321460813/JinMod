@@ -1,0 +1,10 @@
+{
+  "JINMOD_STANCE.title": "Stance",
+  "JINMOD_STANCE.description": "Triggers this extra effect while an enemy intends to attack.",
+  "JINMOD_OVERLOAD.title": "Overload",
+  "JINMOD_OVERLOAD.description": "Loses 1 stack at the end of each turn. While active, gain 2 Strength, then lose it when Overload ends. Some cards trigger their \"Overload:\" effects while Overloaded.",
+  "JINMOD_CHILL.title": "Chill",
+  "JINMOD_CHILL.description": "When Chill reaches the threshold, it becomes 1 Freeze, making that enemy skip its next turn, then Chill is cleared and the threshold increases by 1. Initial threshold is 2.",
+  "JINMOD_FREEZE.title": "Freeze",
+  "JINMOD_FREEZE.description": "That enemy skips its next turn. If the enemy was already going to be stunned, Freeze is not consumed and remains for later."
+}
