@@ -41,6 +41,18 @@ public partial class JinAnimatedBody : Node2D
     private int _lastHp = -1;
     private int _lastBlock = -1;
 
+    /// <summary>每个动作自己的画布高度（见 anims.json 的 canvas 字段）。默认动作没有记录，用基准画布。</summary>
+    private readonly Dictionary<string, float> _animCanvasH = [];
+
+    /// <summary>每个动作自己的画布宽度（见 anims.json 的 canvas 字段）。</summary>
+    private readonly Dictionary<string, float> _animCanvasW = [];
+
+    /// <summary>每个动作显式指定的竖直修正（见 anims.json 的 y_offset）。</summary>
+    private readonly Dictionary<string, float> _animYOffset = [];
+
+    private float _baseCanvasH;
+    private float _baseCanvasW;
+
     public float TargetHeight { get; set; } = 320f;
     public Creature? Entity { get; set; }
 
@@ -48,6 +60,7 @@ public partial class JinAnimatedBody : Node2D
     {
         _cfg = JinVisualSettings.Load();
         LoadOffsets();
+        LoadAnimMeta();
 
         SpriteFrames? frames = BuildFrames();
         if (frames == null)
@@ -68,6 +81,8 @@ public partial class JinAnimatedBody : Node2D
 
         Texture2D first = frames.GetFrameTexture("idle", 0);
         Vector2 size = first.GetSize();
+        _baseCanvasH = size.Y;
+        _baseCanvasW = size.X;
         _baseOffset = new Vector2(-size.X / 2f, -size.Y + _cfg.YOffset);
 
         float scale = TargetHeight > 0
@@ -109,6 +124,53 @@ public partial class JinAnimatedBody : Node2D
         catch (Exception e)
         {
             MainFile.Logger.Warn($"[JinMod] 读取偏移表失败：{e.Message}");
+        }
+    }
+
+    /// <summary>
+    /// 读取 anims.json 里每个动作自己的画布高度 / 竖直修正。
+    ///
+    /// 有些动作（如冻牙冰刃）的姿势更高，切帧时画布被加高了（1333x1088 / 1333x1184）。
+    /// 如果不管，纹理会以左下角对齐到基准画布，导致整个人向下偏 320 / 416 像素。
+    /// 这里把画布高度差补回去，让所有动作的「脚底」都落在同一条线上。
+    /// </summary>
+    private void LoadAnimMeta()
+    {
+        const string path = FrameDir + "anims.json";
+        try
+        {
+            if (!ResourceLoader.Exists(path)) return;
+            using var file = Godot.FileAccess.Open(path, Godot.FileAccess.ModeFlags.Read);
+            if (file == null) return;
+
+            using var doc = JsonDocument.Parse(file.GetAsText());
+            if (!doc.RootElement.TryGetProperty("anims", out JsonElement anims)) return;
+
+            foreach (JsonProperty anim in anims.EnumerateObject())
+            {
+                JsonElement v = anim.Value;
+                if (v.ValueKind != JsonValueKind.Object) continue;
+
+                if (v.TryGetProperty("canvas", out JsonElement canvas)
+                    && canvas.ValueKind == JsonValueKind.Array
+                    && canvas.GetArrayLength() >= 2)
+                {
+                    _animCanvasW[anim.Name] = (float)canvas[0].GetDouble();
+                    _animCanvasH[anim.Name] = (float)canvas[1].GetDouble();
+                }
+
+                if (v.TryGetProperty("y_offset", out JsonElement yo)
+                    && yo.ValueKind == JsonValueKind.Number)
+                {
+                    _animYOffset[anim.Name] = (float)yo.GetDouble();
+                }
+            }
+
+            MainFile.Logger.Info($"[JinMod] 动作画布信息：{_animCanvasH.Count} 条 canvas，{_animYOffset.Count} 条 y_offset");
+        }
+        catch (Exception e)
+        {
+            MainFile.Logger.Warn($"[JinMod] 读取 anims.json 失败：{e.Message}");
         }
     }
 
@@ -357,9 +419,28 @@ public partial class JinAnimatedBody : Node2D
         }
 
         float flip = _cfg.FlipHorizontal ? -1f : 1f;
+
+        // 该动作自己的画布尺寸修正：把脚底和人物中心重新对齐到基准画布
+        float canvasFixY = 0f;
+        if (_animYOffset.TryGetValue(anim, out float yOffset))
+        {
+            canvasFixY = yOffset;
+        }
+        else if (_animCanvasH.TryGetValue(anim, out float h) && _baseCanvasH > 0f)
+        {
+            canvasFixY = -(h - _baseCanvasH);
+        }
+
+        float baseX = _baseOffset.X;
+        if (_animCanvasW.TryGetValue(anim, out float w) && _baseCanvasW > 0f && w != _baseCanvasW)
+        {
+            // 画布宽度不同 → 按自己的宽度重新水平居中，避免横向跑偏
+            baseX = -w / 2f;
+        }
+
         _sprite.Offset = new Vector2(
-            _baseOffset.X + extra.X * flip - sway,
-            _baseOffset.Y + extra.Y);
+            baseX + extra.X * flip - sway,
+            _baseOffset.Y + canvasFixY + extra.Y);
     }
 
     /// <summary>调试：立即播放某个动作。</summary>
