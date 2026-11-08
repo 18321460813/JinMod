@@ -22,7 +22,7 @@
   "JINMOD-DAMAGE_CORRECTION_RESTORE_POWER.smartDescription": "At end of turn, gain {Amount} Strength.",
   "JINMOD-BLADE_DRAW_GUARD_POWER.title": "Blade-Draw Guard",
   "JINMOD-BLADE_DRAW_GUARD_POWER.description": "Your Attack cards gain: Stance - deal damage to a random enemy.",
-  "JINMOD-BLADE_DRAW_GUARD_POWER.smartDescription": "Your Attack cards gain: Stance - deal {StanceDamage} damage to a random enemy.",
+  "JINMOD-BLADE_DRAW_GUARD_POWER.smartDescription": "Stance: deal an additional {StanceDamage} damage to a random enemy {Amount} time(s).",
   "JINMOD-BITTER_COLD_POWER.title": "Bitter Cold",
   "JINMOD-BITTER_COLD_POWER.description": "Whenever an enemy is Frozen, apply Vulnerable to ALL enemies.",
   "JINMOD-BITTER_COLD_POWER.smartDescription": "Whenever an enemy is Frozen, apply {VulnerablePower} Vulnerable to ALL enemies.",

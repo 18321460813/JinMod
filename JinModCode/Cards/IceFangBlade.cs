@@ -27,7 +27,13 @@ public class IceFangBlade : JinModCard
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [OverloadMechanics.CreateTip(), ChillMechanics.CreateTip(), FreezeMechanics.CreateTip()];
 
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(16m, ValueProp.Move)];
+    // 超载那段的伤害也用变量，卡面才会随力量/易伤变色
+    protected override IEnumerable<DynamicVar> CanonicalVars =>
+    [
+        new DamageVar(16m, ValueProp.Move),
+        new DamageVar("OverloadDamage", OverloadDamage, ValueProp.Move),
+        new DynamicVar("OverloadHits", OverloadHits),
+    ];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
@@ -46,9 +52,10 @@ public class IceFangBlade : JinModCard
 
         if (!OverloadMechanics.IsOverloaded(Owner.Creature)) return;
 
-        for (int i = 0; i < OverloadHits; i++)
+        int overloadHits = (int)DynamicVars["OverloadHits"].BaseValue;
+        for (int i = 0; i < overloadHits; i++)
         {
-            await DamageCmd.Attack(OverloadDamage)
+            await DamageCmd.Attack(DynamicVars["OverloadDamage"].BaseValue)
                 .FromCard(this, cardPlay)
                 .TargetingRandomOpponents(CombatState)
                 .Execute(choiceContext);

@@ -3,7 +3,6 @@ using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
-using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.ValueProps;
 using JinMod.JinModCode.Mechanics;
 using JinMod.JinModCode.Powers;
@@ -12,7 +11,9 @@ namespace JinMod.JinModCode.Cards;
 
 /// <summary>
 /// 拔刀格挡。1 费能力，罕见。
-/// 你的攻击牌获得「当身：对随机敌人造成 4(6) 点伤害」。
+/// 令所有攻击牌获得「当身：额外对随机敌人造成 4 点伤害 1 次」。
+/// 打出多张时次数叠加（4 点伤害 X 次），而不是把伤害叠成 4X。
+/// 升级：费用变为 0。
 /// </summary>
 public class BladeDrawGuard : JinModCard
 {
@@ -38,6 +39,7 @@ public class BladeDrawGuard : JinModCard
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Damage.UpgradeValueBy(2m);
+        // 升级只降费，伤害固定 4
+        EnergyCost.UpgradeBy(-1);
     }
 }

@@ -22,7 +22,7 @@
   "JINMOD-DAMAGE_CORRECTION_RESTORE_POWER.smartDescription": "回合结束时，获得{Amount}点力量。",
   "JINMOD-BLADE_DRAW_GUARD_POWER.title": "拔刀格挡",
   "JINMOD-BLADE_DRAW_GUARD_POWER.description": "你的攻击牌获得：当身 - 对随机敌人造成伤害。",
-  "JINMOD-BLADE_DRAW_GUARD_POWER.smartDescription": "你的攻击牌获得：当身 - 对随机敌人造成{StanceDamage}点伤害。",
+  "JINMOD-BLADE_DRAW_GUARD_POWER.smartDescription": "当身：额外对随机敌人造成{StanceDamage}点伤害{Amount}次。",
   "JINMOD-BITTER_COLD_POWER.title": "酷寒",
   "JINMOD-BITTER_COLD_POWER.description": "当一名敌人被冻结时，给予所有敌人易伤。",
   "JINMOD-BITTER_COLD_POWER.smartDescription": "当一名敌人被冻结时，给予所有敌人{VulnerablePower}层易伤。",

@@ -1,7 +1,9 @@
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models.Powers;
+using MegaCrit.Sts2.Core.ValueProps;
 using JinMod.JinModCode.Mechanics;
 using JinMod.JinModCode.Powers;
 using MegaCrit.Sts2.Core.HoverTips;
@@ -32,6 +34,14 @@ public class VoidSnowstorm : JinModCard
 
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
 
+    // 用变量而不是写死数字，卡面才会随力量/易伤变色（和普通伤害一样）
+    protected override IEnumerable<DynamicVar> CanonicalVars =>
+    [
+        new DamageVar("BigDamage", BigDamage, ValueProp.Move),
+        new DamageVar("SmallDamage", SmallDamage, ValueProp.Move),
+        new DynamicVar("SmallHits", SmallHits),
+    ];
+
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         // 热气值25：不够就什么也不发生
@@ -43,7 +53,7 @@ public class VoidSnowstorm : JinModCard
         if (!StanceMechanics.IsActive(CombatState)) return;
 
         // 当身：额外 15 点群体伤害
-        await DamageCmd.Attack(BigDamage)
+        await DamageCmd.Attack(DynamicVars["BigDamage"].BaseValue)
             .FromCard(this, cardPlay)
             .TargetingAllOpponents(CombatState!)
             .Execute(choiceContext);
@@ -51,9 +61,10 @@ public class VoidSnowstorm : JinModCard
         if (!OverloadMechanics.IsOverloaded(Owner.Creature)) return;
 
         // 当身 + 超载：额外 4 段 1 点群体伤害（叠加）
-        for (int i = 0; i < SmallHits; i++)
+        int hits = (int)DynamicVars["SmallHits"].BaseValue;
+        for (int i = 0; i < hits; i++)
         {
-            await DamageCmd.Attack(SmallDamage)
+            await DamageCmd.Attack(DynamicVars["SmallDamage"].BaseValue)
                 .FromCard(this, cardPlay)
                 .TargetingAllOpponents(CombatState!)
                 .Execute(choiceContext);

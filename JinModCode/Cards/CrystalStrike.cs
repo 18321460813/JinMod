@@ -23,6 +23,12 @@ public class CrystalStrike : JinModCard
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [ChillMechanics.CreateTip(), FreezeMechanics.CreateTip()];
 
+    /// <summary>
+    /// 条件满足时卡牌冒金光：本回合已经给过冰寒 → 突晶击会攻击 2(3) 次。
+    /// </summary>
+    protected override bool ShouldGlowGoldInternal
+        => Owner?.Creature?.HasPower<ChillGivenThisTurnPower>() ?? false;
+
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         new DamageVar(DamagePerHit, ValueProp.Move),
