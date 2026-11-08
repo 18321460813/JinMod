@@ -40,6 +40,33 @@
   "death": {
    "frames": 9,
    "loop": false
+  },
+  "ice_fang_blade": {
+   "frames": 27,
+   "loop": false,
+   "fps": 20.0,
+   "canvas": [
+    1333,
+    1088
+   ],
+   "y_offset": -320,
+   "sources": [
+    "冻牙冰刃/jn430 x27"
+   ]
+  },
+  "ice_fang_blade_od": {
+   "frames": 52,
+   "loop": false,
+   "fps": 20.0,
+   "canvas": [
+    1333,
+    1184
+   ],
+   "y_offset": -416,
+   "sources": [
+    "冻牙冰刃/jn430 x25",
+    "冻牙冰刃OD/jn330 x27"
+   ]
   }
  },
  "sole": {
