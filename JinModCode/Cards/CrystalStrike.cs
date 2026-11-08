@@ -25,9 +25,11 @@ public class CrystalStrike : JinModCard
 
     /// <summary>
     /// 条件满足时卡牌冒金光：本回合已经给过冰寒 → 突晶击会攻击 2(3) 次。
+    /// 基类还会处理「当身 / 超载」的金光。
     /// </summary>
     protected override bool ShouldGlowGoldInternal
-        => Owner?.Creature?.HasPower<ChillGivenThisTurnPower>() ?? false;
+        => base.ShouldGlowGoldInternal
+           || (Owner?.Creature?.HasPower<ChillGivenThisTurnPower>() ?? false);
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
