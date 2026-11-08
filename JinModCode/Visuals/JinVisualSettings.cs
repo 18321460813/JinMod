@@ -31,6 +31,12 @@ public sealed class JinVisualSettings
     public float AttackFps { get; set; } = 16f;
     public float DeathFps { get; set; } = 10f;
 
+    /// <summary>卡牌专属动作：冻牙冰刃。</summary>
+    public float IceFangBladeFps { get; set; } = 20f;
+
+    /// <summary>卡牌专属动作：冻牙冰刃（触发超载时的版本）。</summary>
+    public float IceFangBladeOdFps { get; set; } = 20f;
+
     /// <summary>站立多久后播放一次整理手套（秒）。</summary>
     public float GloveInterval { get; set; } = 9f;
 
@@ -74,6 +80,8 @@ public sealed class JinVisualSettings
         ["victory"] = 1f,
         ["overload"] = 1.1f,
         ["attack"] = 1f,
+        ["ice_fang_blade"] = 1f,
+        ["ice_fang_blade_od"] = 1f,
     };
 
     private static Dictionary<string, AnimOffset> DefaultAnimOffsets() => new()
@@ -86,6 +94,10 @@ public sealed class JinVisualSettings
         ["victory"] = O(0f, 0f),
         ["overload"] = O(-100f, 0f),
         ["attack"] = O(0f, 0f),
+        // 冻牙冰刃的帧比标准画布高 320（冰弧冲到头顶以上），靠这个 Y 把整张图按回地面
+        ["ice_fang_blade"] = O(0f, -320f),
+        // 超载版更高：1333x1184（普通版前 25 帧 + 超载专用 27 帧，绿冰弧冲到更高）
+        ["ice_fang_blade_od"] = O(0f, -416f),
     };
 
     private static Dictionary<string, List<AnimOffset>> DefaultFrameOffsets() => new()
@@ -98,6 +110,8 @@ public sealed class JinVisualSettings
         ["victory"] = Zeros(9),
         ["overload"] = Zeros(11),
         ["attack"] = Zeros(6),
+        ["ice_fang_blade"] = Zeros(27),
+        ["ice_fang_blade_od"] = Zeros(52),
     };
 
     /// <summary>取某个动作的缩放倍率（缺省 1.0）。</summary>

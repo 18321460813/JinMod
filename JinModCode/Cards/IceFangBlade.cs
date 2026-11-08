@@ -5,6 +5,7 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.ValueProps;
 using JinMod.JinModCode.Mechanics;
 using JinMod.JinModCode.Powers;
+using JinMod.JinModCode.Visuals;
 using MegaCrit.Sts2.Core.HoverTips;
 
 namespace JinMod.JinModCode.Cards;
@@ -35,10 +36,19 @@ public class IceFangBlade : JinModCard
         new DynamicVar("OverloadHits", OverloadHits),
     ];
 
+    private static void PlayIceFangAnim(bool overloaded)
+    {
+        try { JinAnimatedBody.Active?.PlayIceFangBlade(overloaded); } catch { }
+    }
+
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         if (!await HeatMechanics.TrySpendHeat(choiceContext, Owner.Creature, HeatCost, this)) return;
         if (CombatState == null) return;
+
+        // 超载版动作要在出招前就判定好：触发超载 = 换一套更长的演出
+        bool overloaded = OverloadMechanics.IsOverloaded(Owner.Creature);
+        PlayIceFangAnim(overloaded);
 
         await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
             .FromCard(this, cardPlay)
@@ -50,7 +60,7 @@ public class IceFangBlade : JinModCard
             await ChillMechanics.GainChill(choiceContext, enemy, ChillLayers, Owner.Creature, this);
         }
 
-        if (!OverloadMechanics.IsOverloaded(Owner.Creature)) return;
+        if (!overloaded) return;
 
         int overloadHits = (int)DynamicVars["OverloadHits"].BaseValue;
         for (int i = 0; i < overloadHits; i++)

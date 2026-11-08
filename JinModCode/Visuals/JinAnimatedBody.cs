@@ -19,9 +19,11 @@ public partial class JinAnimatedBody : Node2D
     {
         ["idle"] = 10, ["glove"] = 10, ["guard"] = 6, ["crouch"] = 6, ["hit"] = 6,
         ["victory"] = 9, ["overload"] = 11, ["attack"] = 6, ["death"] = 13,
+        ["ice_fang_blade"] = 27,
+        ["ice_fang_blade_od"] = 52,
     };
 
-    private static readonly string[] OneShots = ["glove", "guard", "crouch", "hit", "victory", "overload", "attack", "death"];
+    private static readonly string[] OneShots = ["glove", "guard", "crouch", "hit", "victory", "overload", "attack", "death", "ice_fang_blade", "ice_fang_blade_od"];
     private static readonly string[] Guards = ["guard", "crouch"];
 
     /// <summary>当前场景中的立绘实例（调试指令用）。</summary>
@@ -124,6 +126,8 @@ public partial class JinAnimatedBody : Node2D
                 "victory" => _cfg.VictoryFps,
                 "overload" => _cfg.OverloadFps,
                 "attack" => _cfg.AttackFps,
+                "ice_fang_blade" => _cfg.IceFangBladeFps,
+                "ice_fang_blade_od" => _cfg.IceFangBladeOdFps,
                 "death" => _cfg.DeathFps,
                 _ => _cfg.GuardFps,
             };
@@ -268,13 +272,33 @@ public partial class JinAnimatedBody : Node2D
 
     private double _lastAttackAt = -999;
 
+    /// <summary>卡牌专属动作演到什么时候（秒）。这之前不播通用攻击动作，免得把专属动作顶掉。</summary>
+    private double _cardAnimUntil;
+
     /// <summary>轻攻击动作（攻击牌造成伤害时触发，带 0.15s 防抖）。</summary>
     public void PlayAttack()
     {
         double now = Time.GetTicksMsec() / 1000.0;
+        if (now < _cardAnimUntil) return;
         if (now - _lastAttackAt < 0.15) return;
         _lastAttackAt = now;
         PlayOnce("attack", restart: true);
+    }
+
+    /// <summary>
+    /// 卡牌专属动作（冻牙冰刃）：打这张牌时播它自己的动作。
+    /// overload = 这张牌触发了超载 → 换成超载版（普通版前 25 帧 + 超载专用 27 帧）。
+    /// 演出期间通用攻击动作让位，播完自动回待机。
+    /// </summary>
+    public void PlayIceFangBlade(bool overload = false)
+    {
+        string anim = overload ? "ice_fang_blade_od" : "ice_fang_blade";
+        double now = Time.GetTicksMsec() / 1000.0;
+        int frames = FrameCount(anim);
+        float fps = overload ? _cfg.IceFangBladeOdFps : _cfg.IceFangBladeFps;
+        if (fps < 0.1f) fps = 20f;
+        _cardAnimUntil = now + frames / fps;
+        PlayOnce(anim, restart: true);
     }
 
     /// <summary>超载动作（打出超载绝刀时触发）。</summary>

@@ -14,11 +14,13 @@ namespace JinMod.JinModCode.Console;
 ///   jinanim guard         站姿防御
 ///   jinanim crouch        蹲姿防御
 ///   jinanim hit           受击
+///   jinanim ice_fang_blade  卡牌「冻牙冰刃」的专属动作
+///   jinanim ice_fang_blade_od  冻牙冰刃触发超载时的动作（普通版前 25 帧 + 超载 27 帧）
 ///   jinanim on / off      显示/隐藏自定义立绘（对比原版占位）
 /// </summary>
 public class JinAnimConsoleCmd : AbstractConsoleCmd
 {
-    private static readonly string[] Actions = ["idle", "glove", "guard", "crouch", "hit", "victory", "overload", "attack", "death"];
+    private static readonly string[] Actions = ["idle", "glove", "guard", "crouch", "hit", "victory", "overload", "attack", "death", "ice_fang_blade", "ice_fang_blade_od"];
 
     public override string CmdName => "jinanim";
 
