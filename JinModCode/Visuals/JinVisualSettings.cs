@@ -94,10 +94,11 @@ public sealed class JinVisualSettings
         ["victory"] = O(0f, 0f),
         ["overload"] = O(-100f, 0f),
         ["attack"] = O(0f, 0f),
-        // 冻牙冰刃的帧比标准画布高 320（冰弧冲到头顶以上），靠这个 Y 把整张图按回地面
-        ["ice_fang_blade"] = O(0f, -320f),
-        // 超载版更高：1333x1184（普通版前 25 帧 + 超载专用 27 帧，绿冰弧冲到更高）
-        ["ice_fang_blade_od"] = O(0f, -416f),
+        // 冻牙冰刃两个动作的「画布加高补偿」由 anims.json 的 y_offset 负责（见 LoadAnimMeta），
+        // 这里不要再写 -320 / -416：两处都写会叠加成双倍位移，人物直接飘到画面外。
+        // 这里只放美术上的微调（X/Y 都按 0 起步）。
+        ["ice_fang_blade"] = O(0f, 0f),
+        ["ice_fang_blade_od"] = O(0f, 0f),
     };
 
     private static Dictionary<string, List<AnimOffset>> DefaultFrameOffsets() => new()
