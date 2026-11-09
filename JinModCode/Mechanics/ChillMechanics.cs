@@ -27,10 +27,31 @@ public static class ChillMechanics
     {
         if (layers <= 0) return;
 
+        // PowerCmd.Apply 在「被人工制品抵消」时仍会返回非 null，
+        // 所以不能只看返回值，要比较施加前后的实际状态。
+        // 冰寒会在达到阈值时转化为冻结并清零，所以除了冰寒层数，
+        // 还要看转化阶段（ChillStagePower）有没有增加。
+        int beforeChill = target.GetPowerAmount<ChillPower>();
+        int beforeStage = target.GetPowerAmount<ChillStagePower>();
+
         var applied = await PowerCmd.Apply<ChillPower>(choiceContext, target, layers, applier, source);
 
-        // 被人工制品等抵消 → 不算「给予过冰寒」
+        // 完全无法接收能力（免疫 / 战斗结束）
         if (applied == null) return;
+
+        int afterChill = target.GetPowerAmount<ChillPower>();
+        int afterStage = target.GetPowerAmount<ChillStagePower>();
+
+        // 冰寒层数增加了（正常施加），或转化阶段提高了（这次施加触发了冻结）
+        bool reallyApplied = afterChill > beforeChill || afterStage > beforeStage;
+
+        // 被人工制品等抵消 → 什么都不算，后续副作用全部跳过
+        if (!reallyApplied)
+        {
+            MainFile.Logger.Info(
+                $"[JinMod] 冰寒被抵消（{target.Name}），不触发裂冰/计数/本回合标记");
+            return;
+        }
 
         // 累计施加量（冰翼月鸣用来算额外伤害次数）
         await PowerCmd.Apply<ChillAppliedTotalPower>(choiceContext, target, layers, applier, source, silent: true);
@@ -40,10 +61,10 @@ public static class ChillMechanics
         // 本回合标记
         await PowerCmd.Apply<ChillGivenThisTurnPower>(choiceContext, applier, 1m, applier, source, silent: true);
 
-        // 裂冰：每给予一次冰寒，就从弃牌堆回到手牌
+        // 裂冰：每给予一次冰寒，就从任意牌堆（抽牌/弃牌/消耗）回到手牌
         if (applier.Player != null)
         {
-            await ShatterIce.ReturnFromDiscard(choiceContext, applier.Player);
+            await ShatterIce.ReturnToHand(choiceContext, applier.Player);
         }
     }
 

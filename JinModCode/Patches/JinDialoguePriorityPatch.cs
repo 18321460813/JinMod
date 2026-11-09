@@ -39,6 +39,15 @@ public static class JinDialoguePriorityPatch
             if (exact.Count > 0)
             {
                 __result = exact;
+                return;
+            }
+
+            // 没有精确匹配（到访次数超过我们写好的组数）→ 退回最后一组
+            // 绝不能返回空：建筑师的 WinRun() 会在 Dialogue 为 null 时抛异常，导致事件卡死
+            var fallback = list.OrderBy(d => d.VisitIndex ?? 0).LastOrDefault();
+            if (fallback != null)
+            {
+                __result = new[] { fallback };
             }
         }
         catch (Exception e)

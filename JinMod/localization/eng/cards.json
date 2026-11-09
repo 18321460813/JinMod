@@ -64,7 +64,13 @@
   "JINMOD-ICE_WING_MOON_CRY.title": "Ice Wing Moon Cry",
   "JINMOD-ICE_WING_MOON_CRY.description": "Heat 50: Deal {Damage:diff()} damage. This combat, for each Chill applied to that enemy, this card deals 1 additional time.",
   "JINMOD-QUICK_CANCEL.title": "Quick Cancel",
-  "JINMOD-QUICK_CANCEL.description": "Heat 50: Reset the Chill threshold required to Freeze an enemy.",
+  "JINMOD-QUICK_CANCEL.description": "Heat 50: Reset the Chill threshold required to Freeze {Scope}.",
   "JINMOD-CONTINUITY_CHANGE.title": "Continuity Change",
-  "JINMOD-CONTINUITY_CHANGE.description": "Swap your discard pile and draw pile."
+  "JINMOD-CONTINUITY_CHANGE.description": "Swap your discard pile and draw pile.",
+  "JINMOD-NUOBAO_PIAN.title": "Nuobao Tablet",
+  "JINMOD-NUOBAO_PIAN.description": "Gain 1 Energy. Gain 25 Heat. Draw 1 card.",
+  "JINMOD-MISFORTUNE_TO_FORTUNE.title": "Misfortune Into Fortune",
+  "JINMOD-MISFORTUNE_TO_FORTUNE.description": "At the start of your turn, gain {MisfortuneToFortunePower:diff()} Block for each different debuff on you.",
+  "JINMOD-XIONG_DAO.title": "Xiong Dao",
+  "JINMOD-XIONG_DAO.description": "At the start of each of your turns, gain 1 Energy and add a Slimed into your hand."
 }

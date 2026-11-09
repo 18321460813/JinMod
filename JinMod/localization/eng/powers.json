@@ -34,5 +34,11 @@
   "JINMOD-CHILL_GIVEN_THIS_TURN_POWER.smartDescription": "Hidden marker: whether Chill was given this turn.",
   "JINMOD-CHILL_APPLIED_TOTAL_POWER.title": "Chill Applied (Total)",
   "JINMOD-CHILL_APPLIED_TOTAL_POWER.description": "Total Chill applied to this enemy this combat.",
-  "JINMOD-CHILL_APPLIED_TOTAL_POWER.smartDescription": "{Amount}"
+  "JINMOD-CHILL_APPLIED_TOTAL_POWER.smartDescription": "{Amount}",
+  "JINMOD-MISFORTUNE_TO_FORTUNE_POWER.title": "Misfortune Into Fortune",
+  "JINMOD-MISFORTUNE_TO_FORTUNE_POWER.description": "At the start of your turn, gain {Amount} Block for each different debuff on you.",
+  "JINMOD-MISFORTUNE_TO_FORTUNE_POWER.smartDescription": "At the start of your turn, gain {Amount} Block for each different debuff on you.",
+  "JINMOD-XIONG_DAO_POWER.title": "Xiong Dao",
+  "JINMOD-XIONG_DAO_POWER.description": "At the start of each of your turns, gain {Amount} Energy and add a Slimed into your hand.",
+  "JINMOD-XIONG_DAO_POWER.smartDescription": "At the start of each of your turns, gain {Amount} Energy and add a Slimed into your hand."
 }

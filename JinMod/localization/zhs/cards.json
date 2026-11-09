@@ -64,7 +64,13 @@
   "JINMOD-ICE_WING_MOON_CRY.title": "冰翼月鸣",
   "JINMOD-ICE_WING_MOON_CRY.description": "热气值50：造成{Damage:diff()}点伤害。本场战斗中每对该名敌人施加过1层冰寒，这张牌就额外造成1次伤害。",
   "JINMOD-QUICK_CANCEL.title": "快速取消",
-  "JINMOD-QUICK_CANCEL.description": "热气值50：重置一名敌人冻结所需的冰寒阈值。",
+  "JINMOD-QUICK_CANCEL.description": "热气值50：重置{Scope}冻结所需的冰寒阈值。",
   "JINMOD-CONTINUITY_CHANGE.title": "连续变换",
-  "JINMOD-CONTINUITY_CHANGE.description": "交换你的弃牌堆和抽牌堆。"
+  "JINMOD-CONTINUITY_CHANGE.description": "交换你的弃牌堆和抽牌堆。",
+  "JINMOD-NUOBAO_PIAN.title": "诺宝片",
+  "JINMOD-NUOBAO_PIAN.description": "获得1点能量，获得25热气值，抽1张牌。",
+  "JINMOD-MISFORTUNE_TO_FORTUNE.title": "转祸为福",
+  "JINMOD-MISFORTUNE_TO_FORTUNE.description": "在你的回合开始时，你每有一种不同的负面效果，就获得{MisfortuneToFortunePower:diff()}点格挡。",
+  "JINMOD-XIONG_DAO.title": "兄岛",
+  "JINMOD-XIONG_DAO.description": "在你的每回合开始时，获得1点能量，并将一张粘液添加到你的手牌中。"
 }

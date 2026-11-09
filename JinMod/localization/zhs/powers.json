@@ -34,5 +34,11 @@
   "JINMOD-CHILL_GIVEN_THIS_TURN_POWER.smartDescription": "隐藏标记：本回合是否给予过冰寒。",
   "JINMOD-CHILL_APPLIED_TOTAL_POWER.title": "冰寒累计",
   "JINMOD-CHILL_APPLIED_TOTAL_POWER.description": "该敌人本场战斗累计被施加的冰寒层数。",
-  "JINMOD-CHILL_APPLIED_TOTAL_POWER.smartDescription": "{Amount}层"
+  "JINMOD-CHILL_APPLIED_TOTAL_POWER.smartDescription": "{Amount}层",
+  "JINMOD-MISFORTUNE_TO_FORTUNE_POWER.title": "转祸为福",
+  "JINMOD-MISFORTUNE_TO_FORTUNE_POWER.description": "在你的回合开始时，你每有一种不同的负面效果，就获得{Amount}点格挡。",
+  "JINMOD-MISFORTUNE_TO_FORTUNE_POWER.smartDescription": "在你的回合开始时，你每有一种不同的负面效果，就获得{Amount}点格挡。",
+  "JINMOD-XIONG_DAO_POWER.title": "兄岛",
+  "JINMOD-XIONG_DAO_POWER.description": "在你的每回合开始时，获得{Amount}点能量，并将一张粘液添加到你的手牌中。",
+  "JINMOD-XIONG_DAO_POWER.smartDescription": "在你的每回合开始时，获得{Amount}点能量，并将一张粘液添加到你的手牌中。"
 }

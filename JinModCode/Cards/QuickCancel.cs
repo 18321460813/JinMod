@@ -25,6 +25,16 @@ public class QuickCancel : JinModCard
 
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
 
+    /// <summary>
+    /// 卡面里的「一名敌人 / 所有敌人」随升级变化。
+    /// 用变量而不是把两句话都写进文本，升级后卡面会自动变成「所有敌人」。
+    /// </summary>
+    protected override void AddExtraArgsToDescription(MegaCrit.Sts2.Core.Localization.LocString description)
+    {
+        base.AddExtraArgsToDescription(description);
+        description.Add("Scope", IsUpgraded ? "所有敌人" : "一名敌人");
+    }
+
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         if (!await HeatMechanics.TrySpendHeat(choiceContext, Owner.Creature, HeatCost, this)) return;
