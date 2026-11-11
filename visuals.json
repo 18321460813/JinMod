@@ -1,0 +1,97 @@
+{
+  "_说明": "改完保存，完全退出游戏后重启生效。数值单位是画布像素（1 屏幕像素 ≈ 2.2 单位）。",
+  "SizeMultiplier": 1.15,
+  "YOffset": 0,
+  "FlipHorizontal": false,
+  "IdleFps": 8,
+  "GloveFps": 8,
+  "GuardFps": 14,
+  "HitFps": 14,
+  "VictoryFps": 8,
+  "OverloadFps": 12,
+  "AttackFps": 16,
+  "IceFangBladeFps": 20,
+  "VoidSnowstormFps": 16,
+  "VoidSnowstormParryFps": 12,
+  "VoidSnowstormDashFps": 18,
+  "VoidSnowstormEndFps": 20,
+  "VoidSnowstormBehindOffset": 210,
+  "VoidSnowstormJumpFrame": 13,
+  "VoidSnowstormJumpShare": 0.83,
+  "GloveInterval": 9,
+  "SwayBlend": 0,
+
+  "_AnimScales": "每个动作的缩放倍率（1.0 = 默认，不影响其它动作）",
+  "AnimScales": {
+    "idle": 1,
+    "glove": 1,
+    "guard": 1,
+    "crouch": 1,
+    "hit": 1,
+    "victory": 1,
+    "overload": 1.1,
+    "attack": 1,
+    "ice_fang_blade": 1,
+    "ice_fang_blade_od": 1,
+    "void_snowstorm": 1,
+    "void_snowstorm_parry": 1,
+    "void_snowstorm_dash": 1,
+    "void_snowstorm_end": 1
+  },
+
+  "_AnimOffsets": "整个动作的整体位移（X 正数向右，Y 正数向下）",
+  "AnimOffsets": {
+    "idle": { "X": 0, "Y": 0 },
+    "glove": { "X": 0, "Y": 0 },
+    "guard": { "X": -10, "Y": 0 },
+    "crouch": { "X": -80, "Y": 4 },
+    "hit": { "X": -200, "Y": 0 },
+    "victory": { "X": 0, "Y": 0 },
+    "overload": { "X": -100, "Y": 0 },
+    "attack": { "X": 0, "Y": 0 },
+    "ice_fang_blade": { "X": 0, "Y": 0 },
+    "ice_fang_blade_od": { "X": 0, "Y": 0 },
+    "void_snowstorm": { "X": 0, "Y": 0 },
+    "void_snowstorm_parry": { "X": 0, "Y": 0 },
+    "void_snowstorm_dash": { "X": 0, "Y": 0 },
+    "void_snowstorm_end": { "X": 0, "Y": 0 }
+  },
+
+  "_FrameOffsets": "逐帧位移：数组第 i 项 = 第 i 帧，叠加在 AnimOffsets 之上",
+  "FrameOffsets": {
+    "idle": [ { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 } ],
+    "glove": [ { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 } ],
+    "guard": [ { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 } ],
+    "crouch": [ { "X": -15, "Y": 5 }, { "X": 5, "Y": 35 }, { "X": 0, "Y": 40 }, { "X": 0, "Y": 40 }, { "X": 0, "Y": 40 }, { "X": -10, "Y": 45 } ],
+    "hit": [ { "X": 200, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 } ],
+    "victory": [ { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 } ],
+    "overload": [ { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 } ],
+    "attack": [ { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 } ],
+    "ice_fang_blade": [ { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 } ],
+    "ice_fang_blade_od": [ { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 } ]
+  },
+
+  "_EnergyCounter": "能量球（左下角 3/3）：LayersOnTop=true 时从下到上的绘制顺序是 L1 → L4 → L5 → L2 → L3 → 数字",
+  "EnergyCounter": {
+    "LayersOnTop": true,
+    "Layer1Scale": 1.2,
+    "Layer4Scale": 1.2,
+    "Layer2Alpha": 0.5,
+    "Layer3Alpha": 0.5
+  },
+
+  "_OverloadTrail": "超载残影：主图（最新帧）在最上层，残影按 老→新 压在下面，最多 3 帧，越老越透明",
+  "OverloadTrail": {
+    "Enabled": true,
+    "GhostCount": 3,
+    "SpawnAlpha": 0.62,
+    "AlphaStep": 0.6,
+    "Lifetime": 0.35,
+    "MinInterval": 0.03,
+    "Tint": "AFCBFF",
+    "Additive": false,
+    "DrawOnTop": false,
+    "OnlyDuringOverload": true,
+    "Anims": []
+  }
+}

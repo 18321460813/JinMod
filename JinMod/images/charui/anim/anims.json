@@ -52,7 +52,7 @@
    "y_offset": -320,
    "ground": 1058,
    "sources": [
-    "冻牙冰刃/jn430 x27"
+    "冻牙冰刃 / jn430 从第 0 帧起 27"
    ]
   },
   "ice_fang_blade_od": {
@@ -66,8 +66,64 @@
    "y_offset": -416,
    "ground": 1154,
    "sources": [
-    "冻牙冰刃/jn430 x25",
-    "冻牙冰刃OD/jn330 x27"
+    "冻牙冰刃 / jn430 从第 0 帧起 25",
+    "冻牙冰刃OD / jn330 从第 0 帧起 27"
+   ]
+  },
+  "void_snowstorm": {
+   "frames": 8,
+   "loop": false,
+   "fps": 16.0,
+   "canvas": [
+    1333,
+    768
+   ],
+   "y_offset": 0,
+   "ground": 738,
+   "sources": [
+    "虚空刃雪风 / jn432 从第 0 帧起 8"
+   ]
+  },
+  "void_snowstorm_parry": {
+   "frames": 3,
+   "loop": false,
+   "fps": 12.0,
+   "canvas": [
+    1333,
+    896
+   ],
+   "y_offset": -128,
+   "ground": 866,
+   "sources": [
+    "虚空刃雪风 / jn432 从第 0 帧起 3"
+   ]
+  },
+  "void_snowstorm_dash": {
+   "frames": 24,
+   "loop": false,
+   "fps": 18.0,
+   "canvas": [
+    1333,
+    896
+   ],
+   "y_offset": -128,
+   "ground": 866,
+   "sources": [
+    "虚空刃雪风当身 / jn433 从第 0 帧起 24"
+   ]
+  },
+  "void_snowstorm_end": {
+   "frames": 13,
+   "loop": false,
+   "fps": 20.0,
+   "canvas": [
+    1333,
+    896
+   ],
+   "y_offset": -128,
+   "ground": 866,
+   "sources": [
+    "虚空刃雪风当身 / jn433 从第 24 帧起 13"
    ]
   }
  },

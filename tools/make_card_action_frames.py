@@ -49,6 +49,14 @@ FOOT_TOL = 2
 
 SRC_IF = os.path.join(PKG, "冻牙冰刃")      # jn430 1~27 帧
 SRC_OD = os.path.join(PKG, "冻牙冰刃OD")    # jn330 超载版
+SRC_VS = os.path.join(PKG, "虚空刃雪风")     # jn432 1~8 帧，未触发当身
+SRC_VS_S = os.path.join(PKG, "虚空刃雪风当身")  # jn433 1~37 帧，触发当身
+
+# 虚空刃雪风的当身版拆成三段，三段必须用同一个 extra_top，地面线才会对齐：
+#   parry  jn432 00~02  摆好当身架势后停住，等敌人出手（取普通版前 3 帧）
+#   dash   jn433 00~23  压低冲刺 + 横向飞身斩（前 2 帧原本是架势，现在并进冲刺）
+#   end    jn433 24~36  收招
+VS_TOP = 128
 
 ANIMS = [
     {
@@ -63,6 +71,31 @@ ANIMS = [
         "extra_top": 416,
         "fps": 20.0,
         "sources": [(SRC_IF, "jn430", 25), (SRC_OD, "jn330", 27)],
+    },
+    {
+        # 未触发当身：整段 8 帧，高度没超基准画布，不用加高
+        "anim": "void_snowstorm",
+        "extra_top": 0,
+        "fps": 16.0,
+        "sources": [(SRC_VS, "jn432", 0, 8)],
+    },
+    {
+        "anim": "void_snowstorm_parry",
+        "extra_top": VS_TOP,
+        "fps": 12.0,
+        "sources": [(SRC_VS, "jn432", 0, 3)],
+    },
+    {
+        "anim": "void_snowstorm_dash",
+        "extra_top": VS_TOP,
+        "fps": 18.0,
+        "sources": [(SRC_VS_S, "jn433", 0, 24)],
+    },
+    {
+        "anim": "void_snowstorm_end",
+        "extra_top": VS_TOP,
+        "fps": 20.0,
+        "sources": [(SRC_VS_S, "jn433", 24, 13)],
     },
 ]
 
@@ -109,11 +142,17 @@ def sole(im, minw, tol):
 
 def collect(sources):
     files = []
-    for src, prefix, count in sources:
+    for spec in sources:
+        # (目录, 前缀, 取几张) 或 (目录, 前缀, 从第几帧开始, 取几张)
+        if len(spec) == 4:
+            src, prefix, start, count = spec
+        else:
+            src, prefix, count = spec
+            start = 0
         # 跳过 jn330_15z 这类同帧的附加图层（只有特效、没有角色）
         found = [p for p in sorted(glob.glob(os.path.join(src, f"{prefix}_*.png")))
                  if not os.path.basename(p)[:-4].endswith("z")]
-        files.extend(found[:count])
+        files.extend(found[start:start + count])
     return files
 
 
@@ -187,7 +226,9 @@ def build(meta, spec):
         "frames": len(files), "loop": False, "fps": spec["fps"],
         "canvas": [canvas_w, canvas_h], "y_offset": -extra,
         "ground": ground,
-        "sources": [f"{os.path.basename(src)}/{prefix} x{count}" for src, prefix, count in spec["sources"]],
+        "sources": [("{} / {} 从第 {} 帧起 {}".format(os.path.basename(s[0]), s[1],
+                                                   s[2] if len(s) == 4 else 0,
+                                                   s[3] if len(s) == 4 else s[2])) for s in spec["sources"]],
     }
     print(f"  [{anim}] {len(files)} 帧，画布 {canvas_w}x{canvas_h}"
           f"（地面线 y={ground}，脚下预留 {canvas_h - ground}px，最长剑尖超出 {overhang:.0f}px），"
