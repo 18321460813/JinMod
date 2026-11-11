@@ -39,6 +39,6 @@
   "JINMOD-MISFORTUNE_TO_FORTUNE_POWER.description": "At the start of your turn, gain {Amount} Block for each different debuff on you.",
   "JINMOD-MISFORTUNE_TO_FORTUNE_POWER.smartDescription": "At the start of your turn, gain {Amount} Block for each different debuff on you.",
   "JINMOD-XIONG_DAO_POWER.title": "Xiong Dao",
-  "JINMOD-XIONG_DAO_POWER.description": "At the start of each of your turns, gain {Amount} Energy and add a Slimed into your hand.",
-  "JINMOD-XIONG_DAO_POWER.smartDescription": "At the start of each of your turns, gain {Amount} Energy and add a Slimed into your hand."
+  "JINMOD-XIONG_DAO_POWER.description": "At the start of each of your turns, gain {Amount:energyIcons()} and add a Slimed into your hand.",
+  "JINMOD-XIONG_DAO_POWER.smartDescription": "At the start of each of your turns, gain {Amount:energyIcons()} and add a Slimed into your hand."
 }

@@ -11,6 +11,74 @@ public sealed class AnimOffset
 }
 
 /// <summary>
+/// 能量球（左下角 3/3）的调整。
+/// </summary>
+public sealed class EnergyCounterSettings
+{
+    /// <summary>true = 把旋转层（L2/L3）画到最上面（数字之下）。false = 保持 BaseLib 原始顺序。</summary>
+    public bool LayersOnTop { get; set; } = true;
+
+    /// <summary>Layer1（底座）放大倍率，1.0 = 原尺寸。</summary>
+    public float Layer1Scale { get; set; } = 1.2f;
+
+    /// <summary>Layer4（外框）放大倍率。</summary>
+    public float Layer4Scale { get; set; } = 1.2f;
+
+    /// <summary>Layer2（大火焰）不透明度倍率：1.0 = 原图，0.5 = 半透明。</summary>
+    public float Layer2Alpha { get; set; } = 0.5f;
+
+    /// <summary>Layer3（小火焰）不透明度倍率。</summary>
+    public float Layer3Alpha { get; set; } = 0.5f;
+}
+
+/// <summary>
+/// 超载残影：把过去的几帧留在画面上淡出。
+/// 只有超载状态期间才会产生（OnlyDuringOverload 可关掉这个限制）。
+/// </summary>
+public sealed class OverloadTrailSettings
+{
+    /// <summary>总开关。</summary>
+    public bool Enabled { get; set; } = true;
+
+    /// <summary>同时最多几个残影（对象池大小）= 最多能看到几帧。建议 3~6。</summary>
+    public int GhostCount { get; set; } = 4;
+
+    /// <summary>残影刚生成时的不透明度（0~1）——这是「最新那一帧」，越老越透明。</summary>
+    public float SpawnAlpha { get; set; } = 0.62f;
+
+    /// <summary>
+    /// 每老一帧，透明度乘一次这个系数（0~1）。0.6 = 每层只剩上一层的 60%，
+    /// 阶梯感明显；越大越接近，越小越断档。
+    /// </summary>
+    public float AlphaStep { get; set; } = 0.6f;
+
+    /// <summary>动画停止换帧后，残影在这个秒数内一起淡掉（避免一直挂在画面上）。</summary>
+    public float Lifetime { get; set; } = 0.35f;
+
+    /// <summary>两次生成之间的最小间隔（秒），防止 instant 加速模式瞬间刷爆。</summary>
+    public float MinInterval { get; set; } = 0.03f;
+
+    /// <summary>残影染色，十六进制。只想看纯半透明就用 FFFFFF。</summary>
+    public string Tint { get; set; } = "FFFFFF";
+
+    /// <summary>true = 加法混合（发光拖影）；false = 普通半透明。</summary>
+    public bool Additive { get; set; } = false;
+
+    /// <summary>
+    /// false = 残影画在主图之下（默认，也是正确的层级语义：主图是「最新那一帧」，永远在最上层，
+    /// 残影按 老→新 依次压在它下面）。
+    /// true = 把残影盖到主图上面（会让主图也被残影染色，只在需要「叠上去看」时用）。
+    /// </summary>
+    public bool DrawOnTop { get; set; } = false;
+
+    /// <summary>true = 只在超载状态期间有残影。</summary>
+    public bool OnlyDuringOverload { get; set; } = true;
+
+    /// <summary>只对这些动作生效。空数组 = 全部动作（默认）。</summary>
+    public List<string> Anims { get; set; } = [];
+}
+
+/// <summary>
 /// 立绘的可调参数。优先读 mods\JinMod\visuals.json，读不到就用默认值并自动生成一份。
 /// 修改后需要完全退出游戏再启动才生效。
 /// </summary>
@@ -42,6 +110,12 @@ public sealed class JinVisualSettings
 
     /// <summary>摆动补偿：0 = 不补偿；1 = 完全抵消身体摆动。</summary>
     public float SwayBlend { get; set; } = 0f;
+
+    /// <summary>超载残影（过去的帧留在画面上淡出）。</summary>
+    public OverloadTrailSettings OverloadTrail { get; set; } = new();
+
+    /// <summary>能量球（左下角 3/3）的层级顺序与缩放。</summary>
+    public EnergyCounterSettings EnergyCounter { get; set; } = new();
 
     /// <summary>整个动作的微调（覆盖该动作所有帧）。</summary>
     public Dictionary<string, AnimOffset> AnimOffsets { get; set; } = DefaultAnimOffsets();

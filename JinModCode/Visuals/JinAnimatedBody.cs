@@ -2,6 +2,7 @@ using MegaCrit.Sts2.Core.Combat;
 using System.Text.Json;
 using Godot;
 using MegaCrit.Sts2.Core.Entities.Creatures;
+using JinMod.JinModCode.Mechanics;
 
 namespace JinMod.JinModCode.Visuals;
 
@@ -35,6 +36,29 @@ public partial class JinAnimatedBody : Node2D
     private Vector2 _baseOffset;
     private float _baseScale = 1f;
     private bool _dead;
+
+    // ---------- 超载残影 ----------
+
+    /// <summary>残影对象池：循环复用，避免每次生成都 new 节点。</summary>
+    private readonly List<Sprite2D> _ghosts = [];
+
+    /// <summary>每个槽位最近一次被使用的序号（0 = 空槽），用来换算「第几帧」。</summary>
+    private readonly List<int> _ghostGen = [];
+
+    private int _ghostCursor;
+    private int _trailGen;
+    private double _lastGhostAt = -999;
+    private bool _spawnLogged;
+    private int _spawnCount;
+    private CanvasItemMaterial? _additiveMat;
+
+    /// <summary>上一帧的快照（纹理 + 当时的位移/缩放），生成残影时用它还原。</summary>
+    private string _trailAnim = "";
+    private int _trailFrame = -1;
+    private Texture2D? _trailTex;
+    private Vector2 _trailOffset;
+    private Vector2 _trailScale = Vector2.One;
+    private bool _trailFlip;
 
     private readonly Dictionary<string, float[]> _deltas = [];
     private int _lastFrame = -1;
@@ -94,6 +118,9 @@ public partial class JinAnimatedBody : Node2D
         _sprite.Play("idle");
         Active = this;
         UpdateOffset();
+
+        BuildGhostPool();
+        InitTrailSnapshot();
 
         CombatManager.Instance.CombatEnded += OnCombatEnded;
         if (Entity != null) Entity.Died += OnDied;
@@ -243,6 +270,7 @@ public partial class JinAnimatedBody : Node2D
                     }
                 }
                 UpdateOffset();
+                UpdateTrailAlphas();
             }
             catch
             {
@@ -257,6 +285,7 @@ public partial class JinAnimatedBody : Node2D
             _idleTime = 0;
             _lastFrame = -1;
             UpdateOffset();
+            UpdateTrailAlphas();
             return;
         }
 
@@ -271,6 +300,8 @@ public partial class JinAnimatedBody : Node2D
         }
 
         UpdateOffset();
+        ProcessTrail();
+        UpdateTrailAlphas();
     }
 
     public override void _ExitTree()
@@ -443,10 +474,247 @@ public partial class JinAnimatedBody : Node2D
             _baseOffset.Y + canvasFixY + extra.Y);
     }
 
-    /// <summary>调试：立即播放某个动作。</summary>
-    public void PlayDebug(string anim) => PlayOnce(anim, restart: true);
+    // ---------- 超载残影实现 ----------
 
-    /// <summary>当前可用的动作名。</summary>
+    /// <summary>
+    /// 建对象池。残影只是同一个 Texture2D 的额外几个 Sprite2D：
+    /// 不占显存，只多一点绘制。
+    /// </summary>
+    private void BuildGhostPool()
+    {
+        OverloadTrailSettings trail = _cfg.OverloadTrail;
+        if (!trail.Enabled)
+        {
+            MainFile.Logger.Info("[JinMod] 超载残影：已关闭");
+            return;
+        }
+
+        int count = Math.Clamp(trail.GhostCount, 1, 12);
+        for (int i = 0; i < count; i++)
+        {
+            var ghost = new Sprite2D
+            {
+                Name = $"JinGhost{i}",
+                Centered = false,
+                Visible = false,
+            };
+            AddChild(ghost);
+
+            // 默认画在主图「之上」：相邻两帧的身体几乎重合，画在背后会被当前帧整个盖住，
+            // 看上去就像完全没有残影。想试背后的效果，把 visuals.json 的 DrawOnTop 改成 false。
+            if (!trail.DrawOnTop)
+            {
+                MoveChild(ghost, 0);
+            }
+
+            _ghosts.Add(ghost);
+            _ghostGen.Add(0);
+        }
+
+        MainFile.Logger.Info(
+            $"[JinMod] 超载残影：{count} 层 / 逐层透明 ×{trail.AlphaStep:0.00} / 首层 {trail.SpawnAlpha:0.00}" +
+            $" / {(trail.Additive ? "加法" : "半透明")} / {(trail.DrawOnTop ? "盖在主图上" : "在主图背后")}" +
+            $" / {(trail.OnlyDuringOverload ? "仅超载" : "常开")}");
+    }
+
+    /// <summary>记下当前帧，作为下一次换帧时的那张「旧帧」。</summary>
+    private void InitTrailSnapshot()
+    {
+        if (_sprite?.SpriteFrames is not { } frames) return;
+
+        _trailAnim = _sprite.Animation;
+        _trailFrame = _sprite.Frame;
+        if (_trailFrame >= 0 && _trailFrame < frames.GetFrameCount(_trailAnim))
+        {
+            _trailTex = frames.GetFrameTexture(_trailAnim, _trailFrame);
+        }
+        _trailOffset = _sprite.Offset;
+        _trailScale = _sprite.Scale;
+        _trailFlip = _sprite.FlipH;
+    }
+
+    /// <summary>
+    /// 每帧调用：发现换帧就把「上一帧」的样子留在画面上。
+    /// 用轮询而不是 FrameChanged 信号，是为了保证能拿到上一帧的位移/缩放快照。
+    /// </summary>
+    private void ProcessTrail()
+    {
+        if (_ghosts.Count == 0) return;
+        if (_sprite == null || !IsInstanceValid(_sprite)) return;
+        if (_sprite.SpriteFrames is not { } frames) return;
+
+        string anim = _sprite.Animation;
+        int frame = _sprite.Frame;
+        if (anim == _trailAnim && frame == _trailFrame) return;   // 还没换帧
+
+        if (_trailTex != null && ShouldTrail(_trailAnim))
+        {
+            SpawnGhost(_trailTex, _trailOffset, _trailScale, _trailFlip);
+        }
+
+        _trailAnim = anim;
+        _trailFrame = frame;
+        if (frame >= 0 && frame < frames.GetFrameCount(anim))
+        {
+            _trailTex = frames.GetFrameTexture(anim, frame);
+        }
+        _trailOffset = _sprite.Offset;
+        _trailScale = _sprite.Scale;
+        _trailFlip = _sprite.FlipH;
+    }
+
+    private bool ShouldTrail(string anim)
+    {
+        OverloadTrailSettings trail = _cfg.OverloadTrail;
+        if (!trail.Enabled || _dead) return false;
+
+        if (trail.OnlyDuringOverload)
+        {
+            bool overloaded = Entity != null && OverloadMechanics.IsOverloaded(Entity);
+            if (!overloaded)
+            {
+                LogTrailSkip("当前不在超载状态");
+                return false;
+            }
+        }
+
+        if (trail.Anims.Count > 0 && !trail.Anims.Contains(anim))
+        {
+            return false;
+        }
+
+        return true;
+    }
+
+    private bool _skipLogged;
+
+    /// <summary>残影没生成时，每种原因只记一次日志，方便排查。</summary>
+    private void LogTrailSkip(string reason)
+    {
+        if (_skipLogged) return;
+        _skipLogged = true;
+        MainFile.Logger.Info($"[JinMod] 残影未生成：{reason}");
+    }
+
+    /// <summary>
+    /// 把一个旧帧「拍」到画面上。不做逐帧淡出——透明度由「它是第几新的残影」直接决定，
+    /// 这样 4 层之间是明确的阶梯，不会互相揉成一团，也不会闪。
+    /// </summary>
+    private void SpawnGhost(Texture2D tex, Vector2 offset, Vector2 scale, bool flip)
+    {
+        OverloadTrailSettings trail = _cfg.OverloadTrail;
+
+        double now = Time.GetTicksMsec() / 1000.0;
+        if (now - _lastGhostAt < trail.MinInterval) return;
+        _lastGhostAt = now;
+
+        int i = _ghostCursor;
+        _ghostCursor = (_ghostCursor + 1) % _ghosts.Count;
+
+        Sprite2D ghost = _ghosts[i];
+        if (!IsInstanceValid(ghost)) return;
+
+        ghost.Texture = tex;
+        ghost.Offset = offset;
+        ghost.Scale = scale;
+        ghost.FlipH = flip;
+        ghost.Position = Vector2.Zero;
+        ghost.Material = trail.Additive ? AdditiveMaterial() : null;
+        ghost.Visible = true;
+
+        _ghostGen[i] = ++_trailGen;
+
+        // 关键：按「年龄」重排绘制顺序 —— 新的帧必须盖在老的帧上面。
+        // 槽位是循环复用的，如果不管树序，最新的那一层有时在下面、有时在上面，
+        // 叠在一起的透明度关系每帧都变，看起来就是一闪一闪。
+        if (trail.DrawOnTop)
+        {
+            MoveChild(ghost, GetChildCount() - 1);   // 最新的排到最后 = 画在最上面
+        }
+        else
+        {
+            MoveChild(ghost, _ghosts.Count - 1);     // 残影里最上面，但仍在主图之下
+        }
+
+        if (!_spawnLogged)
+        {
+            _spawnLogged = true;
+            MainFile.Logger.Info(
+                $"[JinMod] 残影首次生成：纹理 {(tex != null ? tex.GetSize().ToString() : "null")}" +
+                $" / 偏移 ({offset.X:0},{offset.Y:0}) / 缩放 {scale.X:0.00}" +
+                $" / 树上可见 {ghost.IsVisibleInTree()} / 屏幕位置 {ghost.GlobalPosition}");
+        }
+
+        _spawnCount++;
+        if (_spawnCount % 60 == 0)
+        {
+            MainFile.Logger.Info($"[JinMod] 残影已生成 {_spawnCount} 次");
+        }
+
+        UpdateTrailAlphas();
+    }
+
+    /// <summary>
+    /// 按「第几新」给每层定透明度：0 = 最新（最实），越老乘一次 AlphaStep。
+    /// 如果动画停了（不再换帧），整组在 Lifetime 内淡掉，避免残影一直挂在画面上。
+    /// </summary>
+    private void UpdateTrailAlphas()
+    {
+        if (_ghosts.Count == 0) return;
+
+        OverloadTrailSettings trail = _cfg.OverloadTrail;
+        Color tint = ParseColor(trail.Tint);
+        float first = Mathf.Clamp(trail.SpawnAlpha, 0f, 1f);
+        float step = Mathf.Clamp(trail.AlphaStep, 0.05f, 0.95f);
+        double stale = Mathf.Max(0.05f, trail.Lifetime);
+
+        double sinceLast = Time.GetTicksMsec() / 1000.0 - _lastGhostAt;
+        float staleScale = 1f;
+        if (sinceLast > stale)
+        {
+            staleScale = Mathf.Max(0f, 1f - (float)((sinceLast - stale) / stale));
+        }
+
+        for (int i = 0; i < _ghosts.Count; i++)
+        {
+            Sprite2D ghost = _ghosts[i];
+            if (!IsInstanceValid(ghost)) continue;
+
+            int age = _trailGen - _ghostGen[i];
+            float alpha = first * Mathf.Pow(step, age) * staleScale;
+
+            if (age < 0 || alpha <= 0.01f)
+            {
+                if (ghost.Visible) ghost.Visible = false;
+                continue;
+            }
+
+            ghost.Modulate = new Color(tint.R, tint.G, tint.B, alpha);
+        }
+    }
+
+    private CanvasItemMaterial AdditiveMaterial()
+    {
+        return _additiveMat ??= new CanvasItemMaterial
+        {
+            BlendMode = CanvasItemMaterial.BlendModeEnum.Add,
+        };
+    }
+
+    private static Color ParseColor(string hex)
+    {
+        try
+        {
+            return new Color(hex);
+        }
+        catch
+        {
+            return Colors.White;
+        }
+    }
+
+    /// <summary>调试：立即播放某个动作。</summary>
+    public void PlayDebug(string anim) => PlayOnce(anim, restart: true);    /// <summary>当前可用的动作名。</summary>
     public IEnumerable<string> AvailableAnimations
         => _sprite?.SpriteFrames?.GetAnimationNames() ?? Array.Empty<string>();
 
