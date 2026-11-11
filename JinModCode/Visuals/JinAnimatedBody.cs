@@ -21,9 +21,18 @@ public partial class JinAnimatedBody : Node2D
         ["victory"] = 9, ["overload"] = 11, ["attack"] = 6, ["death"] = 13,
         ["ice_fang_blade"] = 27,
         ["ice_fang_blade_od"] = 52,
+        ["void_snowstorm"] = 8,
+        ["void_snowstorm_parry"] = 3,
+        ["void_snowstorm_dash"] = 24,
+        ["void_snowstorm_end"] = 13,
     };
 
-    private static readonly string[] OneShots = ["glove", "guard", "crouch", "hit", "victory", "overload", "attack", "death", "ice_fang_blade", "ice_fang_blade_od"];
+    private static readonly string[] OneShots =
+    [
+        "glove", "guard", "crouch", "hit", "victory", "overload", "attack", "death",
+        "ice_fang_blade", "ice_fang_blade_od",
+        "void_snowstorm", "void_snowstorm_parry", "void_snowstorm_dash", "void_snowstorm_end",
+    ];
     private static readonly string[] Guards = ["guard", "crouch"];
 
     /// <summary>当前场景中的立绘实例（调试指令用）。</summary>
@@ -35,6 +44,12 @@ public partial class JinAnimatedBody : Node2D
     private Vector2 _baseOffset;
     private float _baseScale = 1f;
     private bool _dead;
+
+    /// <summary>播完停在最后一帧、不回待机（当身架势用）。</summary>
+    private bool _holdOnFinish;
+
+    /// <summary>立绘的原位，跨屏跑位要回到这里。</summary>
+    private Vector2 _homePos;
 
     private readonly Dictionary<string, float[]> _deltas = [];
     private int _lastFrame = -1;
@@ -93,6 +108,7 @@ public partial class JinAnimatedBody : Node2D
         _sprite.Offset = _baseOffset;
         _sprite.Play("idle");
         Active = this;
+        _homePos = Position;
         UpdateOffset();
 
         CombatManager.Instance.CombatEnded += OnCombatEnded;
@@ -190,6 +206,10 @@ public partial class JinAnimatedBody : Node2D
                 "attack" => _cfg.AttackFps,
                 "ice_fang_blade" => _cfg.IceFangBladeFps,
                 "ice_fang_blade_od" => _cfg.IceFangBladeOdFps,
+                "void_snowstorm" => _cfg.VoidSnowstormFps,
+                "void_snowstorm_parry" => _cfg.VoidSnowstormParryFps,
+                "void_snowstorm_dash" => _cfg.VoidSnowstormDashFps,
+                "void_snowstorm_end" => _cfg.VoidSnowstormEndFps,
                 "death" => _cfg.DeathFps,
                 _ => _cfg.GuardFps,
             };
@@ -197,6 +217,17 @@ public partial class JinAnimatedBody : Node2D
         }
 
         if (!frames.HasAnimation("idle") || frames.GetFrameCount("idle") == 0) return null;
+
+        // 打完一行日志，方便定位「某个动作没播出来」到底是没注册还是 0 帧
+        try
+        {
+            MainFile.Logger.Info("[JinMod] 动作帧：" + string.Join(", ",
+                frames.GetAnimationNames().Select(a => $"{a}={frames.GetFrameCount(a)}")));
+        }
+        catch
+        {
+        }
+
         return frames;
     }
 
@@ -252,8 +283,14 @@ public partial class JinAnimatedBody : Node2D
 
         if (!_sprite.IsPlaying())
         {
+            if (_holdOnFinish)
+            {
+                // 停在最后一帧，等演出继续（当身架势要停住等敌人出手），不要回待机
+                UpdateOffset();
+                return;
+            }
             _sprite.Play("idle");
-        Active = this;
+            Active = this;
             _idleTime = 0;
             _lastFrame = -1;
             UpdateOffset();
@@ -366,19 +403,265 @@ public partial class JinAnimatedBody : Node2D
     /// <summary>超载动作（打出超载绝刀时触发）。</summary>
     public void PlayOverload() => PlayOnce("overload", restart: true);
 
-    /// <summary>胜利结算动作（战斗结束时触发）。</summary>
-    public void PlayVictory() => PlayOnce("victory", restart: true);
+    // ---------------- 虚空刃雪风 ----------------
 
-    private void PlayOnce(string anim, bool restart = false)
+    /// <summary>没触发当身：整段 8 帧打完就回待机。</summary>
+    public void PlayVoidSnowstorm()
+    {
+        double now = Time.GetTicksMsec() / 1000.0;
+        float fps = _cfg.VoidSnowstormFps;
+        if (fps < 0.1f) fps = 16f;
+        _cardAnimUntil = now + FrameCount("void_snowstorm") / fps;
+        MainFile.Logger.Info($"[JinMod] 播放虚空刃雪风（普通版）：{FrameCount("void_snowstorm")} 帧 @ {fps}fps");
+        PlayOnce("void_snowstorm", restart: true);
+    }
+
+    /// <summary>触发当身：先摆架势，播完停住不动，等敌人出手。</summary>
+    public void PlayVoidSnowstormParry()
+    {
+        float fps = _cfg.VoidSnowstormParryFps;
+        if (fps < 0.1f) fps = 12f;
+        _cardAnimUntil = Time.GetTicksMsec() / 1000.0 + FrameCount("void_snowstorm_parry") / fps;
+        PlayHold("void_snowstorm_parry");
+    }
+
+    /// <summary>冲刺段（jn433 00~23，前 2 帧是原本的架势）：压低起跑 → 横向飞身斩。位移由 DashToAsync 负责。</summary>
+    public void PlayVoidSnowstormDash()
+    {
+        float fps = _cfg.VoidSnowstormDashFps;
+        if (fps < 0.1f) fps = 14f;
+        _cardAnimUntil = Time.GetTicksMsec() / 1000.0 + FrameCount("void_snowstorm_dash") / fps;
+        PlayOnce("void_snowstorm_dash", restart: true);
+    }
+
+    /// <summary>
+    /// 接下来这段时间不播通用轻攻击（卡牌演出还没演完，别被伤害回调顶掉）。
+    /// </summary>
+    public void SuppressGenericAttack(float seconds)
+    {
+        if (seconds <= 0f) return;
+        double now = Time.GetTicksMsec() / 1000.0;
+        _cardAnimUntil = Math.Max(_cardAnimUntil, now + seconds);
+    }
+
+    /// <summary>收招段（jn433 24~36）：跑回原位后打完，回待机。</summary>
+    public void PlayVoidSnowstormEnd()
+    {
+        float fps = _cfg.VoidSnowstormEndFps;
+        if (fps < 0.1f) fps = 20f;
+        _cardAnimUntil = Time.GetTicksMsec() / 1000.0 + FrameCount("void_snowstorm_end") / fps;
+        PlayOnce("void_snowstorm_end", restart: true);
+    }
+
+    /// <summary>该动作按当前帧率播完需要多少秒。</summary>
+    public float DurationOf(string anim)
+    {
+        float fps = anim switch
+        {
+            "void_snowstorm" => _cfg.VoidSnowstormFps,
+            "void_snowstorm_parry" => _cfg.VoidSnowstormParryFps,
+            "void_snowstorm_dash" => _cfg.VoidSnowstormDashFps,
+            "void_snowstorm_end" => _cfg.VoidSnowstormEndFps,
+            "ice_fang_blade" => _cfg.IceFangBladeFps,
+            "ice_fang_blade_od" => _cfg.IceFangBladeOdFps,
+            _ => 20f,
+        };
+        if (fps < 0.1f) fps = 20f;
+        return FrameCount(anim) / fps;
+    }
+
+    /// <summary>冲刺终点默认落在敌人身后多少像素（本地单位）。</summary>
+    public const float BehindOffsetPx = 210f;
+
+    /// <summary>冲刺落点相对（最右侧）敌人中心的偏移（visuals.json 可调，缺省 210；负数 = 停在敌人正面一侧）。</summary>
+    public float BehindOffset
+        => Mathf.Abs(_cfg.VoidSnowstormBehindOffset) > 1f ? _cfg.VoidSnowstormBehindOffset : BehindOffsetPx;
+
+    /// <summary>位移"瞬移"发生在冲刺动画的第几帧之后（0 基，13 = jn433_13 → jn433_14 之间）。</summary>
+    public int JumpFrame
+        => _cfg.VoidSnowstormJumpFrame >= 0f ? (int)_cfg.VoidSnowstormJumpFrame : 13;
+
+    /// <summary>瞬移这一步吃掉整段位移的百分比。</summary>
+    public float JumpShare
+        => _cfg.VoidSnowstormJumpShare > 0.05f ? Mathf.Clamp(_cfg.VoidSnowstormJumpShare, 0.2f, 0.95f) : 0.83f;
+
+    /// <summary>该动作第 frameIndex 帧播完的时刻（秒）。位移突变就卡在这个时间点。</summary>
+    public float TimeOfFrameEnd(string anim, int frameIndex)
+    {
+        int n = FrameCount(anim);
+        if (n <= 0) return 0f;
+        int clamped = Math.Clamp(frameIndex + 1, 0, n);
+        return DurationOf(anim) * clamped / n;
+    }
+
+    /// <summary>
+    /// 单向冲刺到指定本地 X：冲到敌人身后停住，不换边、不翻面，跑完就停在目标点。
+    ///
+    /// 位移分三段，做出"闪过"的感觉：
+    ///   ① 到 jumpAtSeconds 为止，只走 preShare（小幅前压蓄力）；
+    ///   ② 那一刻瞬间再推进 jumpShare（jn433_13 → jn433_14 的大位移，主要距离都在这一步）；
+    ///   ③ 剩下的一点距离滑停到敌人身后。
+    ///
+    /// onPass：在第 ② 步（穿过敌人）那一刻结算伤害，和瞬移同帧发生。
+    /// </summary>
+    public async Task DashToAsync(float targetLocalX, float seconds, Func<Task>? onPass = null,
+        float jumpAtSeconds = -1f, float preShare = 0.12f, float jumpShare = 0.83f)
+    {
+        if (!IsInsideTree() || seconds <= 0.01f)
+        {
+            TeleportHome();
+            return;
+        }
+
+        Vector2 home = _homePos;
+        float travel = targetLocalX - home.X;
+        if (Mathf.Abs(travel) < 1f)
+        {
+            TeleportHome();
+            return;
+        }
+
+        // 没有指定瞬移时刻就当普通的一段缓出
+        bool hasJump = jumpAtSeconds > 0.001f && jumpAtSeconds < seconds - 0.001f;
+        float jumpAt = hasJump ? jumpAtSeconds : seconds;
+        preShare = Mathf.Clamp(preShare, 0f, 0.4f);
+        jumpShare = Mathf.Clamp(jumpShare, 0.2f, 1f - preShare);
+
+        float preEnd = home.X + travel * preShare;
+        float jumpEnd = home.X + travel * (preShare + jumpShare);
+
+        Tween? tween = null;
+        try
+        {
+            Position = home;
+            tween = CreateTween();
+            // ① 蓄力：慢一点压出去
+            tween.TweenProperty(this, "position:x", hasJump ? preEnd : targetLocalX, jumpAt)
+                .SetTrans(Tween.TransitionType.Quad)
+                .SetEase(hasJump ? Tween.EaseType.In : Tween.EaseType.Out);
+
+            if (hasJump)
+            {
+                // ② 瞬移：直接把坐标推过去，中间不留过渡帧
+                tween.TweenCallback(Callable.From(() =>
+                {
+                    if (IsInstanceValid(this)) Position = new Vector2(jumpEnd, Position.Y);
+                }));
+                // ③ 滑停到落点
+                tween.TweenProperty(this, "position:x", targetLocalX, Mathf.Max(0.05f, seconds - jumpAt))
+                    .SetTrans(Tween.TransitionType.Cubic)
+                    .SetEase(Tween.EaseType.Out);
+            }
+
+            Task finished = AwaitSignal(tween, Tween.SignalName.Finished);
+            // 定时器兜底：tween 被中途杀掉也不会把卡牌流程挂住（留出结算伤害的时间）
+            Task timeout = AwaitSignal(GetTree().CreateTimer(seconds + 1.5f), SceneTreeTimer.SignalName.Timeout);
+
+            if (onPass != null)
+            {
+                await WaitSeconds(jumpAt);
+                try
+                {
+                    await onPass();
+                }
+                catch (Exception passError)
+                {
+                    // 伤害结算出错不能连累后面的收招
+                    MainFile.Logger.Warn($"[JinMod] 冲刺途中结算伤害失败（已忽略）：{passError.Message}");
+                }
+            }
+
+            await Task.WhenAny(finished, timeout);
+        }
+        catch (Exception e)
+        {
+            MainFile.Logger.Warn($"[JinMod] 冲刺位移失败（已忽略）：{e.Message}");
+        }
+        finally
+        {
+            tween?.Kill();
+            // 冲刺是单向的：跑完就停在敌人身后，收招结束后再瞬移回原位
+            if (IsInstanceValid(this)) Position = new Vector2(targetLocalX, home.Y);
+        }
+    }
+
+    /// <summary>演出收尾：直接瞬移回出牌前的位置（不播"跑回来"的动作）。</summary>
+    public void TeleportHome()
+    {
+        if (!IsInstanceValid(this)) return;
+        Position = _homePos;
+    }
+
+    /// <summary>
+    /// 出牌瞬间记一次「原位」：之后冲刺 → 收招结束的瞬移都会回到这个点。
+    /// 平时站位不变，记一次只是防止布局在上次记录之后变过。
+    /// </summary>
+    public void CaptureHome()
+    {
+        if (!IsInstanceValid(this)) return;
+        _homePos = Position;
+    }
+
+    /// <summary>全局 X 换算成本节点父级里的本地 X。</summary>
+    public float LocalXFor(float globalX)
     {
         try
         {
-            if (_sprite == null || !IsInstanceValid(_sprite)) return;
+            if (GetParent() is Node2D parent)
+            {
+                return parent.ToLocal(new Vector2(globalX, GlobalPosition.Y)).X;
+            }
+        }
+        catch
+        {
+            // 拿不到父节点时按"自身位移"换算
+        }
+        return Position.X + (globalX - GlobalPosition.X);
+    }
+
+    /// <summary>冲刺落点：敌人中心再往后 <see cref="BehindOffsetPx"/>，也就是敌人身后。</summary>
+    public float TargetLocalXFor(float enemyGlobalX, float behindOffset = BehindOffsetPx)
+        => LocalXFor(enemyGlobalX) + behindOffset;
+
+    private Task WaitSeconds(float seconds)
+        => AwaitSignal(GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
+
+    private async Task AwaitSignal(GodotObject source, StringName signal)
+    {
+        await ToSignal(source, signal);
+    }
+
+    /// <summary>胜利结算动作（战斗结束时触发）。</summary>
+    public void PlayVictory() => PlayOnce("victory", restart: true);
+
+    private void PlayOnce(string anim, bool restart = false, bool holdFinish = false)
+    {
+        try
+        {
+            if (_sprite == null || !IsInstanceValid(_sprite))
+            {
+                MainFile.Logger.Warn($"[JinMod] 播 {anim} 失败：立绘节点无效");
+                return;
+            }
             SpriteFrames? frames = _sprite.SpriteFrames;
-            if (frames == null || !frames.HasAnimation(anim)) return;
-            if (frames.GetFrameCount(anim) == 0) return;
+            if (frames == null)
+            {
+                MainFile.Logger.Warn($"[JinMod] 播 {anim} 失败：没有 SpriteFrames");
+                return;
+            }
+            if (!frames.HasAnimation(anim))
+            {
+                MainFile.Logger.Warn($"[JinMod] 播 {anim} 失败：动作未注册");
+                return;
+            }
+            if (frames.GetFrameCount(anim) == 0)
+            {
+                MainFile.Logger.Warn($"[JinMod] 播 {anim} 失败：动作有 0 帧（图片没加载到）");
+                return;
+            }
             if (!restart && _sprite.Animation == anim) return;
 
+            _holdOnFinish = holdFinish;
             _sprite.Play(anim);
             _sprite.Frame = 0;
             _lastFrame = -1;
@@ -389,6 +672,11 @@ public partial class JinAnimatedBody : Node2D
             MainFile.Logger.Warn($"[JinMod] 播放动作 {anim} 失败（已忽略）：{e.Message}");
         }
     }
+
+    /// <summary>
+    /// 播一段动作并停在最后一帧，等外部推进到下一段（当身架势用）。
+    /// </summary>
+    public void PlayHold(string anim) => PlayOnce(anim, restart: true, holdFinish: true);
 
     /// <summary>
     /// 统一计算并应用位置偏移：

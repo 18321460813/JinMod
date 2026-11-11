@@ -37,6 +37,30 @@ public sealed class JinVisualSettings
     /// <summary>卡牌专属动作：冻牙冰刃（触发超载时的版本）。</summary>
     public float IceFangBladeOdFps { get; set; } = 20f;
 
+    /// <summary>卡牌专属动作：虚空刃雪风（未触发当身的整段 8 帧）。</summary>
+    public float VoidSnowstormFps { get; set; } = 16f;
+
+    /// <summary>虚空刃雪风·当身：摆架势那 2 帧，播完停住等敌人出手。</summary>
+    public float VoidSnowstormParryFps { get; set; } = 12f;
+
+    /// <summary>虚空刃雪风·当身：冲刺 + 飞身斩 24 帧，播放期间单向冲到敌人身后（不换边、不翻面）。</summary>
+    public float VoidSnowstormDashFps { get; set; } = 18f;
+
+    /// <summary>虚空刃雪风·当身：在敌人身后原地收招 13 帧，收完直接瞬移回原位。</summary>
+    public float VoidSnowstormEndFps { get; set; } = 20f;
+
+    /// <summary>虚空刃雪风·当身：冲刺落点 = 最右侧敌人中心 + 这个偏移（像素，正数 = 停在更靠敌人身后的位置，负数 = 停在敌人正面一侧）。</summary>
+    public float VoidSnowstormBehindOffset { get; set; } = 210f;
+
+    /// <summary>
+    /// 虚空刃雪风·当身：在哪一帧之后「瞬移」（冲刺动画里的 0 基帧号，13 = jn433_13 → jn433_14 之间）。
+    /// 这一段位移的大头就压在这个瞬间。
+    /// </summary>
+    public float VoidSnowstormJumpFrame { get; set; } = 13f;
+
+    /// <summary>虚空刃雪风·当身：瞬移这一步吃掉整段位移的百分之几（0~1，默认 0.83）。</summary>
+    public float VoidSnowstormJumpShare { get; set; } = 0.83f;
+
     /// <summary>站立多久后播放一次整理手套（秒）。</summary>
     public float GloveInterval { get; set; } = 9f;
 
@@ -82,6 +106,10 @@ public sealed class JinVisualSettings
         ["attack"] = 1f,
         ["ice_fang_blade"] = 1f,
         ["ice_fang_blade_od"] = 1f,
+        ["void_snowstorm"] = 1f,
+        ["void_snowstorm_parry"] = 1f,
+        ["void_snowstorm_dash"] = 1f,
+        ["void_snowstorm_end"] = 1f,
     };
 
     private static Dictionary<string, AnimOffset> DefaultAnimOffsets() => new()
@@ -99,6 +127,10 @@ public sealed class JinVisualSettings
         // 这里只放美术上的微调（X/Y 都按 0 起步）。
         ["ice_fang_blade"] = O(0f, 0f),
         ["ice_fang_blade_od"] = O(0f, 0f),
+        ["void_snowstorm"] = O(0f, 0f),
+        ["void_snowstorm_parry"] = O(0f, 0f),
+        ["void_snowstorm_dash"] = O(0f, 0f),
+        ["void_snowstorm_end"] = O(0f, 0f),
     };
 
     private static Dictionary<string, List<AnimOffset>> DefaultFrameOffsets() => new()
@@ -113,6 +145,10 @@ public sealed class JinVisualSettings
         ["attack"] = Zeros(6),
         ["ice_fang_blade"] = Zeros(27),
         ["ice_fang_blade_od"] = Zeros(52),
+        ["void_snowstorm"] = Zeros(8),
+        ["void_snowstorm_parry"] = Zeros(3),
+        ["void_snowstorm_dash"] = Zeros(24),
+        ["void_snowstorm_end"] = Zeros(13),
     };
 
     /// <summary>取某个动作的缩放倍率（缺省 1.0）。</summary>

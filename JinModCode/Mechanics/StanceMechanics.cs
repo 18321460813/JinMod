@@ -1,4 +1,5 @@
 using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.MonsterMoves.Intents;
@@ -12,8 +13,15 @@ namespace JinMod.JinModCode.Mechanics;
 public static class StanceMechanics
 {
     public static bool IsActive(ICombatState? combatState)
+        => FindAttackingEnemy(combatState) != null;
+
+    /// <summary>
+    /// 找出「下一个回合意图是攻击」的第一个敌人（当身就是冲它去的）。
+    /// 没有就返回 null。
+    /// </summary>
+    public static Creature? FindAttackingEnemy(ICombatState? combatState)
     {
-        if (combatState == null) return false;
+        if (combatState == null) return null;
 
         foreach (var enemy in combatState.Enemies)
         {
@@ -24,11 +32,11 @@ public static class StanceMechanics
 
             foreach (var intent in intents)
             {
-                if (intent.IntentType == IntentType.Attack) return true;
+                if (intent.IntentType == IntentType.Attack) return enemy;
             }
         }
 
-        return false;
+        return null;
     }
 
     /// <summary>
