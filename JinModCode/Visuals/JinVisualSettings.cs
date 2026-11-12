@@ -129,6 +129,32 @@ public sealed class JinVisualSettings
     /// <summary>虚空刃雪风·当身：瞬移这一步吃掉整段位移的百分之几（0~1，默认 0.83）。</summary>
     public float VoidSnowstormJumpShare { get; set; } = 0.83f;
 
+    // ---------- 虚空刃雪风·超载（五闪） ----------
+
+    /// <summary>超载版：架势 3 帧的帧率（播完停住等敌人出手）。</summary>
+    public float VoidOdStanceFps { get; set; } = 12f;
+
+    /// <summary>超载版：一闪拔刀 14 帧的帧率。</summary>
+    public float VoidOdDraw1Fps { get; set; } = 20f;
+
+    /// <summary>超载版：一闪 / 二~五闪 4 帧的帧率（穿身那一下）。</summary>
+    public float VoidOdFlashFps { get; set; } = 24f;
+
+    /// <summary>超载版：二~五闪拔刀 4 帧的帧率。</summary>
+    public float VoidOdDraw2Fps { get; set; } = 20f;
+
+    /// <summary>超载版：收刀 15 帧（含 jn414_10 的 10 帧定格）的帧率。</summary>
+    public float VoidOdEndFps { get; set; } = 14f;
+
+    /// <summary>超载版：每次穿身后落点 = 敌人中心 ± 这个距离（像素）。越大 = 闪得越远。</summary>
+    public float VoidOdPassOffset { get; set; } = 278f;
+
+    /// <summary>超载版：那一记 15 点伤害落在收刀的第几帧（0 基，从这一帧开始的那一刻结算；15 帧里 11 = jn414_11）。</summary>
+    public float VoidOdBigHitFrame { get; set; } = 11f;
+
+    /// <summary>超载版：二~五闪（拔刀 + 穿身）的播放倍速，1 = 原速；一闪和收刀不受影响。</summary>
+    public float VoidOdFastScale { get; set; } = 2f;
+
     /// <summary>站立多久后播放一次整理手套（秒）。</summary>
     public float GloveInterval { get; set; } = 9f;
 
@@ -184,6 +210,11 @@ public sealed class JinVisualSettings
         ["void_snowstorm_parry"] = 1f,
         ["void_snowstorm_dash"] = 1f,
         ["void_snowstorm_end"] = 1f,
+        ["void_od_stance"] = 1f,
+        ["void_od_draw1"] = 1f,
+        ["void_od_flash"] = 1f,
+        ["void_od_draw2"] = 1f,
+        ["void_od_end"] = 1f,
     };
 
     private static Dictionary<string, AnimOffset> DefaultAnimOffsets() => new()
@@ -205,6 +236,11 @@ public sealed class JinVisualSettings
         ["void_snowstorm_parry"] = O(0f, 0f),
         ["void_snowstorm_dash"] = O(0f, 0f),
         ["void_snowstorm_end"] = O(0f, 0f),
+        ["void_od_stance"] = O(0f, 0f),
+        ["void_od_draw1"] = O(0f, 0f),
+        ["void_od_flash"] = O(0f, 0f),
+        ["void_od_draw2"] = O(0f, 0f),
+        ["void_od_end"] = O(0f, 0f),
     };
 
     private static Dictionary<string, List<AnimOffset>> DefaultFrameOffsets() => new()
@@ -223,6 +259,11 @@ public sealed class JinVisualSettings
         ["void_snowstorm_parry"] = Zeros(3),
         ["void_snowstorm_dash"] = Zeros(24),
         ["void_snowstorm_end"] = Zeros(13),
+        ["void_od_stance"] = Zeros(3),
+        ["void_od_draw1"] = Zeros(14),
+        ["void_od_flash"] = Zeros(4),
+        ["void_od_draw2"] = Zeros(4),
+        ["void_od_end"] = Zeros(15),
     };
 
     /// <summary>取某个动作的缩放倍率（缺省 1.0）。</summary>

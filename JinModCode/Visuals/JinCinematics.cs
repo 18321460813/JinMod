@@ -58,6 +58,12 @@ public static class JinCinematics
         if (IsInstantMode())
         {
             MainFile.Logger.Info("[JinMod] 虚空刃雪风：极速模式，跳过当身演出");
+            try { body.PlayIdle(); } catch { }
+            if (onStrike != null)
+            {
+                try { await onStrike(); }
+                catch (Exception e) { MainFile.Logger.Warn($"[JinMod] 极速模式结算失败：{e.Message}"); }
+            }
             return;
         }
 
@@ -121,6 +127,211 @@ public static class JinCinematics
 
     private static bool BodyAlive(JinAnimatedBody body)
         => body != null && GodotObject.IsInstanceValid(body) && body.IsInsideTree();
+
+    /// <summary>
+    /// 虚空刃雪风 · 超载（五闪）整段演出。
+    ///
+    /// 编排（和设计稿一一对应）：
+    ///   1. 架势（jn432 00~02）与怪物出手同时开始，等它挥完 → 斩击/格挡特效（当身成立）
+    ///   2. 五轮：拔刀（第 1 轮 jn433 00~13，其余 jn433 02~05）→ 闪（穿身）
+    ///      每轮穿身的瞬间把琴恩瞬移到敌人另一侧、翻面朝怪、结算 1 点伤害
+    ///   3. 第 5 轮没有专属闪帧：拔刀末帧 → 收刀首帧之间瞬穿（同样 1 点）
+    ///   4. 收刀（jn414 09~14，jn414_10 定格 7 帧）：定格里那一记 15 点伤害
+    ///   5. 演完直接瞬移回出牌前的位置，并重新朝向敌人
+    /// </summary>
+    public static async Task PlayVoidSnowstormOdAsync(Creature owner, ICombatState? combatState,
+        Func<int, Task>? onPass = null, Func<Task>? onBigHit = null,
+        bool parryAlreadyPlaying = false, Task? windup = null)
+    {
+        JinAnimatedBody? body = JinAnimatedBody.Active;
+        if (body == null || !GodotObject.IsInstanceValid(body)) return;
+
+        if (IsInstantMode())
+        {
+            MainFile.Logger.Info("[JinMod] 虚空刃雪风·超载：极速模式，跳过演出只结算伤害");
+            try { body.PlayIdle(); } catch { }
+            try
+            {
+                if (onPass != null)
+                {
+                    for (int i = 1; i <= 5; i++) await onPass(i);
+                }
+                if (onBigHit != null) await onBigHit();
+            }
+            catch (Exception e)
+            {
+                MainFile.Logger.Warn($"[JinMod] 极速模式结算失败：{e.Message}");
+            }
+            return;
+        }
+
+        try
+        {
+            // ---- 1. 架势（出牌瞬间已起手的话这里不重复）+ 怪物出手 ----
+            if (!parryAlreadyPlaying) body.PlayVoidOdStance();
+
+            Creature? attacker = StanceMechanics.FindAttackingEnemy(combatState);
+            Task? attack = windup;
+            if (attack == null && attacker != null && attacker.GetCreatureNode() != null)
+            {
+                attack = CreatureCmd.TriggerAnim(attacker, "Attack", AttackWindupNormal);
+            }
+
+            if (attack != null)
+            {
+                await attack;
+                if (!BodyAlive(body)) return;
+
+                PlayVfxOnBody(owner, "vfx/vfx_attack_slash");
+                await Cmd.CustomScaledWait(0.12f, 0.18f);
+                PlayVfxOnBody(owner, "vfx/vfx_block");
+                await Cmd.CustomScaledWait(0.25f, 0.4f);
+            }
+
+            if (!BodyAlive(body)) return;
+
+            // ---- 2. 目标与落点 ----
+            Creature? target = attacker ?? FindRightmostEnemy(combatState);
+            float enemyX = target != null ? GlobalXOf(target) : body.GlobalPosition.X;
+            float offset = body.OdPassOffset;
+            const int passes = 5;
+
+            // ---- 起手先朝怪：之后只在每次拔刀第一帧翻转，落地一律不动朝向 ----
+            body.SetFacingTowards(enemyX);
+
+            for (int i = 1; i <= passes; i++)
+            {
+                if (!BodyAlive(body)) return;
+
+                // 二~五闪加速：只作用于「拔刀 + 穿身」，一闪与收刀保持原速
+                float fast = i >= 2 ? body.OdFastScale : 1f;
+
+                // 闪完之后先保持背对敌人：转向放到「下一次拔刀的第一帧」
+                string drawAnim = i == 1 ? "void_od_draw1" : "void_od_draw2";
+                if (i == 1) body.PlayVoidOdDraw1();
+                else body.PlayVoidOdDraw2(fast);
+
+                // 拔刀第一帧：从第二刀起翻一次身（穿到对面之后翻回来正好又朝怪）
+                if (i > 1) body.FlipFacing();
+                body.ClearTrail();
+
+                float drawSeconds = body.DurationOf(drawAnim) / fast;
+                await Cmd.CustomScaledWait(drawSeconds, drawSeconds);
+                if (!BodyAlive(body)) return;
+
+                // 终点固定：奇数闪贴画布右边框（用 bbox 保证模型完整可见），偶数闪到画布中央
+                float wantViewport = (i % 2 == 1)
+                    ? body.RightBorderViewportX
+                    : body.ViewportWidth * 0.5f;
+
+                float targetX;
+                if (float.IsNaN(wantViewport) || wantViewport <= 1f)
+                {
+                    // 拿不到视口尺寸时退回「敌人中心 ± 偏移」
+                    float side = Mathf.Sign(body.GlobalPosition.X - enemyX);
+                    if (Mathf.Abs(side) < 0.01f) side = -1f;
+                    targetX = body.LocalXFor(enemyX) - side * offset;
+                }
+                else
+                {
+                    targetX = body.LocalXForViewportX(wantViewport);
+                }
+
+                if (i < passes)
+                {
+                    // ---- 闪：穿身 ----
+                    float flashSeconds = body.DurationOf("void_od_flash") / fast;
+                    int index = i;
+                    body.PlayVoidOdFlash(fast);
+                    await body.CrossToAsync(targetX, flashSeconds, flashSeconds * 0.5f, async () =>
+                    {
+                        // 落地不转身：保持拔刀时的朝向，穿过去之后自然就是背对敌人
+                        body.ClearTrail();   // 穿身落地这一刻不留旧帧
+                        if (onPass != null) await onPass(index);
+                    });
+                }
+                else
+                {
+                    // ---- 五闪：拔刀末帧 → 收刀首帧之间瞬穿，没有专属帧 ----
+                    body.Position = new Vector2(targetX, body.Position.Y);
+                    // 最后这一次闪过去之后把人物反向（收刀用反向的模型）
+                    body.FlipFacing();
+                    body.ClearTrail();
+
+                    if (onPass != null)
+                    {
+                        try { await onPass(i); }
+                        catch (Exception e) { MainFile.Logger.Warn($"[JinMod] 五闪结算失败（已忽略）：{e.Message}"); }
+                    }
+
+                    if (!BodyAlive(body)) return;
+
+                    // ---- 收刀：jn414_11 开头那一记 15 点 ----
+                    float endSeconds = body.DurationOf("void_od_end");
+                    int frames = JinAnimatedBody.FramesOf("void_od_end");
+                    int bigFrame = Mathf.Clamp(body.OdBigHitFrame, 1, Mathf.Max(1, frames - 1));
+                    // 「播放这一帧的同时」= 这一帧刚开始的那一刻，取上一帧的结束时间
+                    float bigAt = body.TimeOfFrameEnd("void_od_end", bigFrame - 1);
+
+                    body.PlayVoidOdEnd();
+                    await Cmd.CustomScaledWait(bigAt, bigAt);
+                    if (!BodyAlive(body)) return;
+
+                    if (target != null) PlayVfxOnBody(target, "vfx/vfx_attack_slash");
+
+                    if (onBigHit != null)
+                    {
+                        try { await onBigHit(); }
+                        catch (Exception e) { MainFile.Logger.Warn($"[JinMod] 收刀结算失败（已忽略）：{e.Message}"); }
+                    }
+
+                    float rest = endSeconds - bigAt;
+                    if (rest > 0.02f) await Cmd.CustomScaledWait(rest, rest);
+                }
+            }
+
+            // ---- 5. 回原位，并保持朝怪 ----
+            if (BodyAlive(body))
+            {
+                body.TeleportHome();
+                body.SetFacingTowards(enemyX);
+                // 收刀播完就回待机（中间几段都是 hold 住的，不会自己回站姿）
+                body.PlayIdle();
+            }
+        }
+        catch (Exception e)
+        {
+            MainFile.Logger.Warn($"[JinMod] 虚空刃雪风·超载演出异常（已忽略）：{e.Message}");
+            try { JinAnimatedBody.Active?.PlayIdle(); } catch { }
+            TryTeleportHome(body);
+        }
+    }
+
+    /// <summary>场上最靠右的敌人（没有攻击意图时的兜底目标）。</summary>
+    private static Creature? FindRightmostEnemy(ICombatState? combatState)
+    {
+        if (combatState == null) return null;
+        Creature? best = null;
+        float maxX = float.NegativeInfinity;
+        foreach (Creature enemy in combatState.Enemies)
+        {
+            if (enemy.IsDead) continue;
+            NCreature? node = enemy.GetCreatureNode();
+            if (node == null) continue;
+            if (node.GlobalPosition.X > maxX)
+            {
+                maxX = node.GlobalPosition.X;
+                best = enemy;
+            }
+        }
+        return best;
+    }
+
+    private static float GlobalXOf(Creature creature)
+    {
+        NCreature? node = creature.GetCreatureNode();
+        return node != null ? node.GlobalPosition.X : 0f;
+    }
 
     /// <summary>
     /// 把特效放在琴恩「身上」（胸口高度），而不是脚底。

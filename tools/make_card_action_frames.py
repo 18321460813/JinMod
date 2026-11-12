@@ -52,6 +52,14 @@ SRC_OD = os.path.join(PKG, "冻牙冰刃OD")    # jn330 超载版
 SRC_VS = os.path.join(PKG, "虚空刃雪风")     # jn432 1~8 帧，未触发当身
 SRC_VS_S = os.path.join(PKG, "虚空刃雪风当身")  # jn433 1~37 帧，触发当身
 
+# 虚空刃雪风·超载（三段）：五闪穿身的素材，拔刀/闪/收刀分开切
+SRC_VS_OD = os.path.join(PKG, "虚空刃雪风过载")
+OD_STANCE = os.path.join(SRC_VS_OD, "1_架势")      # jn432 00~02
+OD_DRAW1 = os.path.join(SRC_VS_OD, "2_一闪拔刀")    # jn433 00~13
+OD_FLASH = os.path.join(SRC_VS_OD, "3_一闪")        # 1~4.png（二闪同素材）
+OD_DRAW2 = os.path.join(SRC_VS_OD, "4_二闪拔刀")    # jn433 02~05
+OD_END = os.path.join(SRC_VS_OD, "6_五闪收刀")      # jn414 09~14
+
 # 虚空刃雪风的当身版拆成三段，三段必须用同一个 extra_top，地面线才会对齐：
 #   parry  jn432 00~02  摆好当身架势后停住，等敌人出手（取普通版前 3 帧）
 #   dash   jn433 00~23  压低冲刺 + 横向飞身斩（前 2 帧原本是架势，现在并进冲刺）
@@ -96,6 +104,44 @@ ANIMS = [
         "extra_top": VS_TOP,
         "fps": 20.0,
         "sources": [(SRC_VS_S, "jn433", 24, 13)],
+    },
+    # ---------- 虚空刃雪风·超载（五闪）三段 ----------
+    {
+        # 架势：jn432 00~02，播完停住等敌人出手
+        "anim": "void_od_stance",
+        "extra_top": VS_TOP,
+        "fps": 12.0,
+        "sources": [(OD_STANCE, "jn432", 3)],
+    },
+    {
+        # 一闪拔刀：jn433 00~13（14 帧）
+        "anim": "void_od_draw1",
+        "extra_top": VS_TOP,
+        "fps": 20.0,
+        "sources": [(OD_DRAW1, "jn433", 14)],
+    },
+    {
+        # 一闪 / 二~五闪：素材是 1.png~4.png，用 @num 按数字排序取
+        "anim": "void_od_flash",
+        "extra_top": VS_TOP,
+        "fps": 24.0,
+        "sources": [(OD_FLASH, "@num", 4)],
+    },
+    {
+        # 二~五闪拔刀：jn433 02~05（4 帧）
+        "anim": "void_od_draw2",
+        "extra_top": VS_TOP,
+        "fps": 20.0,
+        "sources": [(OD_DRAW2, "jn433", 4)],
+    },
+    {
+        # 收刀：jn414 09~14，其中 jn414_10 是定格帧，重复 9 次做出明显停顿
+        # （09 + 10×10 + 11~14 = 15 帧；jn414_11 落在第 11 张，15 点伤害就卡在这一帧开头）
+        "anim": "void_od_end",
+        "extra_top": VS_TOP,
+        "fps": 14.0,
+        "sources": [(OD_END, "jn414", 6)],
+        "repeat": {1: 9},
     },
 ]
 
@@ -150,8 +196,17 @@ def collect(sources):
             src, prefix, count = spec
             start = 0
         # 跳过 jn330_15z 这类同帧的附加图层（只有特效、没有角色）
-        found = [p for p in sorted(glob.glob(os.path.join(src, f"{prefix}_*.png")))
-                 if not os.path.basename(p)[:-4].endswith("z")]
+        if prefix == "@num":
+            # 源帧名就是 1.png / 2.png …，按数字排序
+            found = []
+            for p in glob.glob(os.path.join(src, "*.png")):
+                m = re.fullmatch(r"(\d+)", os.path.basename(p)[:-4])
+                if m:
+                    found.append((int(m.group(1)), p))
+            found = [p for _, p in sorted(found)]
+        else:
+            found = [p for p in sorted(glob.glob(os.path.join(src, f"{prefix}_*.png")))
+                     if not os.path.basename(p)[:-4].endswith("z")]
         files.extend(found[start:start + count])
     return files
 
@@ -169,6 +224,16 @@ def build(meta, spec):
     if not files:
         print(f"  [{anim}] 找不到源帧，跳过")
         return 0
+
+    # 定格：把某一帧重复 N 次（例如收刀的 jn414_10 停顿）
+    repeat = spec.get("repeat") or {}
+    if repeat:
+        expanded = []
+        for i, p in enumerate(files):
+            expanded.append(p)
+            if i in repeat:
+                expanded.extend([p] * int(repeat[i]))
+        files = expanded
 
     minw_src = max(8, int(round(FOOT_MINW / scale)))
     tol_src = FOOT_TOL
@@ -190,6 +255,8 @@ def build(meta, spec):
             os.remove(old)
 
     highest = None
+    lo = None
+    hi = None
     for i, p in enumerate(files):
         img = Image.open(p).convert("RGBA")
         sw = int(round(img.width * scale))
@@ -221,11 +288,18 @@ def build(meta, spec):
         bb = canvas.getchannel("A").getbbox()
         if bb and (highest is None or bb[1] < highest):
             highest = bb[1]
+        if bb:
+            # 相对画布中心的左右延伸（镜像之后量的），给游戏里算「贴边框」用
+            left = bb[0] - canvas_w / 2.0
+            right = bb[2] - canvas_w / 2.0
+            lo = left if lo is None else min(lo, left)
+            hi = right if hi is None else max(hi, right)
 
     meta.setdefault("anims", {})[anim] = {
         "frames": len(files), "loop": False, "fps": spec["fps"],
         "canvas": [canvas_w, canvas_h], "y_offset": -extra,
         "ground": ground,
+        "bbox": [round(lo, 1) if lo is not None else 0, round(hi, 1) if hi is not None else 0],
         "sources": [("{} / {} 从第 {} 帧起 {}".format(os.path.basename(s[0]), s[1],
                                                    s[2] if len(s) == 4 else 0,
                                                    s[3] if len(s) == 4 else s[2])) for s in spec["sources"]],

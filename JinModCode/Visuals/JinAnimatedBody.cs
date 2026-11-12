@@ -26,6 +26,11 @@ public partial class JinAnimatedBody : Node2D
         ["void_snowstorm_parry"] = 3,
         ["void_snowstorm_dash"] = 24,
         ["void_snowstorm_end"] = 13,
+        ["void_od_stance"] = 3,
+        ["void_od_draw1"] = 14,
+        ["void_od_flash"] = 4,
+        ["void_od_draw2"] = 4,
+        ["void_od_end"] = 15,
     };
 
     private static readonly string[] OneShots =
@@ -33,6 +38,7 @@ public partial class JinAnimatedBody : Node2D
         "glove", "guard", "crouch", "hit", "victory", "overload", "attack", "death",
         "ice_fang_blade", "ice_fang_blade_od",
         "void_snowstorm", "void_snowstorm_parry", "void_snowstorm_dash", "void_snowstorm_end",
+        "void_od_stance", "void_od_draw1", "void_od_flash", "void_od_draw2", "void_od_end",
     ];
     private static readonly string[] Guards = ["guard", "crouch"];
 
@@ -88,6 +94,9 @@ public partial class JinAnimatedBody : Node2D
 
     /// <summary>每个动作显式指定的竖直修正（见 anims.json 的 y_offset）。</summary>
     private readonly Dictionary<string, float> _animYOffset = [];
+
+    /// <summary>每个动作内容相对画布中心的左右延伸（见 anims.json 的 bbox，画布像素）。</summary>
+    private readonly Dictionary<string, Vector2> _animBBox = [];
 
     private float _baseCanvasH;
     private float _baseCanvasW;
@@ -207,6 +216,13 @@ public partial class JinAnimatedBody : Node2D
                 {
                     _animYOffset[anim.Name] = (float)yo.GetDouble();
                 }
+
+                if (v.TryGetProperty("bbox", out JsonElement bb)
+                    && bb.ValueKind == JsonValueKind.Array
+                    && bb.GetArrayLength() >= 2)
+                {
+                    _animBBox[anim.Name] = new Vector2((float)bb[0].GetDouble(), (float)bb[1].GetDouble());
+                }
             }
 
             MainFile.Logger.Info($"[JinMod] 动作画布信息：{_animCanvasH.Count} 条 canvas，{_animYOffset.Count} 条 y_offset");
@@ -237,6 +253,11 @@ public partial class JinAnimatedBody : Node2D
                 "void_snowstorm_parry" => _cfg.VoidSnowstormParryFps,
                 "void_snowstorm_dash" => _cfg.VoidSnowstormDashFps,
                 "void_snowstorm_end" => _cfg.VoidSnowstormEndFps,
+                "void_od_stance" => _cfg.VoidOdStanceFps,
+                "void_od_draw1" => _cfg.VoidOdDraw1Fps,
+                "void_od_flash" => _cfg.VoidOdFlashFps,
+                "void_od_draw2" => _cfg.VoidOdDraw2Fps,
+                "void_od_end" => _cfg.VoidOdEndFps,
                 "death" => _cfg.DeathFps,
                 _ => _cfg.GuardFps,
             };
@@ -260,6 +281,9 @@ public partial class JinAnimatedBody : Node2D
 
     private static int FrameCount(string anim)
         => FrameCounts.TryGetValue(anim, out int n) ? n : FramesPerAnim;
+
+    /// <summary>某个动作的帧数（外部算「第几帧结算」时用）。</summary>
+    public static int FramesOf(string anim) => FrameCount(anim);
 
     private static void AddFrames(SpriteFrames frames, string anim, int count, float fps, bool loop)
     {
@@ -313,8 +337,9 @@ public partial class JinAnimatedBody : Node2D
         {
             if (_holdOnFinish)
             {
-                // 停在最后一帧，等演出继续（当身架势要停住等敌人出手），不要回待机
+                // 停在最后一帧，等演出继续（当身架势要停住等敌人出手，五闪是每段接下一段）
                 UpdateOffset();
+                UpdateTrailAlphas();
                 return;
             }
             _sprite.Play("idle");
@@ -484,6 +509,58 @@ public partial class JinAnimatedBody : Node2D
         PlayOnce("void_snowstorm_end", restart: true);
     }
 
+    // ---------- 虚空刃雪风·超载（五闪） ----------
+
+    /// <summary>超载版架势（jn432 00~02，3 帧）：播完停住，等敌人出手。</summary>
+    public void PlayVoidOdStance()
+    {
+        float fps = _cfg.VoidOdStanceFps;
+        if (fps < 0.1f) fps = 12f;
+        _cardAnimUntil = Time.GetTicksMsec() / 1000.0 + FrameCount("void_od_stance") / fps;
+        PlayHold("void_od_stance");
+        // 架势这一段要求画面上只有当前这一帧：进来的瞬间把之前的残影清掉
+        ClearTrail();
+    }
+
+    /// <summary>一闪拔刀（jn433 00~13，14 帧）。</summary>
+    public void PlayVoidOdDraw1()
+    {
+        float fps = _cfg.VoidOdDraw1Fps;
+        if (fps < 0.1f) fps = 20f;
+        _cardAnimUntil = Time.GetTicksMsec() / 1000.0 + FrameCount("void_od_draw1") / fps;
+        // 停住最后一帧，别回站姿：下一段紧接着播（五闪是一气呵成的）
+        PlayHold("void_od_draw1");
+    }
+
+    /// <summary>二~五闪拔刀（jn433 02~05，4 帧）。speed = 播放倍速（1 = 原速）。</summary>
+    public void PlayVoidOdDraw2(float speed = 1f)
+    {
+        float fps = _cfg.VoidOdDraw2Fps;
+        if (fps < 0.1f) fps = 20f;
+        speed = Mathf.Max(0.05f, speed);
+        _cardAnimUntil = Time.GetTicksMsec() / 1000.0 + FrameCount("void_od_draw2") / (fps * speed);
+        PlayOnce("void_od_draw2", restart: true, holdFinish: true, speedScale: speed);
+    }
+
+    /// <summary>一闪 / 二~五闪的穿身动作（4 帧）。speed = 播放倍速（1 = 原速）。</summary>
+    public void PlayVoidOdFlash(float speed = 1f)
+    {
+        float fps = _cfg.VoidOdFlashFps;
+        if (fps < 0.1f) fps = 24f;
+        speed = Mathf.Max(0.05f, speed);
+        _cardAnimUntil = Time.GetTicksMsec() / 1000.0 + FrameCount("void_od_flash") / (fps * speed);
+        PlayOnce("void_od_flash", restart: true, holdFinish: true, speedScale: speed);
+    }
+
+    /// <summary>收刀（jn414 09~14，jn414_10 定格共 7 帧，合计 12 帧）。</summary>
+    public void PlayVoidOdEnd()
+    {
+        float fps = _cfg.VoidOdEndFps;
+        if (fps < 0.1f) fps = 14f;
+        _cardAnimUntil = Time.GetTicksMsec() / 1000.0 + FrameCount("void_od_end") / fps;
+        PlayOnce("void_od_end", restart: true);
+    }
+
     /// <summary>该动作按当前帧率播完需要多少秒。</summary>
     public float DurationOf(string anim)
     {
@@ -493,6 +570,11 @@ public partial class JinAnimatedBody : Node2D
             "void_snowstorm_parry" => _cfg.VoidSnowstormParryFps,
             "void_snowstorm_dash" => _cfg.VoidSnowstormDashFps,
             "void_snowstorm_end" => _cfg.VoidSnowstormEndFps,
+            "void_od_stance" => _cfg.VoidOdStanceFps,
+            "void_od_draw1" => _cfg.VoidOdDraw1Fps,
+            "void_od_flash" => _cfg.VoidOdFlashFps,
+            "void_od_draw2" => _cfg.VoidOdDraw2Fps,
+            "void_od_end" => _cfg.VoidOdEndFps,
             "ice_fang_blade" => _cfg.IceFangBladeFps,
             "ice_fang_blade_od" => _cfg.IceFangBladeOdFps,
             _ => 20f,
@@ -523,6 +605,90 @@ public partial class JinAnimatedBody : Node2D
         if (n <= 0) return 0f;
         int clamped = Math.Clamp(frameIndex + 1, 0, n);
         return DurationOf(anim) * clamped / n;
+    }
+
+    /// <summary>超载五闪：每次穿身后落点距敌人中心的距离（visuals.json 可调，缺省 210）。</summary>
+    public float OdPassOffset
+        => Mathf.Abs(_cfg.VoidOdPassOffset) > 1f ? _cfg.VoidOdPassOffset : BehindOffsetPx;
+
+    /// <summary>超载五闪：收刀定格里那一记 15 点伤害落在第几帧（0 基）。</summary>
+    public int OdBigHitFrame
+        => _cfg.VoidOdBigHitFrame >= 0f ? (int)_cfg.VoidOdBigHitFrame : 4;
+
+    /// <summary>超载五闪：二~五闪（拔刀 + 穿身）的播放倍速，1 = 原速。一闪和收刀不受影响。</summary>
+    public float OdFastScale
+        => _cfg.VoidOdFastScale > 0.1f ? _cfg.VoidOdFastScale : 1.6f;
+
+    /// <summary>当前视口宽度（屏幕像素）。</summary>
+    public float ViewportWidth
+    {
+        get
+        {
+            try { return GetViewport()?.GetVisibleRect().Size.X ?? 0f; }
+            catch { return 0f; }
+        }
+    }
+
+    /// <summary>画布单位 → 屏幕像素的缩放（一般就是 1）。</summary>
+    public float CanvasScaleX
+    {
+        get
+        {
+            try
+            {
+                float sx = GetCanvasTransform().Scale.X;
+                return Mathf.Abs(sx) > 0.0001f ? sx : 1f;
+            }
+            catch { return 1f; }
+        }
+    }
+
+    /// <summary>
+    /// 超载五闪里「最靠右的那一帧」比原点多伸出多少（本地单位）。
+    /// 用 anims.json 里离线量好的 bbox 换算，贴右边框时保证人物不被切。
+    /// </summary>
+    public float OdRightExtentLocal
+    {
+        get
+        {
+            float best = 0f;
+            foreach (string anim in new[]
+                     { "void_od_stance", "void_od_draw1", "void_od_flash", "void_od_draw2", "void_od_end" })
+            {
+                if (!_animBBox.TryGetValue(anim, out Vector2 box)) continue;
+                best = Mathf.Max(best, box.Y * _baseScale * _cfg.ScaleFor(anim));
+            }
+            return best > 1f ? best : 250f;
+        }
+    }
+
+    /// <summary>贴右边框时的落点（屏幕 X）：模型右边缘刚好贴在边框内。拿不到视口时返回 NaN。</summary>
+    public float RightBorderViewportX
+    {
+        get
+        {
+            float w = ViewportWidth;
+            if (w <= 1f) return float.NaN;
+            return Mathf.Max(0f, w - 4f - OdRightExtentLocal * CanvasScaleX);
+        }
+    }
+
+    /// <summary>屏幕 X 换算成父节点本地 X（和 Position 同一坐标系）。</summary>
+    public float LocalXForViewportX(float viewportX)
+    {
+        try
+        {
+            Transform2D canvas = GetCanvasTransform();
+            Vector2 currentViewport = canvas * GlobalPosition;
+            Vector2 want = new Vector2(viewportX, currentViewport.Y);
+            Vector2 global = canvas.AffineInverse() * want;
+            if (GetParent() is Node2D parent) return parent.ToLocal(global).X;
+            return Position.X + (global.X - GlobalPosition.X);
+        }
+        catch
+        {
+            return Position.X;
+        }
     }
 
     /// <summary>
@@ -623,6 +789,99 @@ public partial class JinAnimatedBody : Node2D
         Position = _homePos;
     }
 
+    /// <summary>让立绘朝向某个全局 X（敌人）。素材原始朝右，敌人在左边就镜像。</summary>
+    public void SetFacingTowards(float globalX)
+    {
+        try
+        {
+            if (_sprite == null || !IsInstanceValid(_sprite)) return;
+            _sprite.FlipH = globalX < GlobalPosition.X;
+        }
+        catch
+        {
+        }
+    }
+
+    /// <summary>直接指定朝右 / 朝左。</summary>
+    public void SetFacingRight(bool faceRight)
+    {
+        try
+        {
+            if (_sprite == null || !IsInstanceValid(_sprite)) return;
+            _sprite.FlipH = !faceRight;
+        }
+        catch
+        {
+        }
+    }
+
+    /// <summary>
+    /// 翻转朝向（朝右 ↔ 朝左）。
+    /// 五闪用它做「每次拔刀第一帧转身」：只翻转、不重新算方位，
+    /// 这样连续五次也不会因为坐标比较出错而漂掉。
+    /// </summary>
+    public void FlipFacing()
+    {
+        try
+        {
+            if (_sprite == null || !IsInstanceValid(_sprite)) return;
+            _sprite.FlipH = !_sprite.FlipH;
+        }
+        catch
+        {
+        }
+    }
+
+    /// <summary>
+    /// 背对某个全局 X（闪到敌人身后时用）。
+    /// 不依赖当前朝向，直接按「敌人在我左边 → 朝右」算，避免连续翻转时状态漂移。
+    /// </summary>
+    public void SetFacingAwayFrom(float globalX)
+    {
+        try
+        {
+            if (_sprite == null || !IsInstanceValid(_sprite)) return;
+            // 敌人比我靠左 → 朝右（FlipH = false）；敌人靠右 → 朝左（FlipH = true）
+            _sprite.FlipH = globalX > GlobalPosition.X;
+        }
+        catch
+        {
+        }
+    }
+
+    /// <summary>
+    /// 穿身：前 crossAt 秒留在原地（放闪的动作），到点把坐标瞬间推到另一边，
+    /// 同一瞬间结算这一段伤害（onCross），再等剩下的时间。
+    /// </summary>
+    public async Task CrossToAsync(float targetLocalX, float seconds, float crossAt,
+        Func<Task>? onCross = null)
+    {
+        if (!IsInsideTree()) return;
+
+        seconds = Mathf.Max(0.02f, seconds);
+        float at = Mathf.Clamp(crossAt, 0.01f, seconds);
+
+        await WaitSeconds(at);
+        if (!IsInstanceValid(this)) return;
+
+        Position = new Vector2(targetLocalX, Position.Y);
+
+        if (onCross != null)
+        {
+            try
+            {
+                await onCross();
+            }
+            catch (Exception e)
+            {
+                MainFile.Logger.Warn($"[JinMod] 穿身伤害结算失败（已忽略）：{e.Message}");
+            }
+        }
+
+        float rest = seconds - at;
+        if (rest > 0.001f) await WaitSeconds(rest);
+    }
+
     /// <summary>
     /// 出牌瞬间记一次「原位」：之后冲刺 → 收招结束的瞬移都会回到这个点。
     /// 平时站位不变，记一次只是防止布局在上次记录之后变过。
@@ -665,7 +924,7 @@ public partial class JinAnimatedBody : Node2D
     /// <summary>胜利结算动作（战斗结束时触发）。</summary>
     public void PlayVictory() => PlayOnce("victory", restart: true);
 
-    private void PlayOnce(string anim, bool restart = false, bool holdFinish = false)
+    private void PlayOnce(string anim, bool restart = false, bool holdFinish = false, float speedScale = 1f)
     {
         try
         {
@@ -693,6 +952,7 @@ public partial class JinAnimatedBody : Node2D
             if (!restart && _sprite.Animation == anim) return;
 
             _holdOnFinish = holdFinish;
+            _sprite.SpeedScale = Mathf.Max(0.05f, speedScale);
             _sprite.Play(anim);
             _sprite.Frame = 0;
             _lastFrame = -1;
@@ -708,6 +968,12 @@ public partial class JinAnimatedBody : Node2D
     /// 播一段动作并停在最后一帧，等外部推进到下一段（当身架势用）。
     /// </summary>
     public void PlayHold(string anim) => PlayOnce(anim, restart: true, holdFinish: true);
+
+    /// <summary>
+    /// 回到待机。五闪那种「每段都 hold 住最后一帧」的连段演完之后用它收尾，
+    /// 否则会一直停在收刀的最后一帧。
+    /// </summary>
+    public void PlayIdle() => PlayOnce("idle", restart: true);
 
     /// <summary>
     /// 统一计算并应用位置偏移：
@@ -737,7 +1003,8 @@ public partial class JinAnimatedBody : Node2D
             _sprite.Scale = new Vector2(animScale, animScale);
         }
 
-        float flip = _cfg.FlipHorizontal ? -1f : 1f;
+        // 朝向以运行时为准（超载五闪每次穿身都要翻面），配置只决定初始朝向
+        float flip = (_sprite != null && IsInstanceValid(_sprite) && _sprite.FlipH) ? -1f : 1f;
 
         // 该动作自己的画布尺寸修正：把脚底和人物中心重新对齐到基准画布
         float canvasFixY = 0f;
@@ -851,11 +1118,52 @@ public partial class JinAnimatedBody : Node2D
         _trailFlip = _sprite.FlipH;
     }
 
+    /// <summary>
+    /// 立刻清掉画面上所有残影，并把「上一帧」快照同步到当前帧。
+    ///
+    /// 用在五闪每次穿身换方向的那一帧：要求那一瞬间画面上只有当前这一帧，
+    /// 不能压着上一侧留下的旧帧。同步快照是为了避免清完之后 ProcessTrail
+    /// 又把清掉之前的旧帧当成「上一帧」重新拍出来。
+    /// </summary>
+    public void ClearTrail()
+    {
+        try
+        {
+            for (int i = 0; i < _ghosts.Count; i++)
+            {
+                if (IsInstanceValid(_ghosts[i])) _ghosts[i].Visible = false;
+                if (i < _ghostGen.Count) _ghostGen[i] = 0;
+            }
+
+            if (_sprite != null && IsInstanceValid(_sprite) && _sprite.SpriteFrames is { } frames)
+            {
+                _trailAnim = _sprite.Animation;
+                _trailFrame = _sprite.Frame;
+                if (_trailFrame >= 0 && _trailFrame < frames.GetFrameCount(_trailAnim))
+                {
+                    _trailTex = frames.GetFrameTexture(_trailAnim, _trailFrame);
+                }
+                _trailOffset = _sprite.Offset;
+                _trailScale = _sprite.Scale;
+                _trailFlip = _sprite.FlipH;
+            }
+
+            // 从这里重新计间隔，保证换方向那一帧之后至少隔 MinInterval 才有新的残影
+            _lastGhostAt = Time.GetTicksMsec() / 1000.0;
+        }
+        catch (Exception e)
+        {
+            MainFile.Logger.Warn($"[JinMod] 清理残影失败（已忽略）：{e.Message}");
+        }
+    }
+
     private bool ShouldTrail(string anim)
     {
         OverloadTrailSettings trail = _cfg.OverloadTrail;
         if (!trail.Enabled || _dead) return false;
 
+        // 架势要求「同一时刻只有一帧」，这一段整段不出残影
+        if (anim == "void_od_stance") return false;
         if (trail.OnlyDuringOverload)
         {
             bool overloaded = Entity != null && OverloadMechanics.IsOverloaded(Entity);

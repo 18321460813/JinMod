@@ -18,7 +18,10 @@ namespace JinMod.JinModCode.Console;
 ///   jinanim ice_fang_blade_od  冻牙冰刃触发超载时的动作（普通版前 25 帧 + 超载 27 帧）
 ///   jinanim void_snowstorm     虚空刃雪风·未触发当身的 8 帧
 ///   jinanim void_snowstorm_dash  虚空刃雪风·冲刺段（单播帧，不带跑位）
+///   jinanim void_od_stance / void_od_draw1 / void_od_flash / void_od_draw2 / void_od_end
+///                          虚空刃雪风·超载（五闪）的五个分段（单播帧）
 ///   jinanim vs            虚空刃雪风·当身整段演出（架势 → 怪物出手 → 冲到敌人身后 → 收招 → 瞬移回原位）
+///   jinanim vsod          虚空刃雪风·超载五闪整段演出（架势 → 五轮拔刀/穿身 → 收刀定格 → 回原位）
 ///   jinanim on / off      显示/隐藏自定义立绘（对比原版占位）
 /// </summary>
 public class JinAnimConsoleCmd : AbstractConsoleCmd
@@ -28,6 +31,7 @@ public class JinAnimConsoleCmd : AbstractConsoleCmd
         "idle", "glove", "guard", "crouch", "hit", "victory", "overload", "attack", "death",
         "ice_fang_blade", "ice_fang_blade_od",
         "void_snowstorm", "void_snowstorm_parry", "void_snowstorm_dash", "void_snowstorm_end",
+        "void_od_stance", "void_od_draw1", "void_od_flash", "void_od_draw2", "void_od_end",
     ];
 
     public override string CmdName => "jinanim";
@@ -70,6 +74,11 @@ public class JinAnimConsoleCmd : AbstractConsoleCmd
                 // 整段当身演出，不用凑齐「当身」条件也能看
                 _ = JinCinematics.PlayVoidSnowstormStanceAsync(body.Entity!, body.Entity?.CombatState);
                 return new CmdResult(true, "播放：虚空刃雪风·当身整段演出");
+
+            case "vsod":
+                // 整段超载五闪演出（伤害不会结算，只是看动作）
+                _ = JinCinematics.PlayVoidSnowstormOdAsync(body.Entity!, body.Entity?.CombatState);
+                return new CmdResult(true, "播放：虚空刃雪风·超载五闪整段演出");
 
             default:
                 if (!Actions.Contains(action))

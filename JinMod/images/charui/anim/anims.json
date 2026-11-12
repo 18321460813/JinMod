@@ -51,6 +51,10 @@
    ],
    "y_offset": -320,
    "ground": 1058,
+   "bbox": [
+    -666.5,
+    299.5
+   ],
    "sources": [
     "冻牙冰刃 / jn430 从第 0 帧起 27"
    ]
@@ -65,6 +69,10 @@
    ],
    "y_offset": -416,
    "ground": 1154,
+   "bbox": [
+    -666.5,
+    462.5
+   ],
    "sources": [
     "冻牙冰刃 / jn430 从第 0 帧起 25",
     "冻牙冰刃OD / jn330 从第 0 帧起 27"
@@ -80,6 +88,10 @@
    ],
    "y_offset": 0,
    "ground": 738,
+   "bbox": [
+    -449.5,
+    111.5
+   ],
    "sources": [
     "虚空刃雪风 / jn432 从第 0 帧起 8"
    ]
@@ -94,6 +106,10 @@
    ],
    "y_offset": -128,
    "ground": 866,
+   "bbox": [
+    -438.5,
+    73.5
+   ],
    "sources": [
     "虚空刃雪风 / jn432 从第 0 帧起 3"
    ]
@@ -108,6 +124,10 @@
    ],
    "y_offset": -128,
    "ground": 866,
+   "bbox": [
+    -452.5,
+    452.5
+   ],
    "sources": [
     "虚空刃雪风当身 / jn433 从第 0 帧起 24"
    ]
@@ -122,8 +142,102 @@
    ],
    "y_offset": -128,
    "ground": 866,
+   "bbox": [
+    -311.5,
+    306.5
+   ],
    "sources": [
     "虚空刃雪风当身 / jn433 从第 24 帧起 13"
+   ]
+  },
+  "void_od_stance": {
+   "frames": 3,
+   "loop": false,
+   "fps": 12.0,
+   "canvas": [
+    1333,
+    896
+   ],
+   "y_offset": -128,
+   "ground": 866,
+   "bbox": [
+    -438.5,
+    73.5
+   ],
+   "sources": [
+    "1_架势 / jn432 从第 0 帧起 3"
+   ]
+  },
+  "void_od_draw1": {
+   "frames": 14,
+   "loop": false,
+   "fps": 20.0,
+   "canvas": [
+    1333,
+    896
+   ],
+   "y_offset": -128,
+   "ground": 866,
+   "bbox": [
+    -412.5,
+    233.5
+   ],
+   "sources": [
+    "2_一闪拔刀 / jn433 从第 0 帧起 14"
+   ]
+  },
+  "void_od_flash": {
+   "frames": 4,
+   "loop": false,
+   "fps": 24.0,
+   "canvas": [
+    1333,
+    896
+   ],
+   "y_offset": -128,
+   "ground": 866,
+   "bbox": [
+    -224.5,
+    450.5
+   ],
+   "sources": [
+    "3_一闪 / @num 从第 0 帧起 4"
+   ]
+  },
+  "void_od_draw2": {
+   "frames": 4,
+   "loop": false,
+   "fps": 20.0,
+   "canvas": [
+    1333,
+    896
+   ],
+   "y_offset": -128,
+   "ground": 866,
+   "bbox": [
+    -412.5,
+    33.5
+   ],
+   "sources": [
+    "4_二闪拔刀 / jn433 从第 0 帧起 4"
+   ]
+  },
+  "void_od_end": {
+   "frames": 15,
+   "loop": false,
+   "fps": 14.0,
+   "canvas": [
+    1333,
+    896
+   ],
+   "y_offset": -128,
+   "ground": 866,
+   "bbox": [
+    -432.5,
+    200.5
+   ],
+   "sources": [
+    "6_五闪收刀 / jn414 从第 0 帧起 6"
    ]
   }
  },
