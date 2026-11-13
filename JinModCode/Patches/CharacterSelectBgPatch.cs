@@ -20,8 +20,13 @@ public static class CharacterSelectBgPatch
     private const string NodeName = "JinModSelectBg";
 
     [HarmonyPostfix]
-    public static void Postfix(NCharacterSelectScreen __instance, CharacterModel characterModel)
+    public static void Postfix(NCharacterSelectScreen __instance, NCharacterSelectButton charSelectButton)
     {
+        // 0.113.0 起 SelectCharacter(NCharacterSelectButton) 不再接收 CharacterModel，
+        // 角色改成挂在按钮上：charSelectButton.Character。
+        // （旧签名是 SelectCharacter(NCharacterSelectButton, CharacterModel)，
+        //   Harmony 会因为找不到名为 characterModel 的参数而抛异常，进而拖垮整套补丁。）
+        CharacterModel? characterModel = charSelectButton?.Character;
         if (characterModel is not Character.JinMod) return;
 
         Control? container = __instance.GetNodeOrNull<Control>("AnimatedBg");
