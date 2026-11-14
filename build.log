@@ -1,0 +1,15 @@
+  正在确定要还原的项目…
+  所有项目均是最新的，无法还原。
+D:\JinMod\JinMod\JinModCode\Visuals\JinAnimatedBody.cs(1074,9): warning CS8602: 解引用可能出现空引用。 [D:\JinMod\JinMod\JinMod.csproj]
+  JinMod -> D:\JinMod\JinMod\.godot\mono\temp\bin\Debug\JinMod.dll
+  Copying .dll .pdb and .json to mods folder.
+  PCK packed: D:\JinMod\JinMod\.godot\mono\temp\bin\Debug\JinMod.pck
+  Copying quick .pck to mods folder.
+
+已成功生成。
+
+D:\JinMod\JinMod\JinModCode\Visuals\JinAnimatedBody.cs(1074,9): warning CS8602: 解引用可能出现空引用。 [D:\JinMod\JinMod\JinMod.csproj]
+    1 个警告
+    0 个错误
+
+已用时间 00:01:34.70

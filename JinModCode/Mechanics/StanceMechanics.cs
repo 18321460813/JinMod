@@ -40,6 +40,33 @@ public static class StanceMechanics
     }
 
     /// <summary>
+    /// 找出所有「下一个回合意图包含攻击」的敌人（从左到右）。
+    /// 帝皇蟹这种多单位 Boss 会同时有两个（钳子 + 火箭），需要单独判断。
+    /// </summary>
+    public static List<Creature> FindAttackingEnemies(ICombatState? combatState)
+    {
+        var result = new List<Creature>();
+        if (combatState == null) return result;
+
+        foreach (var enemy in combatState.Enemies)
+        {
+            if (enemy.IsDead) continue;
+
+            var intents = enemy.Monster?.NextMove?.Intents;
+            if (intents == null) continue;
+
+            foreach (var intent in intents)
+            {
+                if (intent.IntentType != IntentType.Attack) continue;
+                result.Add(enemy);
+                break;
+            }
+        }
+
+        return result;
+    }
+
+    /// <summary>
     /// 卡牌悬浮时显示的「当身」关键词说明（对应 localization/&lt;lang&gt;/static_hover_tips.json）。
     /// </summary>
     public static IHoverTip CreateTip()

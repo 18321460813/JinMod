@@ -69,6 +69,8 @@ public static class JinCinematics
 
         try
         {
+            body.IsPerformingMove = true;
+
             // ---- 1+2. 架势与怪物出手「同时」开始 ----
             // 出牌瞬间卡牌就已经起手了；这里不再等架势播完，怪物动画和架势一起走。
             // 只有调试指令（没提前起手）才在这里补一次架势。
@@ -104,6 +106,8 @@ public static class JinCinematics
             float dashSeconds = body.DurationOf("void_snowstorm_dash");
             float enemyX = ComputeRightmostEnemyX(combatState);
             float targetX = body.TargetLocalXFor(enemyX, body.BehindOffset);
+            // 冲刺前先朝目标（多单位时也按实际位置转）
+            body.SetFacingTowards(enemyX);
             float jumpAt = body.TimeOfFrameEnd("void_snowstorm_dash", body.JumpFrame);
             body.PlayVoidSnowstormDash();
             await body.DashToAsync(targetX, dashSeconds, onStrike, jumpAt, jumpShare: body.JumpShare);
@@ -122,6 +126,10 @@ public static class JinCinematics
             // 演出出问题绝不能影响卡牌结算；位置也一定要还原
             MainFile.Logger.Warn($"[JinMod] 虚空刃雪风当身演出异常（已忽略）：{e.Message}");
             TryTeleportHome(body);
+        }
+        finally
+        {
+            if (BodyAlive(body)) body.IsPerformingMove = false;
         }
     }
 
@@ -167,6 +175,8 @@ public static class JinCinematics
 
         try
         {
+            body.IsPerformingMove = true;
+
             // ---- 1. 架势（出牌瞬间已起手的话这里不重复）+ 怪物出手 ----
             if (!parryAlreadyPlaying) body.PlayVoidOdStance();
 
@@ -196,8 +206,27 @@ public static class JinCinematics
             float offset = body.OdPassOffset;
             const int passes = 5;
 
-            // ---- 起手先朝怪：之后只在每次拔刀第一帧翻转，落地一律不动朝向 ----
-            body.SetFacingTowards(enemyX);
+            // ---- 往哪边闪：由「有几个单位要打」决定 ----
+            //   两个单位都有攻击意图（帝皇蟹两只钳子）→ 按琴恩当前朝向释放，不强行回头
+            //   只有一个 → 朝那个单位
+            //   都没有 → 保持当前朝向
+            var attackers = StanceMechanics.FindAttackingEnemies(combatState);
+            bool goingRight;
+            if (attackers.Count >= 2)
+            {
+                goingRight = body.IsFacingRight;
+            }
+            else if (attacker != null && attacker.GetCreatureNode() != null)
+            {
+                goingRight = GlobalXOf(attacker) >= body.GlobalPosition.X;
+            }
+            else
+            {
+                goingRight = body.IsFacingRight;
+            }
+
+            body.SetFacingRight(goingRight);
+            MainFile.Logger.Info($"[JinMod] 虚空刃雪风·超载：攻击意图 {attackers.Count} 个，朝{(goingRight ? "右" : "左")}释放");
 
             for (int i = 1; i <= passes; i++)
             {
@@ -219,9 +248,10 @@ public static class JinCinematics
                 await Cmd.CustomScaledWait(drawSeconds, drawSeconds);
                 if (!BodyAlive(body)) return;
 
-                // 终点固定：奇数闪贴画布右边框（用 bbox 保证模型完整可见），偶数闪到画布中央
+                // 终点固定：奇数闪贴「朝向那一侧的边框」，偶数闪到画布中央
+                float borderX = goingRight ? body.RightBorderViewportX : body.LeftBorderViewportX;
                 float wantViewport = (i % 2 == 1)
-                    ? body.RightBorderViewportX
+                    ? borderX
                     : body.ViewportWidth * 0.5f;
 
                 float targetX;
@@ -254,8 +284,8 @@ public static class JinCinematics
                 {
                     // ---- 五闪：拔刀末帧 → 收刀首帧之间瞬穿，没有专属帧 ----
                     body.Position = new Vector2(targetX, body.Position.Y);
-                    // 最后这一次闪过去之后把人物反向（收刀用反向的模型）
-                    body.FlipFacing();
+                    // 落地反向：左右两侧同一个开关，左右两套演出完全镜像
+                    if (body.OdEndFlip) body.FlipFacing();
                     body.ClearTrail();
 
                     if (onPass != null)
@@ -290,11 +320,13 @@ public static class JinCinematics
                 }
             }
 
-            // ---- 5. 回原位，并保持朝怪 ----
+            // ---- 5. 回原位，并保持「刚打完的那个方向」 ----
+            // 不能按 attacker 的方位回正：帝皇蟹两只钳子时 attacker 可能是反侧那只，
+            // 会把刚收完刀的朝向又翻过去。
             if (BodyAlive(body))
             {
                 body.TeleportHome();
-                body.SetFacingTowards(enemyX);
+                body.SetFacingRight(goingRight);
                 // 收刀播完就回待机（中间几段都是 hold 住的，不会自己回站姿）
                 body.PlayIdle();
             }
@@ -304,6 +336,10 @@ public static class JinCinematics
             MainFile.Logger.Warn($"[JinMod] 虚空刃雪风·超载演出异常（已忽略）：{e.Message}");
             try { JinAnimatedBody.Active?.PlayIdle(); } catch { }
             TryTeleportHome(body);
+        }
+        finally
+        {
+            if (BodyAlive(body)) body.IsPerformingMove = false;
         }
     }
 

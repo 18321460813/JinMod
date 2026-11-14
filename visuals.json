@@ -27,6 +27,7 @@
   "VoidOdPassOffset": 278,
   "VoidOdBigHitFrame": 11,
   "VoidOdFastScale": 2,
+  "VoidOdEndFlip": true,
   "GloveInterval": 9,
   "SwayBlend": 0,
 

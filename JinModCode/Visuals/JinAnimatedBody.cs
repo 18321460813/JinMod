@@ -619,6 +619,26 @@ public partial class JinAnimatedBody : Node2D
     public float OdFastScale
         => _cfg.VoidOdFastScale > 0.1f ? _cfg.VoidOdFastScale : 1.6f;
 
+    /// <summary>当前是不是朝右（素材原始朝右，FlipH = true 就是朝左）。</summary>
+    public bool IsFacingRight
+    {
+        get
+        {
+            try
+            {
+                if (_sprite == null || !IsInstanceValid(_sprite)) return true;
+                return !_sprite.FlipH;
+            }
+            catch { return true; }
+        }
+    }
+
+    /// <summary>正在演卡牌动作（当身 / 五闪）。期间不许被「攻击转向」之类的逻辑打断。</summary>
+    public bool IsPerformingMove { get; set; }
+
+    /// <summary>超载五闪：落地后是否反向（左右两侧用同一个开关，保证两边完全镜像）。</summary>
+    public bool OdEndFlip => _cfg.VoidOdEndFlip;
+
     /// <summary>当前视口宽度（屏幕像素）。</summary>
     public float ViewportWidth
     {
@@ -670,6 +690,33 @@ public partial class JinAnimatedBody : Node2D
             float w = ViewportWidth;
             if (w <= 1f) return float.NaN;
             return Mathf.Max(0f, w - 4f - OdRightExtentLocal * CanvasScaleX);
+        }
+    }
+
+    /// <summary>超载五闪里「最靠左的那一帧」比原点多伸出多少（本地单位，正数）。</summary>
+    public float OdLeftExtentLocal
+    {
+        get
+        {
+            float best = 0f;
+            foreach (string anim in new[]
+                     { "void_od_stance", "void_od_draw1", "void_od_flash", "void_od_draw2", "void_od_end" })
+            {
+                if (!_animBBox.TryGetValue(anim, out Vector2 box)) continue;
+                best = Mathf.Max(best, -box.X * _baseScale * _cfg.ScaleFor(anim));
+            }
+            return best > 1f ? best : 250f;
+        }
+    }
+
+    /// <summary>贴左边框时的落点（屏幕 X）：模型左边缘刚好贴在边框内。拿不到视口时返回 NaN。</summary>
+    public float LeftBorderViewportX
+    {
+        get
+        {
+            float w = ViewportWidth;
+            if (w <= 1f) return float.NaN;
+            return Mathf.Min(w, 4f + OdLeftExtentLocal * CanvasScaleX);
         }
     }
 

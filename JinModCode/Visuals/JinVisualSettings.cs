@@ -152,6 +152,9 @@ public sealed class JinVisualSettings
     /// <summary>超载版：那一记 15 点伤害落在收刀的第几帧（0 基，从这一帧开始的那一刻结算；15 帧里 11 = jn414_11）。</summary>
     public float VoidOdBigHitFrame { get; set; } = 11f;
 
+    /// <summary>超载版：五闪落地后是否把模型反向（收刀背对）。左右两侧都按同一个开关处理，保证两边完全镜像。</summary>
+    public bool VoidOdEndFlip { get; set; } = true;
+
     /// <summary>超载版：二~五闪（拔刀 + 穿身）的播放倍速，1 = 原速；一闪和收刀不受影响。</summary>
     public float VoidOdFastScale { get; set; } = 2f;
 
