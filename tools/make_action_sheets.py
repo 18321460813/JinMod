@@ -18,7 +18,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dir", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--max-frames", type=int, default=20)
+    ap.add_argument("--max-frames", type=int, default=0, help="每张序列图最多取几帧；0 = 不限（默认）")
     args = ap.parse_args()
 
     os.makedirs(args.out, exist_ok=True)
@@ -35,7 +35,8 @@ def main() -> int:
     made = 0
     for action, files in sorted(groups.items()):
         files.sort()
-        files = files[: args.max_frames]
+        if args.max_frames > 0:
+            files = files[: args.max_frames]
         imgs = []
         for fn in files:
             try:

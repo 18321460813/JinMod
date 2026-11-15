@@ -78,7 +78,7 @@ def iter_hpl(pal_pac: str):
     return palettes
 
 
-def hip_to_png(hip: bytes, ext_pal: bytes | None = None) -> Image.Image:
+def hip_to_png(hip: bytes, ext_pal: bytes | None = None, legacy_zero: bool = False) -> Image.Image:
     if hip[:4] != b"HIP\x00":
         raise ValueError("not HIP")
 
@@ -96,8 +96,12 @@ def hip_to_png(hip: bytes, ext_pal: bytes | None = None) -> Image.Image:
         total = canvas_w * canvas_h
         while i + 5 <= len(body) and pos < total:
             b, g, r, a = body[i], body[i+1], body[i+2], body[i+3]
-            cnt = body[i+4] or 1
+            cnt = body[i+4]
             i += 5
+            if cnt == 0:          # 0 = 空段（不是 1 像素！当成 1 会让后面整体错位）
+                if not legacy_zero:
+                    continue
+                cnt = 1
             if pos + cnt > total:
                 cnt = total - pos
             out[pos*4:(pos+cnt)*4] = bytes((r, g, b, a)) * cnt
@@ -124,8 +128,12 @@ def hip_to_png(hip: bytes, ext_pal: bytes | None = None) -> Image.Image:
     n = len(body)
     while i + 2 <= n and pos < total:
         idx = body[i]
-        cnt = body[i+1] or 1
+        cnt = body[i+1]
         i += 2
+        if cnt == 0:              # 0 = 空段（BBCF 里 (0,0) 是分隔标记，不占像素）
+            if not legacy_zero:
+                continue
+            cnt = 1
         if pos + cnt > total:
             cnt = total - pos
         r, g, b, a = palette[idx]
@@ -142,6 +150,7 @@ def main() -> int:
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--pal", default="", help="char_<id>_pal.pac")
     ap.add_argument("--palette", default="jn00_00", help="使用哪个调色板")
+    ap.add_argument("--legacy-zero", action="store_true", help="按旧行为把 (0,0) 空段当成 1 像素（用于复现修复前的输出）")
     ap.add_argument("--auto", action="store_true",
                     help="自动选择：特效图(名字含 ef)用内嵌调色板，人物用外部")
     args = ap.parse_args()
@@ -168,7 +177,7 @@ def main() -> int:
             use_pal = ext_pal
             if args.auto and "ef" in name.lower():
                 use_pal = None
-            im = hip_to_png(blob, use_pal)
+            im = hip_to_png(blob, use_pal, legacy_zero=args.legacy_zero)
             im.save(os.path.join(args.outdir, os.path.splitext(name)[0] + ".png"))
             done += 1
             if done <= 5 or done % 100 == 0:
