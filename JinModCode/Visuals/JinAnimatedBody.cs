@@ -46,8 +46,7 @@ public partial class JinAnimatedBody : Node2D
     public static JinAnimatedBody? Active { get; private set; }
 
     private AnimatedSprite2D _sprite = null!;
-    private JinVisualSettings _cfg = new();
-    private double _idleTime;
+    private JinVisualSettings _cfg = new();    private double _idleTime;
     private Vector2 _baseOffset;
     private float _baseScale = 1f;
     private bool _dead;
@@ -74,6 +73,16 @@ public partial class JinAnimatedBody : Node2D
     private Vector2 _trailOffset;
     private Vector2 _trailScale = Vector2.One;
     private bool _trailFlip;
+
+    // ---------- 须佐形态（白面残影） ----------
+
+    /// <summary>叠在琴恩身上的白面精灵：独立的一整个 AnimatedSprite2D，不进残影池（所以不会留自己的上一帧）。</summary>
+    private AnimatedSprite2D? _ghostSprite;
+
+    private int _susanooFrames;
+    private float _susanooCanvasW;
+    private float _susanooCanvasH;
+    private double _susanooEndAt = -1;
 
     /// <summary>播完停在最后一帧、不回待机（当身架势用）。</summary>
     private bool _holdOnFinish;
@@ -223,6 +232,17 @@ public partial class JinAnimatedBody : Node2D
                 {
                     _animBBox[anim.Name] = new Vector2((float)bb[0].GetDouble(), (float)bb[1].GetDouble());
                 }
+
+                // 须佐形态的白面残影：帧数 / 画布（有自己的一套图）
+                if (anim.Name == "susanoo")
+                {
+                    if (v.TryGetProperty("frames", out JsonElement fr) && fr.ValueKind == JsonValueKind.Number)
+                    {
+                        _susanooFrames = fr.GetInt32();
+                    }
+                    _susanooCanvasW = _animCanvasW.TryGetValue("susanoo", out float sw) ? sw : 0f;
+                    _susanooCanvasH = _animCanvasH.TryGetValue("susanoo", out float sh) ? sh : 0f;
+                }
             }
 
             MainFile.Logger.Info($"[JinMod] 动作画布信息：{_animCanvasH.Count} 条 canvas，{_animYOffset.Count} 条 y_offset");
@@ -326,6 +346,7 @@ public partial class JinAnimatedBody : Node2D
                 }
                 UpdateOffset();
                 UpdateTrailAlphas();
+                HideSusanoo();
             }
             catch
             {
@@ -364,6 +385,7 @@ public partial class JinAnimatedBody : Node2D
         UpdateOffset();
         ProcessTrail();
         UpdateTrailAlphas();
+        UpdateSusanoo();
     }
 
     public override void _ExitTree()
@@ -458,6 +480,139 @@ public partial class JinAnimatedBody : Node2D
 
     /// <summary>超载动作（打出超载绝刀时触发）。</summary>
     public void PlayOverload() => PlayOnce("overload", restart: true);
+
+    /// <summary>
+    /// 须佐形态的入场演出：琴恩本体播「超载」动作，同时在同一个位置叠一个白面残影。
+    /// 残影播的是白面自己的一套帧（susanoo_XX.png），透明约 0.5、略大于琴恩、朝向跟着琴恩。
+    /// </summary>
+    public void PlaySusanooForm()
+    {
+        PlayOverload();
+        StartSusanoo();
+    }
+
+    /// <summary>启动白面残影（不动琴恩本体）。</summary>
+    private void StartSusanoo()
+    {
+        SusanooGhostSettings cfg = _cfg.SusanooGhost;
+        if (!cfg.Enabled || _susanooFrames <= 0 || _sprite == null) return;
+
+        try
+        {
+            if (_ghostSprite == null || !IsInstanceValid(_ghostSprite))
+            {
+                var frames = new SpriteFrames();
+                AddFrames(frames, "susanoo", _susanooFrames, cfg.Fps, loop: false);
+                if (!frames.HasAnimation("susanoo") || frames.GetFrameCount("susanoo") == 0)
+                {
+                    MainFile.Logger.Warn("[JinMod] 白面残影没有帧（images/charui/anim/susanoo_XX.png 缺失？）");
+                    return;
+                }
+
+                _ghostSprite = new AnimatedSprite2D
+                {
+                    Name = "SusanooGhost",
+                    SpriteFrames = frames,
+                    Centered = false,
+                    FlipH = _sprite.FlipH,
+                    Animation = "susanoo",
+                };
+                AddChild(_ghostSprite);
+
+                // 层级：残影所有池节点都在下面，白面这层放最上面（除非配置要求画在主图下）
+                if (cfg.DrawOnTop)
+                {
+                    MoveChild(_ghostSprite, GetChildCount() - 1);
+                }
+                else if (GetChildCount() > 0)
+                {
+                    MoveChild(_ghostSprite, 0);
+                }
+
+                MainFile.Logger.Info($"[JinMod] 白面残影就绪：{frames.GetFrameCount("susanoo")} 帧 @{cfg.Fps}fps");
+            }
+
+            _ghostSprite.Visible = true;
+            float alpha = Mathf.Clamp(cfg.Alpha, 0f, 1f);
+            _ghostSprite.Modulate = new Color(1f, 1f, 1f, alpha);
+            _ghostSprite.Play("susanoo");
+            _ghostSprite.Frame = 0;
+
+            _susanooEndAt = NowSeconds() + _susanooFrames / Math.Max(1f, cfg.Fps);
+            UpdateSusanooTransform();
+        }
+        catch (Exception e)
+        {
+            MainFile.Logger.Warn($"[JinMod] 白面残影启动失败（已忽略）：{e.Message}");
+        }
+    }
+
+    /// <summary>每帧维护白面残影：跟朝向、到时/换动作就收起。</summary>
+    private void UpdateSusanoo()
+    {
+        if (_ghostSprite == null || !IsInstanceValid(_ghostSprite) || !_ghostSprite.Visible) return;
+
+        try
+        {
+            // 琴恩本体离开「overload」或时间到了就收起来
+            if (_sprite == null || !IsInstanceValid(_sprite) || _sprite.Animation != "overload" || NowSeconds() > _susanooEndAt)
+            {
+                _ghostSprite.Visible = false;
+                return;
+            }
+
+            UpdateSusanooTransform();
+        }
+        catch
+        {
+        }
+    }
+
+    private void UpdateSusanooTransform()
+    {
+        if (_ghostSprite == null || !IsInstanceValid(_ghostSprite) || _sprite == null || !IsInstanceValid(_sprite))
+        {
+            return;
+        }
+
+        SusanooGhostSettings cfg = _cfg.SusanooGhost;
+
+        // 缩放 = 基准 × 「overload 动作自己的缩放」× 残影倍率。
+        // 生成帧时已经按 1.15 放大过一次，所以 Scale=1.0 时白面比琴恩大约大 15%；
+        // 乘上 ScaleFor("overload") 是为了跟着 overload 动作的缩放走，不会被它反超。
+        float scale = _baseScale * _cfg.ScaleFor("overload") * cfg.Scale;
+        if (!Mathf.IsEqualApprox(_ghostSprite.Scale.X, scale))
+        {
+            _ghostSprite.Scale = new Vector2(scale, scale);
+        }
+
+        float w = _susanooCanvasW > 0 ? _susanooCanvasW : _baseCanvasW;
+        float h = _susanooCanvasH > 0 ? _susanooCanvasH : _baseCanvasH;
+
+        // 跟琴恩一起吃「overload 动作的整体位移」（visuals.json 的 AnimOffsets.overload）
+        AnimOffset jinOff = _cfg.OffsetFor("overload", 0);
+        float flip = _sprite.FlipH ? -1f : 1f;
+
+        _ghostSprite.Offset = new Vector2(
+            -w / 2f + cfg.OffsetX + jinOff.X * flip,
+            -h + cfg.OffsetY + jinOff.Y);
+
+        // 朝向永远跟琴恩一致
+        _ghostSprite.FlipH = _sprite.FlipH;
+    }
+
+    private static double NowSeconds() => Time.GetTicksMsec() / 1000.0;
+
+    private void HideSusanoo()
+    {
+        try
+        {
+            if (_ghostSprite != null && IsInstanceValid(_ghostSprite)) _ghostSprite.Visible = false;
+        }
+        catch
+        {
+        }
+    }
 
     // ---------------- 虚空刃雪风 ----------------
 

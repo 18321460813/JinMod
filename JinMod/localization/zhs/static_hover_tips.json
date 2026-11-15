@@ -6,5 +6,7 @@
   "JINMOD_CHILL.title": "冰寒",
   "JINMOD_CHILL.description": "累积到阈值时转化为1层冻结，使该敌人跳过它的下一回合，并清空冰寒、阈值+1。初始阈值为2。",
   "JINMOD_FREEZE.title": "冻结",
-  "JINMOD_FREEZE.description": "该敌人跳过它的下一回合。若该敌人本来就会因其它原因被击晕，冻结不会被消耗，而是保留到之后生效。"
+  "JINMOD_FREEZE.description": "该敌人跳过它的下一回合。若该敌人本来就会因其它原因被击晕，冻结不会被消耗，而是保留到之后生效。",
+  "JINMOD_HEAT.title": "热气值",
+  "JINMOD_HEAT.description": "带有「热气值N：」的牌会消耗 N 点热气值来触发后续效果；热气不足时牌照样能打，只是不触发。上限 100，不跨战斗保留。"
 }

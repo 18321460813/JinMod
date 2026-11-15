@@ -79,6 +79,37 @@ public sealed class OverloadTrailSettings
 }
 
 /// <summary>
+/// 须佐形态的「白面残影」。
+///
+/// 触发时：琴恩本体播「overload」动作，同时在同一位置叠一个白面的半透明精灵，
+/// 播白面那套动作（susanoo 帧）。残影本身就是一整个 AnimatedSprite2D：
+///   · 不留自己的上一帧残影（不进残影池）
+///   · 图层在琴恩之上
+///   · 朝向每帧跟琴恩同步
+/// </summary>
+public sealed class SusanooGhostSettings
+{
+    /// <summary>总开关。</summary>
+    public bool Enabled { get; set; } = true;
+
+    /// <summary>不透明度（0~1）。0.5 = 半透明。</summary>
+    public float Alpha { get; set; } = 0.5f;
+
+    /// <summary>在「生成帧里已经放大过的比例」之上再乘一个倍率，1.0 = 保持生成时的大小。</summary>
+    public float Scale { get; set; } = 1f;
+
+    /// <summary>白面残影的帧率。琴恩超载 11 帧 @12fps ≈ 0.92 秒，白面 24 帧 → 26 大约同时结束。</summary>
+    public float Fps { get; set; } = 26f;
+
+    /// <summary>true = 画在琴恩上面（默认）。</summary>
+    public bool DrawOnTop { get; set; } = true;
+
+    /// <summary>残影整体位移微调（画布像素，正 X 向右、正 Y 向下）。</summary>
+    public float OffsetX { get; set; } = 0f;
+    public float OffsetY { get; set; } = 0f;
+}
+
+/// <summary>
 /// 立绘的可调参数。优先读 mods\JinMod\visuals.json，读不到就用默认值并自动生成一份。
 /// 修改后需要完全退出游戏再启动才生效。
 /// </summary>
@@ -166,6 +197,9 @@ public sealed class JinVisualSettings
 
     /// <summary>超载残影（过去的帧留在画面上淡出）。</summary>
     public OverloadTrailSettings OverloadTrail { get; set; } = new();
+
+    /// <summary>须佐形态：叠加在琴恩身上的白面残影。</summary>
+    public SusanooGhostSettings SusanooGhost { get; set; } = new();
 
     /// <summary>能量球（左下角 3/3）的层级顺序与缩放。</summary>
     public EnergyCounterSettings EnergyCounter { get; set; } = new();

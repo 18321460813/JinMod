@@ -40,5 +40,8 @@
   "JINMOD-MISFORTUNE_TO_FORTUNE_POWER.smartDescription": "在你的回合开始时，你每有一种不同的负面效果，就获得{Amount}点格挡。",
   "JINMOD-XIONG_DAO_POWER.title": "兄岛",
   "JINMOD-XIONG_DAO_POWER.description": "在你的每回合开始时，获得{Amount:energyIcons()}，并将一张粘液添加到你的手牌中。",
-  "JINMOD-XIONG_DAO_POWER.smartDescription": "在你的每回合开始时，获得{Amount:energyIcons()}，并将一张粘液添加到你的手牌中。"
+  "JINMOD-XIONG_DAO_POWER.smartDescription": "在你的每回合开始时，获得{Amount:energyIcons()}，并将一张粘液添加到你的手牌中。",
+  "JINMOD-SUSANOO_FORM_POWER.title": "须佐形态",
+  "JINMOD-SUSANOO_FORM_POWER.description": "每当你使用攻击牌时，触发超载和热气值效果且不消耗热气值。",
+  "JINMOD-SUSANOO_FORM_POWER.smartDescription": "须佐形态。攻击牌的「超载：」与「热气值N：」效果无条件触发，且不消耗热气值。"
 }

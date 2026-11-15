@@ -40,5 +40,8 @@
   "JINMOD-MISFORTUNE_TO_FORTUNE_POWER.smartDescription": "At the start of your turn, gain {Amount} Block for each different debuff on you.",
   "JINMOD-XIONG_DAO_POWER.title": "Xiong Dao",
   "JINMOD-XIONG_DAO_POWER.description": "At the start of each of your turns, gain {Amount:energyIcons()} and add a Slimed into your hand.",
-  "JINMOD-XIONG_DAO_POWER.smartDescription": "At the start of each of your turns, gain {Amount:energyIcons()} and add a Slimed into your hand."
+  "JINMOD-XIONG_DAO_POWER.smartDescription": "At the start of each of your turns, gain {Amount:energyIcons()} and add a Slimed into your hand.",
+  "JINMOD-SUSANOO_FORM_POWER.title": "Susanoo Form",
+  "JINMOD-SUSANOO_FORM_POWER.description": "Whenever you play an Attack card, its Overload and Heat effects trigger, and Heat is not consumed.",
+  "JINMOD-SUSANOO_FORM_POWER.smartDescription": "Susanoo Form. Attack cards' Overload and Heat effects always trigger, and Heat is not consumed."
 }

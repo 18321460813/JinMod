@@ -14,8 +14,13 @@ namespace JinMod.JinModCode.Mechanics;
 /// </summary>
 public static class OverloadMechanics
 {
-    /// <summary>当前是否处于超载状态（卡牌的「超载：」效果用它判断）。</summary>
-    public static bool IsOverloaded(Creature creature) => creature.HasPower<OverloadPower>();
+    /// <summary>
+    /// 当前是否处于超载状态（卡牌的「超载：」效果用它判断）。
+    /// 须佐形态期间也返回 true：形态把「超载：」段落改成无条件触发，
+    /// 视觉上（蓝色残影、虚空刃雪风的过载版演出）同样按超载处理。
+    /// </summary>
+    public static bool IsOverloaded(Creature creature)
+        => creature.HasPower<OverloadPower>() || creature.HasPower<SusanooFormPower>();
 
     /// <summary>
     /// 进入超载：已有超载时只叠加回合数，不重复给力量；

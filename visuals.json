@@ -103,5 +103,16 @@
     "DrawOnTop": false,
     "OnlyDuringOverload": true,
     "Anims": []
+  },
+
+  "_SusanooGhost": "须佐形态：琴恩播超载动作时，同一位置叠一个白面半透明残影（帧见 images/charui/anim/susanoo_XX.png）",
+  "SusanooGhost": {
+    "Enabled": true,
+    "Alpha": 0.5,
+    "Scale": 1.0,
+    "Fps": 26,
+    "DrawOnTop": true,
+    "OffsetX": 0,
+    "OffsetY": 0
   }
 }
