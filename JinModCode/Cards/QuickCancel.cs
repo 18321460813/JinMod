@@ -47,6 +47,9 @@ public class QuickCancel : JinModCard
             if (stage == null || stage.Amount <= 0) continue;
 
             await PowerCmd.ModifyAmount(choiceContext, stage, -stage.Amount, Owner.Creature, this, silent: true);
+
+            // 阶段归零后立刻刷新冰寒的「达到 N 层时」文本（防止能力被移除时漏掉回调）
+            ChillMechanics.SyncThreshold(target);
         }
     }
 }

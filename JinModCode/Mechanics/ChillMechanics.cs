@@ -73,6 +73,23 @@ public static class ChillMechanics
         => 2 + target.GetPowerAmount<ChillStagePower>();
 
     /// <summary>
+    /// 把「阈值」同步进冰寒能力的卡面变量。
+    ///
+    /// 冰寒的悬浮说明读的是 ChillPower 的 Threshold 变量，而阈值实际存在隐藏的
+    /// ChillStagePower 上。任何改动阶段层数的行为（转化 +1、快速取消归零、
+    /// 控制台指令）都必须调一次这里，否则状态栏会继续显示旧阈值。
+    /// </summary>
+    public static void SyncThreshold(Creature target)
+    {
+        var chill = target.GetPower<ChillPower>();
+        var thresholdVar = chill?.DynamicVars["Threshold"];
+        if (thresholdVar != null)
+        {
+            thresholdVar.BaseValue = GetThreshold(target);
+        }
+    }
+
+    /// <summary>
     /// 卡牌悬浮时显示的「冰寒」关键词说明（对应 localization/<lang>/static_hover_tips.json）。
     /// </summary>
     public static IHoverTip CreateTip()

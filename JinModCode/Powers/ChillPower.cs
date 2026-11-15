@@ -35,11 +35,9 @@ public class ChillPower : JinModPower
         if (power != this) return;      // 只关心冰寒自己的层数变化
         if (amount <= 0) return;        // 只在增加时检查
 
-        int threshold = ChillMechanics.GetThreshold(Owner);
-
         // 把当前阈值写进描述变量，悬浮提示才能显示正确数字
-        var thresholdVar = DynamicVars["Threshold"];
-        if (thresholdVar != null) thresholdVar.BaseValue = threshold;
+        ChillMechanics.SyncThreshold(Owner);
+        int threshold = ChillMechanics.GetThreshold(Owner);
 
         if (Amount < threshold) return;   // 还没到阈值，只累积
 
