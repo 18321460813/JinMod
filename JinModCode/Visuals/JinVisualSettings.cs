@@ -183,6 +183,11 @@ public sealed class JinVisualSettings
     /// <summary>超载版：那一记 15 点伤害落在收刀的第几帧（0 基，从这一帧开始的那一刻结算；15 帧里 11 = jn414_11）。</summary>
     public float VoidOdBigHitFrame { get; set; } = 11f;
 
+    // ---------- 冰翼月鸣 ----------
+
+    /// <summary>冰翼月鸣：整段 23 帧的帧率。</summary>
+    public float IceWingFps { get; set; } = 22f;
+
     /// <summary>超载版：五闪落地后是否把模型反向（收刀背对）。左右两侧都按同一个开关处理，保证两边完全镜像。</summary>
     public bool VoidOdEndFlip { get; set; } = true;
 
@@ -252,6 +257,7 @@ public sealed class JinVisualSettings
         ["void_od_flash"] = 1f,
         ["void_od_draw2"] = 1f,
         ["void_od_end"] = 1f,
+        ["ice_wing"] = 1f,
     };
 
     private static Dictionary<string, AnimOffset> DefaultAnimOffsets() => new()
@@ -278,6 +284,7 @@ public sealed class JinVisualSettings
         ["void_od_flash"] = O(0f, 0f),
         ["void_od_draw2"] = O(0f, 0f),
         ["void_od_end"] = O(0f, 0f),
+        ["ice_wing"] = O(0f, 0f),
     };
 
     private static Dictionary<string, List<AnimOffset>> DefaultFrameOffsets() => new()
@@ -301,6 +308,7 @@ public sealed class JinVisualSettings
         ["void_od_flash"] = Zeros(4),
         ["void_od_draw2"] = Zeros(4),
         ["void_od_end"] = Zeros(15),
+        ["ice_wing"] = Zeros(23),
     };
 
     /// <summary>取某个动作的缩放倍率（缺省 1.0）。</summary>

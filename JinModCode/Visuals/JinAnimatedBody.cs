@@ -31,6 +31,7 @@ public partial class JinAnimatedBody : Node2D
         ["void_od_flash"] = 4,
         ["void_od_draw2"] = 4,
         ["void_od_end"] = 15,
+        ["ice_wing"] = 23,
     };
 
     private static readonly string[] OneShots =
@@ -39,6 +40,7 @@ public partial class JinAnimatedBody : Node2D
         "ice_fang_blade", "ice_fang_blade_od",
         "void_snowstorm", "void_snowstorm_parry", "void_snowstorm_dash", "void_snowstorm_end",
         "void_od_stance", "void_od_draw1", "void_od_flash", "void_od_draw2", "void_od_end",
+        "ice_wing",
     ];
     private static readonly string[] Guards = ["guard", "crouch"];
 
@@ -278,6 +280,7 @@ public partial class JinAnimatedBody : Node2D
                 "void_od_flash" => _cfg.VoidOdFlashFps,
                 "void_od_draw2" => _cfg.VoidOdDraw2Fps,
                 "void_od_end" => _cfg.VoidOdEndFps,
+                "ice_wing" => _cfg.IceWingFps,
                 "death" => _cfg.DeathFps,
                 _ => _cfg.GuardFps,
             };
@@ -716,6 +719,21 @@ public partial class JinAnimatedBody : Node2D
         PlayOnce("void_od_end", restart: true);
     }
 
+    // ---------- 冰翼月鸣 ----------
+
+    /// <summary>
+    /// 冰翼月鸣：jn431 00~22 整段 23 帧，从起手一直播到收刀，不重播。
+    /// 卡面的多段伤害只是在这一条里按时间点结算，所以不会出现「一段伤害两套动作」。
+    /// </summary>
+    public void PlayIceWing()
+    {
+        float fps = _cfg.IceWingFps;
+        if (fps < 0.1f) fps = 22f;
+        float duration = FrameCount("ice_wing") / fps;
+        _cardAnimUntil = Time.GetTicksMsec() / 1000.0 + duration;
+        PlayOnce("ice_wing", restart: true);
+    }
+
     /// <summary>该动作按当前帧率播完需要多少秒。</summary>
     public float DurationOf(string anim)
     {
@@ -730,6 +748,7 @@ public partial class JinAnimatedBody : Node2D
             "void_od_flash" => _cfg.VoidOdFlashFps,
             "void_od_draw2" => _cfg.VoidOdDraw2Fps,
             "void_od_end" => _cfg.VoidOdEndFps,
+            "ice_wing" => _cfg.IceWingFps,
             "ice_fang_blade" => _cfg.IceFangBladeFps,
             "ice_fang_blade_od" => _cfg.IceFangBladeOdFps,
             _ => 20f,

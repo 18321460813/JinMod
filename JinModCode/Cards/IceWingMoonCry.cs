@@ -6,6 +6,7 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.ValueProps;
 using JinMod.JinModCode.Mechanics;
 using JinMod.JinModCode.Powers;
+using JinMod.JinModCode.Visuals;
 
 namespace JinMod.JinModCode.Cards;
 
@@ -38,13 +39,18 @@ public class IceWingMoonCry : JinModCard
         int extraHits = cardPlay.Target.GetPowerAmount<ChillAppliedTotalPower>();
         int hits = 1 + Math.Max(0, extraHits);
 
-        for (int i = 0; i < hits; i++)
+        // 每一刀单独结算：伤害打在「刀锋到身上」的那一刻（演出里回调）
+        async Task Hit(int index)
         {
+            try { JinAnimatedBody.Active?.SuppressGenericAttack(0.4f); } catch { }
+
             await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
                 .FromCard(this, cardPlay)
                 .Targeting(cardPlay.Target)
                 .Execute(choiceContext);
         }
+
+        await JinCinematics.PlayIceWingAsync(Owner.Creature, CombatState, cardPlay.Target, hits, Hit);
     }
 
     protected override void OnUpgrade()

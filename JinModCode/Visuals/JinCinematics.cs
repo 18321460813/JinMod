@@ -343,6 +343,92 @@ public static class JinCinematics
         }
     }
 
+    /// <summary>
+    /// 冰翼月鸣：起手（举刀）→ N 刀连斩（每刀结算一次伤害）→ 收尾。
+    /// hits = 1 + 对该敌人累计施加过的冰寒层数，所以连斩次数是活的。
+    /// </summary>
+    public static async Task PlayIceWingAsync(Creature owner, ICombatState? combatState,
+        Creature? target, int hits, Func<int, Task>? onHit = null)
+    {
+        JinAnimatedBody? body = JinAnimatedBody.Active;
+        if (body == null || !GodotObject.IsInstanceValid(body)) return;
+
+        int n = Mathf.Max(1, hits);
+
+        if (IsInstantMode())
+        {
+            MainFile.Logger.Info("[JinMod] 冰翼月鸣：极速模式，跳过演出只结算伤害");
+            try { body.PlayIdle(); } catch { }
+            if (onHit != null)
+            {
+                try
+                {
+                    for (int i = 0; i < n; i++) await onHit(i);
+                }
+                catch (Exception e) { MainFile.Logger.Warn($"[JinMod] 极速模式结算失败：{e.Message}"); }
+            }
+            return;
+        }
+
+        try
+        {
+            body.IsPerformingMove = true;
+
+            // 打谁朝谁
+            if (target != null)
+            {
+                NCreature? node = target.GetCreatureNode();
+                if (node != null) body.SetFacingTowards(node.GlobalPosition.X);
+            }
+
+            float total = body.DurationOf("ice_wing");
+            body.PlayIceWing();
+            body.ClearTrail();
+            // 整段期间压住通用攻击动作，免得 23 帧里又插一段 attack 进来（那才像「两套动作」）
+            try { body.SuppressGenericAttack(total + 0.3f); } catch { }
+
+            // 伤害点：23 帧里 05~21 是斩击段，把它按 22%~92% 均匀铺开
+            float first = total * 0.22f;
+            float last = total * 0.92f;
+
+            double started = Time.GetTicksMsec() / 1000.0;
+            for (int i = 0; i < n; i++)
+            {
+                float at = n == 1
+                    ? (first + last) * 0.5f
+                    : Mathf.Lerp(first, last, (float)i / (n - 1));
+
+                float elapsed = (float)(Time.GetTicksMsec() / 1000.0 - started);
+                float wait = at - elapsed;
+                if (wait > 0.001f) await Cmd.CustomScaledWait(wait, wait);
+                if (!BodyAlive(body)) return;
+
+                if (target != null) PlayVfxOnBody(target, "vfx/vfx_attack_slash");
+
+                if (onHit != null)
+                {
+                    try { await onHit(i); }
+                    catch (Exception e) { MainFile.Logger.Warn($"[JinMod] 冰翼月鸣第 {i + 1} 段结算失败（已忽略）：{e.Message}"); }
+                }
+            }
+
+            float remain = total - (float)(Time.GetTicksMsec() / 1000.0 - started);
+            if (remain > 0.02f) await Cmd.CustomScaledWait(remain, remain);
+        }
+        catch (Exception e)
+        {
+            MainFile.Logger.Warn($"[JinMod] 冰翼月鸣演出异常（已忽略）：{e.Message}");
+        }
+        finally
+        {
+            if (BodyAlive(body))
+            {
+                body.IsPerformingMove = false;
+                body.PlayIdle();
+            }
+        }
+    }
+
     /// <summary>场上最靠右的敌人（没有攻击意图时的兜底目标）。</summary>
     private static Creature? FindRightmostEnemy(ICombatState? combatState)
     {
@@ -370,30 +456,31 @@ public static class JinCinematics
     }
 
     /// <summary>
-    /// 把特效放在琴恩「身上」（胸口高度），而不是脚底。
-    /// 引擎自带的 PlayOnCreature 用的是角色节点原点（脚底），所以会跑到人物下方。
+    /// 把特效放在「指定生物」身上。
+    ///
+    /// 琴恩用的是自定义立绘（原点在脚底），必须按身高把坐标往上抬；
+    /// 其它生物（敌人）**不能**借用琴恩的坐标，否则会出现
+    /// 「怪物受击特效出现在琴恩身上」，所以交给引擎的 PlayOnCreatureCenter 按它自己的节点居中放。
     /// </summary>
     private static void PlayVfxOnBody(Creature target, string path, float heightRatio = 0.62f)
     {
         try
         {
+            JinAnimatedBody? body = JinAnimatedBody.Active;
+            bool onJin = body != null && GodotObject.IsInstanceValid(body) && ReferenceEquals(target, body.Entity);
+
+            if (!onJin)
+            {
+                // 敌人：用它自己的节点居中，绝不用琴恩的位置
+                VfxCmd.PlayOnCreatureCenter(target, path);
+                return;
+            }
+
             Control? container = target.GetVfxContainer();
             if (container == null) return;
 
-            Vector2 position;
-            JinAnimatedBody? body = JinAnimatedBody.Active;
-            if (body != null && GodotObject.IsInstanceValid(body))
-            {
-                // 立绘原点在脚底，按身高比例往上挪
-                position = body.GlobalPosition + new Vector2(0f, -body.TargetHeight * heightRatio);
-            }
-            else
-            {
-                NCreature? node = target.GetCreatureNode();
-                if (node == null) return;
-                position = node.VfxSpawnPosition;
-            }
-
+            // 立绘原点在脚底，按身高比例往上挪
+            Vector2 position = body!.GlobalPosition + new Vector2(0f, -body.TargetHeight * heightRatio);
             VfxCmd.PlayVfx(position, path, container);
         }
         catch (Exception e)

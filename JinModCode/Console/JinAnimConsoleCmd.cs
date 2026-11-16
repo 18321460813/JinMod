@@ -32,6 +32,7 @@ public class JinAnimConsoleCmd : AbstractConsoleCmd
         "ice_fang_blade", "ice_fang_blade_od",
         "void_snowstorm", "void_snowstorm_parry", "void_snowstorm_dash", "void_snowstorm_end",
         "void_od_stance", "void_od_draw1", "void_od_flash", "void_od_draw2", "void_od_end",
+        "ice_wing",
     ];
 
     public override string CmdName => "jinanim";
