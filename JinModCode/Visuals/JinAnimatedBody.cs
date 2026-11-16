@@ -158,6 +158,9 @@ public partial class JinAnimatedBody : Node2D
         BuildGhostPool();
         InitTrailSnapshot();
 
+        // 预加载白面残影（须佐形态）：否则第一次打出时那一帧要读 24 张贴图，会明显卡一下
+        EnsureSusanoo();
+
         CombatManager.Instance.CombatEnded += OnCombatEnded;
         if (Entity != null) Entity.Died += OnDied;
         MainFile.Logger.Info($"[JinMod] 立绘就绪：{size.X}x{size.Y} 缩放 {scale:0.00}");
@@ -494,6 +497,57 @@ public partial class JinAnimatedBody : Node2D
         StartSusanoo();
     }
 
+    /// <summary>
+    /// 建好白面残影的精灵与帧（隐藏状态）。在 _Ready 里就调用一次，
+    /// 避免第一次打出须佐形态时才去读 24 张贴图，导致出牌那一帧卡顿。
+    /// </summary>
+    private void EnsureSusanoo()
+    {
+        if (_ghostSprite != null && IsInstanceValid(_ghostSprite)) return;
+
+        SusanooGhostSettings cfg = _cfg.SusanooGhost;
+        if (!cfg.Enabled || _susanooFrames <= 0 || _sprite == null) return;
+
+        try
+        {
+            var frames = new SpriteFrames();
+            AddFrames(frames, "susanoo", _susanooFrames, cfg.Fps, loop: false);
+            if (!frames.HasAnimation("susanoo") || frames.GetFrameCount("susanoo") == 0)
+            {
+                MainFile.Logger.Warn("[JinMod] 白面残影没有帧（images/charui/anim/susanoo_XX.png 缺失？）");
+                return;
+            }
+
+            _ghostSprite = new AnimatedSprite2D
+            {
+                Name = "SusanooGhost",
+                SpriteFrames = frames,
+                Centered = false,
+                FlipH = _sprite.FlipH,
+                Animation = "susanoo",
+                Visible = false,
+            };
+            AddChild(_ghostSprite);
+
+            // 层级：残影池节点都在下面，白面这层放最上面（除非配置要求画在主图下）
+            if (cfg.DrawOnTop)
+            {
+                MoveChild(_ghostSprite, GetChildCount() - 1);
+            }
+            else if (GetChildCount() > 0)
+            {
+                MoveChild(_ghostSprite, 0);
+            }
+
+            UpdateSusanooTransform();
+            MainFile.Logger.Info($"[JinMod] 白面残影已预加载：{frames.GetFrameCount("susanoo")} 帧 @{cfg.Fps}fps");
+        }
+        catch (Exception e)
+        {
+            MainFile.Logger.Warn($"[JinMod] 白面残影预加载失败（已忽略）：{e.Message}");
+        }
+    }
+
     /// <summary>启动白面残影（不动琴恩本体）。</summary>
     private void StartSusanoo()
     {
@@ -502,38 +556,8 @@ public partial class JinAnimatedBody : Node2D
 
         try
         {
-            if (_ghostSprite == null || !IsInstanceValid(_ghostSprite))
-            {
-                var frames = new SpriteFrames();
-                AddFrames(frames, "susanoo", _susanooFrames, cfg.Fps, loop: false);
-                if (!frames.HasAnimation("susanoo") || frames.GetFrameCount("susanoo") == 0)
-                {
-                    MainFile.Logger.Warn("[JinMod] 白面残影没有帧（images/charui/anim/susanoo_XX.png 缺失？）");
-                    return;
-                }
-
-                _ghostSprite = new AnimatedSprite2D
-                {
-                    Name = "SusanooGhost",
-                    SpriteFrames = frames,
-                    Centered = false,
-                    FlipH = _sprite.FlipH,
-                    Animation = "susanoo",
-                };
-                AddChild(_ghostSprite);
-
-                // 层级：残影所有池节点都在下面，白面这层放最上面（除非配置要求画在主图下）
-                if (cfg.DrawOnTop)
-                {
-                    MoveChild(_ghostSprite, GetChildCount() - 1);
-                }
-                else if (GetChildCount() > 0)
-                {
-                    MoveChild(_ghostSprite, 0);
-                }
-
-                MainFile.Logger.Info($"[JinMod] 白面残影就绪：{frames.GetFrameCount("susanoo")} 帧 @{cfg.Fps}fps");
-            }
+            EnsureSusanoo();                                  // 正常情况 _Ready 已经建好，这里只是兜底
+            if (_ghostSprite == null || !IsInstanceValid(_ghostSprite)) return;
 
             _ghostSprite.Visible = true;
             float alpha = Mathf.Clamp(cfg.Alpha, 0f, 1f);
