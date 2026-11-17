@@ -1226,10 +1226,12 @@ public partial class JinAnimatedBody : Node2D
     /// </summary>
     private void UpdateOffset()
     {
-        if (_sprite == null) return;
+        // 读进局部变量：字段在两次访问之间只要调用了别的方法，编译器就不再认为它是非空
+        //（这正是之前那条 CS8602 的来源）。局部变量不受影响，也避免"检查完字段被改"的窗口。
+        if (_sprite is not { } sprite || !IsInstanceValid(sprite)) return;
 
-        string anim = _sprite.Animation;
-        int frame = _sprite.Frame;
+        string anim = sprite.Animation;
+        int frame = sprite.Frame;
 
         AnimOffset extra = _cfg.OffsetFor(anim, frame);
 
@@ -1243,13 +1245,13 @@ public partial class JinAnimatedBody : Node2D
 
         // 动作缩放（默认 1.0，不影响现有动作）
         float animScale = _baseScale * _cfg.ScaleFor(anim);
-        if (!Mathf.IsEqualApprox(_sprite.Scale.X, animScale))
+        if (!Mathf.IsEqualApprox(sprite.Scale.X, animScale))
         {
-            _sprite.Scale = new Vector2(animScale, animScale);
+            sprite.Scale = new Vector2(animScale, animScale);
         }
 
         // 朝向以运行时为准（超载五闪每次穿身都要翻面），配置只决定初始朝向
-        float flip = (_sprite != null && IsInstanceValid(_sprite) && _sprite.FlipH) ? -1f : 1f;
+        float flip = sprite.FlipH ? -1f : 1f;
 
         // 该动作自己的画布尺寸修正：把脚底和人物中心重新对齐到基准画布
         float canvasFixY = 0f;
@@ -1269,7 +1271,7 @@ public partial class JinAnimatedBody : Node2D
             baseX = -w / 2f;
         }
 
-        _sprite.Offset = new Vector2(
+        sprite.Offset = new Vector2(
             baseX + extra.X * flip - sway,
             _baseOffset.Y + canvasFixY + extra.Y);
     }
