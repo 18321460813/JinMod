@@ -43,5 +43,8 @@
   "JINMOD-XIONG_DAO_POWER.smartDescription": "在你的每回合开始时，获得{Amount:energyIcons()}，并将一张粘液添加到你的手牌中。",
   "JINMOD-SUSANOO_FORM_POWER.title": "须佐形态",
   "JINMOD-SUSANOO_FORM_POWER.description": "每当你使用攻击牌时，触发超载和热气值效果且不消耗热气值。",
-  "JINMOD-SUSANOO_FORM_POWER.smartDescription": "须佐形态。攻击牌的「超载：」与「热气值N：」效果无条件触发，且不消耗热气值。"
+  "JINMOD-SUSANOO_FORM_POWER.smartDescription": "须佐形态。攻击牌的「超载：」与「热气值N：」效果无条件触发，且不消耗热气值。",
+  "JINMOD-ICE_WALL_POWER.title": "冰墙",
+  "JINMOD-ICE_WALL_POWER.description": "每回合开始时减少1层，并添加1张冰花到你的手牌。",
+  "JINMOD-ICE_WALL_POWER.smartDescription": "还剩{Amount}层：每回合开始减1层并给1张冰花。"
 }

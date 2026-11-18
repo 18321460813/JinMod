@@ -115,5 +115,15 @@
     "DrawOnTop": true,
     "OffsetX": 0,
     "OffsetY": 0
+  },
+
+  "_RestSite": "休息点（火堆）立绘：隐藏原作 Spine，换成自己的图。Scale 1.0 = 与原 Spine 同大小；GroundPad = 图片底部到脚底的空白像素",
+  "RestSite": {
+    "Enabled": true,
+    "Image": "res://JinMod/images/charui/rest_site/rest_00.png",
+    "Scale": 0.8,
+    "OffsetX": 210,
+    "OffsetY": 210,
+    "GroundPad": 64
   }
 }

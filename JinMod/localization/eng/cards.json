@@ -89,5 +89,17 @@
   "JINMOD-BLIZZARD.title": "Blizzard",
   "JINMOD-BLIZZARD.description": "Deal {Damage:diff()} damage. The enemy loses {StrengthLoss:diff()} Strength this turn.",
   "JINMOD-SUSANOO_FORM.title": "Susanoo Form",
-  "JINMOD-SUSANOO_FORM.description": "Whenever you play an Attack card, its Overload and Heat effects trigger, and Heat is not consumed."
+  "JINMOD-SUSANOO_FORM.description": "Whenever you play an Attack card, its Overload and Heat effects trigger, and Heat is not consumed.",
+  "JINMOD-DISTORTION.title": "Distortion",
+  "JINMOD-DISTORTION.description": "Gain 1 Vulnerable. Gain {StrengthPower:diff()} Strength.",
+  "JINMOD-FROST_FLASH.title": "Frost Flash",
+  "JINMOD-FROST_FLASH.description": "(Heat 25: Add an {IfUpgraded:show:Ice Blossom+|Ice Blossom} to your hand)",
+  "JINMOD-ICE_WALL.title": "Ice Wall",
+  "JINMOD-ICE_WALL.description": "Gain {Block:diff()} Block. At the start of your next turn, add an Ice Blossom to your hand.",
+  "JINMOD-ICE_BLOSSOM.title": "Ice Blossom",
+  "JINMOD-ICE_BLOSSOM.description": "(Stance: Deal {Damage:diff()} damage and apply 1 Chill)",
+  "JINMOD-REPEATED_FREEZE.title": "Repeated Freeze",
+  "JINMOD-REPEATED_FREEZE.description": "Apply X{IfUpgraded:show:+1} Chill.",
+  "JINMOD-EXTREME_DODGE.title": "Extreme Dodge",
+  "JINMOD-EXTREME_DODGE.description": "(Stance: Apply {SlowPower:diff()} Slow){IfUpgraded:show: to ALL enemies|}"
 }

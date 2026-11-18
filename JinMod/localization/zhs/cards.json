@@ -89,5 +89,17 @@
   "JINMOD-BLIZZARD.title": "吹雪",
   "JINMOD-BLIZZARD.description": "造成{Damage:diff()}点伤害。敌人在本回合失去{StrengthLoss:diff()}点力量。",
   "JINMOD-SUSANOO_FORM.title": "须佐形态",
-  "JINMOD-SUSANOO_FORM.description": "每当你使用攻击牌时，触发超载和热气值效果且不消耗热气值。"
+  "JINMOD-SUSANOO_FORM.description": "每当你使用攻击牌时，触发超载和热气值效果且不消耗热气值。",
+  "JINMOD-DISTORTION.title": "扭曲",
+  "JINMOD-DISTORTION.description": "获得1层易伤，获得{StrengthPower:diff()}点力量。",
+  "JINMOD-FROST_FLASH.title": "冰刹翔",
+  "JINMOD-FROST_FLASH.description": "（热气值25：添加1张{IfUpgraded:show:冰花+|冰花}到你的手牌）",
+  "JINMOD-ICE_WALL.title": "冰墙",
+  "JINMOD-ICE_WALL.description": "获得{Block:diff()}点格挡。在下回合开始时，添加1张冰花到你的手牌。",
+  "JINMOD-ICE_BLOSSOM.title": "冰花",
+  "JINMOD-ICE_BLOSSOM.description": "（当身：造成{Damage:diff()}点伤害，给予1层冰寒）。",
+  "JINMOD-REPEATED_FREEZE.title": "重复冻结",
+  "JINMOD-REPEATED_FREEZE.description": "给予X{IfUpgraded:show:+1}层冰寒。",
+  "JINMOD-EXTREME_DODGE.title": "极限闪避",
+  "JINMOD-EXTREME_DODGE.description": "（当身：给予{IfUpgraded:show:所有敌人|}{SlowPower:diff()}层缓慢）。"
 }

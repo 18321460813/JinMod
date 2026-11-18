@@ -110,6 +110,31 @@ public sealed class SusanooGhostSettings
 }
 
 /// <summary>
+/// 休息点（火堆）立绘替换。
+///
+/// 原作这里是 Spine 坐姿动画；我们隐藏 SpineSprite，换成自己的图片。
+/// Scale 是「相对被隐藏那个 Spine 节点缩放」的倍率：1.0 ≈ 原大小。
+/// GroundPad 是图片底部到脚底的空白像素（占位图下方留了 64px）。
+/// </summary>
+public sealed class RestSiteSettings
+{
+    public bool Enabled { get; set; } = true;
+
+    /// <summary>立绘图片路径（res:// 或绝对路径都行）。</summary>
+    public string Image { get; set; } = "res://JinMod/images/charui/rest_site/rest_00.png";
+
+    /// <summary>相对原 Spine 节点缩放的倍率。1.0 = 原大小。</summary>
+    public float Scale { get; set; } = 1f;
+
+    /// <summary>整体位移（画布像素，正 X 向右、正 Y 向下）。</summary>
+    public float OffsetX { get; set; } = 0f;
+    public float OffsetY { get; set; } = 0f;
+
+    /// <summary>图片底部到「脚底」的空白像素，用来让坐姿落在同一地面线上。</summary>
+    public float GroundPad { get; set; } = 64f;
+}
+
+/// <summary>
 /// 立绘的可调参数。优先读 mods\JinMod\visuals.json，读不到就用默认值并自动生成一份。
 /// 修改后需要完全退出游戏再启动才生效。
 /// </summary>
@@ -205,6 +230,9 @@ public sealed class JinVisualSettings
 
     /// <summary>须佐形态：叠加在琴恩身上的白面残影。</summary>
     public SusanooGhostSettings SusanooGhost { get; set; } = new();
+
+    /// <summary>休息点（火堆）立绘替换。</summary>
+    public RestSiteSettings RestSite { get; set; } = new();
 
     /// <summary>能量球（左下角 3/3）的层级顺序与缩放。</summary>
     public EnergyCounterSettings EnergyCounter { get; set; } = new();

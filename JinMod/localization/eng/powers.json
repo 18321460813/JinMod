@@ -43,5 +43,8 @@
   "JINMOD-XIONG_DAO_POWER.smartDescription": "At the start of each of your turns, gain {Amount:energyIcons()} and add a Slimed into your hand.",
   "JINMOD-SUSANOO_FORM_POWER.title": "Susanoo Form",
   "JINMOD-SUSANOO_FORM_POWER.description": "Whenever you play an Attack card, its Overload and Heat effects trigger, and Heat is not consumed.",
-  "JINMOD-SUSANOO_FORM_POWER.smartDescription": "Susanoo Form. Attack cards' Overload and Heat effects always trigger, and Heat is not consumed."
+  "JINMOD-SUSANOO_FORM_POWER.smartDescription": "Susanoo Form. Attack cards' Overload and Heat effects always trigger, and Heat is not consumed.",
+  "JINMOD-ICE_WALL_POWER.title": "Ice Wall",
+  "JINMOD-ICE_WALL_POWER.description": "At the start of each turn, lose 1 stack and add an Ice Blossom to your hand.",
+  "JINMOD-ICE_WALL_POWER.smartDescription": "{Amount} stack(s) left: each turn start, lose 1 and add an Ice Blossom."
 }
