@@ -46,5 +46,17 @@
   "JINMOD-SUSANOO_FORM_POWER.smartDescription": "须佐形态。攻击牌的「超载：」与「热气值N：」效果无条件触发，且不消耗热气值。",
   "JINMOD-ICE_WALL_POWER.title": "冰墙",
   "JINMOD-ICE_WALL_POWER.description": "每回合开始时减少1层，并添加1张冰花到你的手牌。",
-  "JINMOD-ICE_WALL_POWER.smartDescription": "还剩{Amount}层：每回合开始减1层并给1张冰花。"
+  "JINMOD-ICE_WALL_POWER.smartDescription": "还剩{Amount}层：每回合开始减1层并给1张冰花。",
+  "JINMOD-EDGE_PRESSURE_POWER.title": "版边压制",
+  "JINMOD-EDGE_PRESSURE_POWER.description": "一回合内打出3张攻击牌后，下个回合开始时获得{Amount}点能量。",
+  "JINMOD-EDGE_PRESSURE_POWER.smartDescription": "还差{DisplayAmount}张攻击牌；触发后下回合获得{Amount}点能量。",
+  "JINMOD-NEXT_TURN_ENERGY_POWER.title": "蓄能",
+  "JINMOD-NEXT_TURN_ENERGY_POWER.description": "下回合开始时获得{Amount}点能量。",
+  "JINMOD-ORDER_POWER.title": "秩序",
+  "JINMOD-ORDER_POWER.description": "每回合你第一次获得负面效果时，抽{Amount}张牌。",
+  "JINMOD-INFINITE_FIREPOWER_POWER.title": "无限火力",
+  "JINMOD-INFINITE_FIREPOWER_POWER.description": "当一名敌人被冻结时，获得{Amount}点能量。",
+  "JINMOD-ORDER_POWER.smartDescription": "每回合第一次获得负面效果时，抽{Amount}张牌。",
+  "JINMOD-INFINITE_FIREPOWER_POWER.smartDescription": "每当一名敌人被冻结时，获得{Amount}点能量。",
+  "JINMOD-NEXT_TURN_ENERGY_POWER.smartDescription": "下回合开始时获得{Amount}点能量。"
 }

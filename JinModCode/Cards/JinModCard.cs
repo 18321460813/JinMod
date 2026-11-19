@@ -19,8 +19,13 @@ namespace JinMod.JinModCode.Cards;
 ///   3. 费用不足 / 不可打出时 → 不冒光
 /// </summary>
 [Pool(typeof(JinModCardPool))]
-public abstract class JinModCard(int cost, CardType type, CardRarity rarity, TargetType target) :
-    CustomCardModel(cost, type, rarity, target)
+public abstract class JinModCard(
+    int cost,
+    CardType type,
+    CardRarity rarity,
+    TargetType target,
+    bool showInCardLibrary = true) :
+    CustomCardModel(cost, type, rarity, target, showInCardLibrary)
 {
     //Image size:
     //Normal art: 1000x760 (Using 500x380 should also work, it will simply be scaled.)

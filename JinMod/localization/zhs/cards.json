@@ -101,5 +101,11 @@
   "JINMOD-REPEATED_FREEZE.title": "重复冻结",
   "JINMOD-REPEATED_FREEZE.description": "给予X{IfUpgraded:show:+1}层冰寒。",
   "JINMOD-EXTREME_DODGE.title": "极限闪避",
-  "JINMOD-EXTREME_DODGE.description": "（当身：给予{IfUpgraded:show:所有敌人|}{SlowPower:diff()}层缓慢）。"
+  "JINMOD-EXTREME_DODGE.description": "（当身：给予{IfUpgraded:show:所有敌人|}{SlowPower:diff()}层缓慢）。",
+  "JINMOD-EDGE_PRESSURE.title": "版边压制",
+  "JINMOD-EDGE_PRESSURE.description": "如果你在一回合内打出了大于等于{CardPlay}张攻击牌，在下个回合开始时获得{Energy:diff()}点能量。",
+  "JINMOD-ORDER.title": "秩序",
+  "JINMOD-ORDER.description": "每回合你第一次获得负面效果时，抽{Cards:diff()}张牌。",
+  "JINMOD-INFINITE_FIREPOWER.title": "无限火力",
+  "JINMOD-INFINITE_FIREPOWER.description": "当一名敌人被冻结时，获得{Energy:diff()}点能量。"
 }

@@ -46,5 +46,17 @@
   "JINMOD-SUSANOO_FORM_POWER.smartDescription": "Susanoo Form. Attack cards' Overload and Heat effects always trigger, and Heat is not consumed.",
   "JINMOD-ICE_WALL_POWER.title": "Ice Wall",
   "JINMOD-ICE_WALL_POWER.description": "At the start of each turn, lose 1 stack and add an Ice Blossom to your hand.",
-  "JINMOD-ICE_WALL_POWER.smartDescription": "{Amount} stack(s) left: each turn start, lose 1 and add an Ice Blossom."
+  "JINMOD-ICE_WALL_POWER.smartDescription": "{Amount} stack(s) left: each turn start, lose 1 and add an Ice Blossom.",
+  "JINMOD-EDGE_PRESSURE_POWER.title": "Edge Pressure",
+  "JINMOD-EDGE_PRESSURE_POWER.description": "After you play 3 Attacks in a turn, gain {Amount} Energy at the start of your next turn.",
+  "JINMOD-EDGE_PRESSURE_POWER.smartDescription": "{DisplayAmount} more Attack(s) needed; then gain {Amount} Energy next turn.",
+  "JINMOD-NEXT_TURN_ENERGY_POWER.title": "Stored Energy",
+  "JINMOD-NEXT_TURN_ENERGY_POWER.description": "Gain {Amount} Energy at the start of your next turn.",
+  "JINMOD-ORDER_POWER.title": "Order",
+  "JINMOD-ORDER_POWER.description": "The first time you gain a debuff each turn, draw {Amount} cards.",
+  "JINMOD-INFINITE_FIREPOWER_POWER.title": "Infinite Firepower",
+  "JINMOD-INFINITE_FIREPOWER_POWER.description": "Whenever an enemy is Frozen, gain {Amount} Energy.",
+  "JINMOD-ORDER_POWER.smartDescription": "The first time you gain a debuff each turn, draw {Amount} cards.",
+  "JINMOD-INFINITE_FIREPOWER_POWER.smartDescription": "Whenever an enemy is Frozen, gain {Amount} Energy.",
+  "JINMOD-NEXT_TURN_ENERGY_POWER.smartDescription": "Gain {Amount} Energy at the start of your next turn."
 }

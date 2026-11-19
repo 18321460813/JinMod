@@ -101,5 +101,11 @@
   "JINMOD-REPEATED_FREEZE.title": "Repeated Freeze",
   "JINMOD-REPEATED_FREEZE.description": "Apply X{IfUpgraded:show:+1} Chill.",
   "JINMOD-EXTREME_DODGE.title": "Extreme Dodge",
-  "JINMOD-EXTREME_DODGE.description": "(Stance: Apply {SlowPower:diff()} Slow){IfUpgraded:show: to ALL enemies|}"
+  "JINMOD-EXTREME_DODGE.description": "(Stance: Apply {SlowPower:diff()} Slow){IfUpgraded:show: to ALL enemies|}",
+  "JINMOD-EDGE_PRESSURE.title": "Edge Pressure",
+  "JINMOD-EDGE_PRESSURE.description": "If you played {CardPlay} or more Attacks in a turn, gain {Energy:diff()} Energy at the start of your next turn.",
+  "JINMOD-ORDER.title": "Order",
+  "JINMOD-ORDER.description": "The first time you gain a debuff each turn, draw {Cards:diff()} cards.",
+  "JINMOD-INFINITE_FIREPOWER.title": "Infinite Firepower",
+  "JINMOD-INFINITE_FIREPOWER.description": "Whenever an enemy is Frozen, gain {Energy:diff()} Energy."
 }

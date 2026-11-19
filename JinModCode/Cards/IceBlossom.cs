@@ -16,7 +16,7 @@ namespace JinMod.JinModCode.Cards;
 /// </summary>
 public class IceBlossom : JinModCard
 {
-    public IceBlossom() : base(0, CardType.Attack, CardRarity.Token, TargetType.AnyEnemy)
+    public IceBlossom() : base(0, CardType.Attack, CardRarity.Token, TargetType.AnyEnemy, showInCardLibrary: false)
     {
     }
 
