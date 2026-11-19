@@ -60,6 +60,10 @@ def main() -> int:
                 total += 1
     print(f"shim 完成：{total} 张 → {SHIM}")
 
+    # 去掉 BBCF 口型部件（贴在 x=0 的下半脸碎块），否则会原样进成品帧
+    strip = os.path.join(os.path.dirname(os.path.abspath(__file__)), "strip_corner_piece.py")
+    subprocess.run([sys.executable, strip, "--dirname", SHIM, "--apply"], check=False)
+
     # 复制生成器并改路径
     src_path = os.path.join(TOOLS, "make_card_action_frames.py")
     text = open(src_path, encoding="utf-8").read()
