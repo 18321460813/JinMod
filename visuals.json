@@ -31,7 +31,6 @@
   "IceWingFps": 22,
   "GloveInterval": 9,
   "SwayBlend": 0,
-
   "_AnimScales": "每个动作的缩放倍率（1.0 = 默认，不影响其它动作）",
   "AnimScales": {
     "idle": 1,
@@ -49,39 +48,660 @@
     "void_snowstorm_dash": 1,
     "void_snowstorm_end": 1
   },
-
   "_AnimOffsets": "整个动作的整体位移（X 正数向右，Y 正数向下）",
   "AnimOffsets": {
-    "idle": { "X": 0, "Y": 0 },
-    "glove": { "X": 0, "Y": 0 },
-    "guard": { "X": -10, "Y": 0 },
-    "crouch": { "X": -80, "Y": 4 },
-    "hit": { "X": -200, "Y": 0 },
-    "victory": { "X": 0, "Y": 0 },
-    "overload": { "X": -100, "Y": 0 },
-    "attack": { "X": 0, "Y": 0 },
-    "ice_fang_blade": { "X": 0, "Y": 0 },
-    "ice_fang_blade_od": { "X": 0, "Y": 0 },
-    "void_snowstorm": { "X": 0, "Y": 0 },
-    "void_snowstorm_parry": { "X": 0, "Y": 0 },
-    "void_snowstorm_dash": { "X": 0, "Y": 0 },
-    "void_snowstorm_end": { "X": 0, "Y": 0 }
+    "idle": {
+      "X": 0,
+      "Y": 0
+    },
+    "glove": {
+      "X": 0,
+      "Y": 0
+    },
+    "guard": {
+      "X": -10,
+      "Y": 0
+    },
+    "crouch": {
+      "X": -80,
+      "Y": 4
+    },
+    "hit": {
+      "X": -200,
+      "Y": 0
+    },
+    "victory": {
+      "X": 0,
+      "Y": 0
+    },
+    "overload": {
+      "X": -100,
+      "Y": 0
+    },
+    "attack": {
+      "X": 0,
+      "Y": 0
+    },
+    "ice_fang_blade": {
+      "X": 0,
+      "Y": 0
+    },
+    "ice_fang_blade_od": {
+      "X": 0,
+      "Y": 0
+    },
+    "void_snowstorm": {
+      "X": 0,
+      "Y": 0
+    },
+    "void_snowstorm_parry": {
+      "X": 0,
+      "Y": 0
+    },
+    "void_snowstorm_dash": {
+      "X": 0,
+      "Y": 0
+    },
+    "void_snowstorm_end": {
+      "X": 0,
+      "Y": 0
+    }
   },
-
   "_FrameOffsets": "逐帧位移：数组第 i 项 = 第 i 帧，叠加在 AnimOffsets 之上",
   "FrameOffsets": {
-    "idle": [ { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 } ],
-    "glove": [ { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 } ],
-    "guard": [ { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 } ],
-    "crouch": [ { "X": -15, "Y": 5 }, { "X": 5, "Y": 35 }, { "X": 0, "Y": 40 }, { "X": 0, "Y": 40 }, { "X": 0, "Y": 40 }, { "X": -10, "Y": 45 } ],
-    "hit": [ { "X": 200, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 } ],
-    "victory": [ { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 } ],
-    "overload": [ { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 } ],
-    "attack": [ { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 } ],
-    "ice_fang_blade": [ { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 } ],
-    "ice_fang_blade_od": [ { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 }, { "X": 0, "Y": 0 } ]
+    "idle": [
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      }
+    ],
+    "glove": [
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      }
+    ],
+    "guard": [
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      }
+    ],
+    "crouch": [
+      {
+        "X": -15,
+        "Y": 5
+      },
+      {
+        "X": 5,
+        "Y": 35
+      },
+      {
+        "X": 0,
+        "Y": 40
+      },
+      {
+        "X": 0,
+        "Y": 40
+      },
+      {
+        "X": 0,
+        "Y": 40
+      },
+      {
+        "X": -10,
+        "Y": 45
+      }
+    ],
+    "hit": [
+      {
+        "X": 200,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      }
+    ],
+    "victory": [
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      }
+    ],
+    "overload": [
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      }
+    ],
+    "attack": [
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      }
+    ],
+    "ice_fang_blade": [
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      }
+    ],
+    "ice_fang_blade_od": [
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 0,
+        "Y": 0
+      }
+    ]
   },
-
   "_EnergyCounter": "能量球（左下角 3/3）：LayersOnTop=true 时从下到上的绘制顺序是 L1 → L4 → L5 → L2 → L3 → 数字",
   "EnergyCounter": {
     "LayersOnTop": true,
@@ -90,7 +710,6 @@
     "Layer2Alpha": 0.5,
     "Layer3Alpha": 0.5
   },
-
   "_OverloadTrail": "超载残影：主图（最新帧）在最上层，残影按 老→新 压在下面，最多 3 帧，越老越透明",
   "OverloadTrail": {
     "Enabled": true,
@@ -105,7 +724,6 @@
     "OnlyDuringOverload": true,
     "Anims": []
   },
-
   "_SusanooGhost": "须佐形态：琴恩播超载动作时，同一位置叠一个白面半透明残影（帧见 images/charui/anim/susanoo_XX.png）",
   "SusanooGhost": {
     "Enabled": true,
@@ -114,9 +732,9 @@
     "Fps": 26,
     "DrawOnTop": true,
     "OffsetX": 0,
-    "OffsetY": 0
+    "OffsetY": 0,
+    "Speed": 0.7
   },
-
   "_RestSite": "休息点（火堆）立绘：隐藏原作 Spine，换成自己的图。Scale 1.0 = 与原 Spine 同大小；GroundPad = 图片底部到脚底的空白像素",
   "RestSite": {
     "Enabled": true,
@@ -125,5 +743,106 @@
     "OffsetX": 210,
     "OffsetY": 210,
     "GroundPad": 64
-  }
+  },
+  "_VoiceNote": "语音：键=动作名（超载时可加 @od 后缀单独配），值=wav 数组（默认按顺序连播）；CycleOneOf=轮流播；RandomOneOf=随机一条；CutShortAt=提前打断比例。Volume 0.8。中文台词见 docs/语音中英对照.md",
+  "Voice": {
+    "Enabled": true,
+    "Volume": 0.8,
+    "Lines": {
+      "ice_fang_blade": [
+        "res://JinMod/voice/ice_fang_blade_a.wav"
+      ],
+      "ice_fang_blade_od": [
+        "res://JinMod/voice/ice_fang_blade_od_a.wav",
+        "res://JinMod/voice/ice_fang_blade_od_b.wav"
+      ],
+      "ice_wing": [
+        "res://JinMod/voice/ice_wing_a.wav",
+        "res://JinMod/voice/ice_wing_b.wav"
+      ],
+      "void_snowstorm_parry": [
+        "res://JinMod/voice/void_snowstorm_parry_a.wav"
+      ],
+      "void_snowstorm_parry@od": [
+        "res://JinMod/voice/void_snowstorm_parry_od_a.wav"
+      ],
+      "void_snowstorm_end": [
+        "res://JinMod/voice/void_snowstorm_end_a.wav"
+      ],
+      "void_od_end": [
+        "res://JinMod/voice/void_od_end_a.wav"
+      ],
+      "void_snowstorm": [
+        "res://JinMod/voice/void_snowstorm_a.wav"
+      ],
+      "void_od_stance": [
+        "res://JinMod/voice/void_od_stance_a.wav"
+      ],
+      "death": [
+        "res://JinMod/voice/death_a.wav"
+      ],
+      "overload": [
+        "res://JinMod/voice/overload_a.wav",
+        "res://JinMod/voice/overload_b.wav"
+      ]
+    },
+    "CutShortAt": {
+      "ice_fang_blade_od": 0.7
+    },
+    "RandomOneOf": [
+      "overload"
+    ],
+    "CycleOneOf": [
+      "ice_wing"
+    ],
+    "Overlay": {
+      "susanoo": [
+        {
+          "Paths": [
+            "res://JinMod/voice/susanoo_a1.wav",
+            "res://JinMod/voice/susanoo_a2.wav"
+          ],
+          "CutShortAt": 0.8
+        },
+        {
+          "Paths": [
+            "res://JinMod/voice/susanoo_b1.wav",
+            "res://JinMod/voice/susanoo_b2.wav"
+          ],
+          "CutShortAt": 0.6
+        }
+      ]
+    }
+  },
+  "OverloadSpeed": 0.7,
+  "_SpeedNote": "OverloadSpeed = 超载动作速度倍率；SusanooGhost.Speed = 白面残影速度倍率。1.0=原速，0.6=放慢到60%",
+  "Crest": {
+    "Enabled": true,
+    "JinImage": "res://JinMod/images/charui/crest/crest_jin.png",
+    "HakumenImage": "res://JinMod/images/charui/crest/crest_hakumen.png",
+    "FadeIn": 0.3,
+    "Alpha": 0.8,
+    "Hold": 0.5,
+    "FadeOut": 0.3,
+    "ScaleEnd": 1.5,
+    "Scale": 2.5,
+    "OffsetX": -35,
+    "OffsetY": -50,
+    "Anims": [
+      "overload",
+      "ice_fang_blade",
+      "ice_fang_blade_od",
+      "ice_wing",
+      "void_snowstorm",
+      "void_snowstorm_parry",
+      "void_snowstorm_dash",
+      "void_snowstorm_end",
+      "void_od_stance",
+      "void_od_draw1",
+      "void_od_flash",
+      "void_od_draw2",
+      "void_od_end"
+    ]
+  },
+  "_CrestNote": "纹章：FadeIn 淡入到 Alpha → Hold 保持 → FadeOut 淡出同时放大到 ScaleEnd 倍；图层在最底层（背景之上、残影之下）。须佐形态入场用白面纹章"
 }

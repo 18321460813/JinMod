@@ -64,7 +64,7 @@
   "JINMOD-TWIN_FROST_CHAIN.title": "冰连双",
   "JINMOD-TWIN_FROST_CHAIN.description": "（热气值25：造成{Damage:diff()}点伤害2次，给予1层冰寒）每当这张牌被保留时，将其在本场战斗的伤害增加{RetainIncrease:diff()}点。",
   "JINMOD-MOONLIT_ICE_PALACE.title": "月下冰楼",
-  "JINMOD-MOONLIT_ICE_PALACE.description": "超载：造成{Damage:diff()}点伤害{Hits:diff()}次，每有一次攻击造成的伤害未被格挡，就给予1层冰寒。结束你的超载状态。",
+  "JINMOD-MOONLIT_ICE_PALACE.description": "超载：造成{Damage:diff()}点伤害{Hits:diff()}次。每有一次攻击造成的伤害未被格挡，就给予1层冰寒。结束你的超载状态。",
   "JINMOD-ICE_WING_MOON_CRY.title": "冰翼月鸣",
   "JINMOD-ICE_WING_MOON_CRY.description": "（热气值50：造成{Damage:diff()}点伤害。本场战斗中每对该名敌人施加过1层冰寒，这张牌就额外造成1次伤害。）",
   "JINMOD-QUICK_CANCEL.title": "快速取消",

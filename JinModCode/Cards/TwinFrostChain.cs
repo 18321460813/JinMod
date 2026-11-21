@@ -45,13 +45,12 @@ public class TwinFrostChain : JinModCard
         // 门槛在前：热气不足 25 → 连伤害都不产生
         if (!await HeatMechanics.TrySpendHeat(choiceContext, Owner.Creature, HeatCost, this)) return;
 
-        for (int i = 0; i < Hits; i++)
-        {
-            await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
-                .FromCard(this, cardPlay)
-                .Targeting(cardPlay.Target)
-                .Execute(choiceContext);
-        }
+        // 多段：合并成一个命令（和原版「串刺」同写法）
+        await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
+            .FromCard(this, cardPlay)
+            .Targeting(cardPlay.Target)
+            .WithHitCount(Hits)
+            .Execute(choiceContext);
 
         await ChillMechanics.GainChill(choiceContext, cardPlay.Target, 1, Owner.Creature, this);
     }

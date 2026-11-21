@@ -12,8 +12,13 @@ namespace JinMod.JinModCode.Cards;
 
 /// <summary>
 /// 月下冰楼。2 费攻击，罕见，消耗。
-/// 超载：造成 6 点伤害 3(4) 次；每有一段伤害未被格挡，就给予 1 层冰寒。然后结束超载状态。
+/// 超载：造成 6 点伤害 3(4) 次。每有一次攻击造成的伤害未被格挡，就给予 1 层冰寒。结束你的超载状态。
 /// 不在超载状态时不产生任何效果。
+///
+/// 「未格挡的段数」不在 OnPlay 里数：
+/// 拔刀格挡的额外伤害挂在 `AfterCardPlayed`，晚于本牌的 OnPlay，
+/// 所以这里只登记这次出牌，真正的数段 + 给冰寒推迟到 `MoonlitSettlePower.AfterCardPlayedLate`，
+/// 这样当身补的那几刀也会被算进去。
 /// </summary>
 public class MoonlitIcePalace : JinModCard
 {
@@ -41,36 +46,19 @@ public class MoonlitIcePalace : JinModCard
         ArgumentNullException.ThrowIfNull(cardPlay.Target, "cardPlay.Target");
 
         int hits = (int)DynamicVars["Hits"].BaseValue;
-        int unblockedHits = 0;
 
-        for (int i = 0; i < hits; i++)
-        {
-            AttackCommand cmd = DamageCmd.Attack(DynamicVars.Damage.BaseValue)
-                .FromCard(this, cardPlay)
-                .Targeting(cardPlay.Target);
+        // 先登记：记下历史基线，稍后在 AfterCardPlayedLate 结算
+        MoonlitSettlement.Register(cardPlay, this, cardPlay.Target);
+        await PowerCmd.Apply<MoonlitSettlePower>(choiceContext, Owner.Creature, 1m, Owner.Creature, this);
 
-            await cmd.Execute(choiceContext);
+        // 多段：合并成一个命令（和原版「焚烧」同写法），吃拇指夹这类改段数的效果
+        await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
+            .FromCard(this, cardPlay)
+            .Targeting(cardPlay.Target)
+            .WithHitCount(hits)
+            .Execute(choiceContext);
 
-            foreach (var results in cmd.Results)
-            {
-                foreach (var result in results)
-                {
-                    if (result.UnblockedDamage > 0) unblockedHits++;
-                }
-            }
-        }
-
-        if (unblockedHits > 0)
-        {
-            // 逐次给予：一次 1 层，重复 N 次。
-            // （一次性给 N 层会在达到阈值时转化并把多余层数清空，结果不对）
-            for (int i = 0; i < unblockedHits; i++)
-            {
-                await ChillMechanics.GainChill(choiceContext, cardPlay.Target, 1, Owner.Creature, this);
-            }
-        }
-
-        // 结束超载状态
+        // 结束超载状态（顺序保持：先结算完卡牌本体，再结束超载）
         await OverloadMechanics.End(choiceContext, Owner.Creature, this);
     }
 

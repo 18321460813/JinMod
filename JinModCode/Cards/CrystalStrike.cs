@@ -42,13 +42,12 @@ public class CrystalStrike : JinModCard
         bool chilledThisTurn = Owner.Creature.HasPower<ChillGivenThisTurnPower>();
         int hits = chilledThisTurn ? (int)DynamicVars["Hits"].BaseValue : 1;
 
-        for (int i = 0; i < hits; i++)
-        {
-            await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
-                .FromCard(this, cardPlay)
-                .TargetingAllOpponents(CombatState!)
-                .Execute(choiceContext);
-        }
+        // 多段：合并成一个命令（和原版「焚烧」同写法），吃拇指夹这类改段数的效果
+        await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
+            .FromCard(this, cardPlay)
+            .TargetingAllOpponents(CombatState!)
+            .WithHitCount(hits)
+            .Execute(choiceContext);
     }
 
     protected override void OnUpgrade()

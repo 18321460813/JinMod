@@ -102,12 +102,18 @@
         <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ModsPath)$(MSBuildProjectName)/" />
         <Copy SourceFiles="$(AssemblyName).json" DestinationFolder="$(ModsPath)$(MSBuildProjectName)/" />
         <Copy SourceFiles="$(TargetDir)$(TargetName).pdb" DestinationFolder="$(ModsPath)$(MSBuildProjectName)/" />
-        <!-- 立绘/演出的可调参数：以仓库里这份为准，构建时部署到 mods 目录。
+        <!-- 立绘/演出的可调参数：以仓库里这份为准，构建时部署到 mods 目录的 config\ 子目录。
+             注意：不能放在 mods\JinMod 根目录 —— 游戏会把根目录下的每个 .json 当成 mod 清单解析，
+             visuals.json 会报 "Caught System.Text.Json.JsonReaderException ... mod manifest"。
              本地临时试参数改 mods 里那份即可，但下次构建会被这份覆盖（要长期保留就改这里并提交）。 -->
+        <MakeDir Directories="$(ModsPath)$(MSBuildProjectName)/config" />
         <Copy SourceFiles="visuals.json"
-              DestinationFolder="$(ModsPath)$(MSBuildProjectName)/"
+              DestinationFiles="$(ModsPath)$(MSBuildProjectName)/config/visuals.cfg"
               SkipUnchangedFiles="true"
               Condition="Exists('visuals.json')" />
+        <!-- 清掉早先的 .json 版本（游戏会把 mod 目录下任何 .json 当成 mod 清单解析） -->
+        <Delete Files="$(ModsPath)$(MSBuildProjectName)/visuals.json" Condition="Exists('$(ModsPath)$(MSBuildProjectName)/visuals.json')" />
+        <Delete Files="$(ModsPath)$(MSBuildProjectName)/config/visuals.json" Condition="Exists('$(ModsPath)$(MSBuildProjectName)/config/visuals.json')" />
     </Target>
 
     <Target Name="CopyQuickPck" AfterTargets="PackPck" Condition="Exists('$(PckPackerOutputPath)') And '$(PckPackerSkipped)' != 'true'">

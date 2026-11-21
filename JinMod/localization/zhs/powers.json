@@ -58,5 +58,8 @@
   "JINMOD-INFINITE_FIREPOWER_POWER.description": "当一名敌人被冻结时，获得{Amount}点能量。",
   "JINMOD-ORDER_POWER.smartDescription": "每回合第一次获得负面效果时，抽{Amount}张牌。",
   "JINMOD-INFINITE_FIREPOWER_POWER.smartDescription": "每当一名敌人被冻结时，获得{Amount}点能量。",
-  "JINMOD-NEXT_TURN_ENERGY_POWER.smartDescription": "下回合开始时获得{Amount}点能量。"
+  "JINMOD-NEXT_TURN_ENERGY_POWER.smartDescription": "下回合开始时获得{Amount}点能量。",
+  "JINMOD-MOONLIT_SETTLE_POWER.title": "月下冰楼",
+  "JINMOD-MOONLIT_SETTLE_POWER.description": "结算本次出牌中未被格挡的伤害段数，每段给予1层冰寒。",
+  "JINMOD-MOONLIT_SETTLE_POWER.smartDescription": "出牌结束后统计未格挡段数并给予冰寒。"
 }

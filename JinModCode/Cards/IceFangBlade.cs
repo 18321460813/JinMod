@@ -36,6 +36,23 @@ public class IceFangBlade : JinModCard
         new DynamicVar("OverloadHits", OverloadHits),
     ];
 
+    /// <summary>OD 动画里「普通版那 25 帧」播完的时刻（秒），超载专用段从这里开始。</summary>
+    private const int OdBaseFrames = 25;
+
+    private static float OverloadSegmentStart()
+    {
+        try
+        {
+            JinAnimatedBody? body = JinAnimatedBody.Active;
+            if (body == null) return OdBaseFrames / 20f;
+            return body.TimeOfFrameEnd("ice_fang_blade_od", OdBaseFrames - 1);
+        }
+        catch
+        {
+            return OdBaseFrames / 20f;
+        }
+    }
+
     private static void PlayIceFangAnim(bool overloaded)
     {
         try { JinAnimatedBody.Active?.PlayIceFangBlade(overloaded); } catch { }
@@ -62,7 +79,15 @@ public class IceFangBlade : JinModCard
 
         if (!overloaded) return;
 
+        // 超载那 4 段跟着演出走：等动画播到「超载专用段」（OD 动画前 25 帧是普通版的部分）再结算
         int overloadHits = (int)DynamicVars["OverloadHits"].BaseValue;
+        float extraAt = OverloadSegmentStart();
+        if (!JinCinematics.IsInstantMode() && extraAt > 0.01f)
+        {
+            await Cmd.CustomScaledWait(extraAt, extraAt);
+        }
+
+        // 演出型伤害，逐段独立结算（设计上不算多段攻击牌）
         for (int i = 0; i < overloadHits; i++)
         {
             await DamageCmd.Attack(DynamicVars["OverloadDamage"].BaseValue)

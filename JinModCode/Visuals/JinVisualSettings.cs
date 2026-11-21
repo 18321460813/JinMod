@@ -41,7 +41,7 @@ public sealed class OverloadTrailSettings
     public bool Enabled { get; set; } = true;
 
     /// <summary>同时最多几个残影（对象池大小）= 最多能看到几帧。建议 3~6。</summary>
-    public int GhostCount { get; set; } = 4;
+    public int GhostCount { get; set; } = 3;
 
     /// <summary>残影刚生成时的不透明度（0~1）——这是「最新那一帧」，越老越透明。</summary>
     public float SpawnAlpha { get; set; } = 0.62f;
@@ -59,7 +59,7 @@ public sealed class OverloadTrailSettings
     public float MinInterval { get; set; } = 0.03f;
 
     /// <summary>残影染色，十六进制。只想看纯半透明就用 FFFFFF。</summary>
-    public string Tint { get; set; } = "FFFFFF";
+    public string Tint { get; set; } = "AFCBFF";
 
     /// <summary>true = 加法混合（发光拖影）；false = 普通半透明。</summary>
     public bool Additive { get; set; } = false;
@@ -96,10 +96,13 @@ public sealed class SusanooGhostSettings
     public float Alpha { get; set; } = 0.5f;
 
     /// <summary>在「生成帧里已经放大过的比例」之上再乘一个倍率，1.0 = 保持生成时的大小。</summary>
-    public float Scale { get; set; } = 1f;
+    public float Scale { get; set; } = 1.3f;
 
     /// <summary>白面残影的帧率。琴恩超载 11 帧 @12fps ≈ 0.92 秒，白面 24 帧 → 26 大约同时结束。</summary>
     public float Fps { get; set; } = 26f;
+
+    /// <summary>播放速度倍率（1.0 = 正常速度，0.6 = 放慢到 60%）。</summary>
+    public float Speed { get; set; } = 0.7f;
 
     /// <summary>true = 画在琴恩上面（默认）。</summary>
     public bool DrawOnTop { get; set; } = true;
@@ -107,6 +110,64 @@ public sealed class SusanooGhostSettings
     /// <summary>残影整体位移微调（画布像素，正 X 向右、正 Y 向下）。</summary>
     public float OffsetX { get; set; } = 0f;
     public float OffsetY { get; set; } = 0f;
+}
+
+/// <summary>
+/// 动画纹章特效：播到指定动作时，角色纹章在背后浮现、停留、淡出放大。
+///
+/// 时间轴（秒）：FadeIn 淡入到 Alpha → Hold 保持 → FadeOut 淡出到 0 同时放大到 ScaleEnd 倍
+/// 图层：立绘节点最底层（背景之上、所有残影之下）
+/// </summary>
+public sealed class CrestSettings
+{
+    /// <summary>总开关。</summary>
+    public bool Enabled { get; set; } = true;
+
+    /// <summary>琴恩纹章图片。</summary>
+    public string JinImage { get; set; } = "res://JinMod/images/charui/crest/crest_jin.png";
+
+    /// <summary>白面纹章图片（须佐形态入场用）。</summary>
+    public string HakumenImage { get; set; } = "res://JinMod/images/charui/crest/crest_hakumen.png";
+
+    /// <summary>淡入时长（秒）。</summary>
+    public float FadeIn { get; set; } = 0.3f;
+
+    /// <summary>峰值不透明度（0~1）。</summary>
+    public float Alpha { get; set; } = 0.8f;
+
+    /// <summary>保持时长（秒）。</summary>
+    public float Hold { get; set; } = 0.5f;
+
+    /// <summary>淡出 + 放大时长（秒）。</summary>
+    public float FadeOut { get; set; } = 0.3f;
+
+    /// <summary>结束时的放大倍率。</summary>
+    public float ScaleEnd { get; set; } = 1.5f;
+
+    /// <summary>整体大小倍率（在立绘基准缩放之上乘）。</summary>
+    public float Scale { get; set; } = 2.5f;
+
+    /// <summary>位置微调（画布像素，正 X 向右、正 Y 向下）。</summary>
+    public float OffsetX { get; set; } = -35f;
+    public float OffsetY { get; set; } = -50f;
+
+    /// <summary>会触发琴恩纹章的动作名。</summary>
+    public List<string> Anims { get; set; } =
+    [
+        "overload",
+        "ice_fang_blade",
+        "ice_fang_blade_od",
+        "ice_wing",
+        "void_snowstorm",
+        "void_snowstorm_parry",
+        "void_snowstorm_dash",
+        "void_snowstorm_end",
+        "void_od_stance",
+        "void_od_draw1",
+        "void_od_flash",
+        "void_od_draw2",
+        "void_od_end",
+    ];
 }
 
 /// <summary>
@@ -124,14 +185,78 @@ public sealed class RestSiteSettings
     public string Image { get; set; } = "res://JinMod/images/charui/rest_site/rest_00.png";
 
     /// <summary>相对原 Spine 节点缩放的倍率。1.0 = 原大小。</summary>
-    public float Scale { get; set; } = 1f;
+    public float Scale { get; set; } = 0.8f;
 
     /// <summary>整体位移（画布像素，正 X 向右、正 Y 向下）。</summary>
-    public float OffsetX { get; set; } = 0f;
-    public float OffsetY { get; set; } = 0f;
+    public float OffsetX { get; set; } = 210f;
+    public float OffsetY { get; set; } = 210f;
 
     /// <summary>图片底部到「脚底」的空白像素，用来让坐姿落在同一地面线上。</summary>
     public float GroundPad { get; set; } = 64f;
+}
+
+/// <summary>
+/// 语音配置。
+///
+/// Lines：动作名 → wav 的 res:// 路径，播到该动作时播放对应语音。
+/// 例：{ "ice_fang_blade": [ "res://JinMod/voice/ice_fang_blade_a.wav" ] }
+/// 普通版和超载版是不同动作名（ice_fang_blade / ice_fang_blade_od），要各配一条。
+/// 文件名一律用 ASCII；中文台词见 docs/语音中英对照.md。
+/// </summary>
+public sealed class VoiceSettings
+{
+    public bool Enabled { get; set; } = true;
+
+    /// <summary>音量（0~1 线性）。默认 0.8 = 原始音量打八折，所有语音统一用这个基准。</summary>
+    public float Volume { get; set; } = 0.8f;
+
+    /// <summary>
+    /// 动作名 → wav 路径数组。数组是**顺序播放**的：
+    /// 前一条播完（AudioStreamPlayer.Finished）再播下一条。
+    /// 例："ice_fang_blade_od": [ "a.wav", "b.wav" ] = 先 A 后 B。
+    /// </summary>
+    public Dictionary<string, string[]> Lines { get; set; } = new();
+
+    /// <summary>
+    /// 「随机播其中一条」的动作名列表。
+    /// 列在这里的动作，Lines 里那组 wav 会被当成**候选池随机抽一条**播放（不按顺序、不连播）。
+    /// 例："RandomOneOf": [ "ice_wing" ] → 冰翼月鸣在两条台词里随机一条。
+    /// </summary>
+    public List<string> RandomOneOf { get; set; } = new();
+
+    /// <summary>
+    /// 「轮流播」的动作名列表：Lines 里那组 wav 按顺序循环（第 1 次播第 1 条，第 2 次第 2 条…）。
+    /// 每条之间的计数是**每场战斗从 0 开始**（立绘节点每场重建）。
+    /// 例："CycleOneOf": [ "ice_wing" ] → 冰翼月鸣开场必定第 1 条，之后两条轮流。
+    /// </summary>
+    public List<string> CycleOneOf { get; set; } = new();
+
+    /// <summary>
+    /// 「叠加语音」：和主语音**同时**播的第二路，用在须佐形态这种「琴恩 + 白面一起开口」的场合。
+    /// 键随意（代码里按名字触发，例如 "susanoo"）；值是一组候选，**随机选一组**播放。
+    /// 每组可以有自己的 CutShortAt（第一条播到该比例就切下一条）。
+    /// </summary>
+    public Dictionary<string, List<VoiceGroup>> Overlay { get; set; } = new();
+
+    /// <summary>
+    /// 提前打断的播放比例（0~1），按动作名配。
+    /// 配了之后：除了最后一条，每条语音播到这个比例就被打断、立刻接下一句。
+    /// 例："ice_fang_blade_od": 0.5 → 第一条播到 50% 就切到第二条。
+    /// 不配 = 每条都完整播完。
+    /// </summary>
+    public Dictionary<string, float> CutShortAt { get; set; } = new();
+}
+
+/// <summary>
+/// 叠加语音里的一组候选（按顺序播放，可配提前打断比例）。
+/// </summary>
+public sealed class VoiceGroup
+{
+    /// <summary>按顺序播放的 wav 路径。</summary>
+    public string[] Paths { get; set; } = [];
+
+    /// <summary>非最后一条播到这个比例就打断（0 = 不打断，全部完整播）。</summary>
+    public float CutShortAt { get; set; }
 }
 
 /// <summary>
@@ -233,6 +358,15 @@ public sealed class JinVisualSettings
 
     /// <summary>休息点（火堆）立绘替换。</summary>
     public RestSiteSettings RestSite { get; set; } = new();
+
+    /// <summary>语音：动作名 → wav 路径。</summary>
+    public VoiceSettings Voice { get; set; } = new();
+
+    /// <summary>动画纹章特效。</summary>
+    public CrestSettings Crest { get; set; } = new();
+
+    /// <summary>「超载」动作的播放速度倍率（1.0 = 正常，0.6 = 放慢到 60%）。</summary>
+    public float OverloadSpeed { get; set; } = 0.7f;
 
     /// <summary>能量球（左下角 3/3）的层级顺序与缩放。</summary>
     public EnergyCounterSettings EnergyCounter { get; set; } = new();
@@ -366,16 +500,66 @@ public sealed class JinVisualSettings
         return new AnimOffset { X = x, Y = y };
     }
 
+    /// <summary>
+    /// 去掉 JSON 里的 // 行注释（方便在 visuals.json 里随手写备注）。
+    /// 只在「不在字符串内」时处理，所以 "res://..." 这类路径不会被截断。
+    /// </summary>
+    private static string StripLineComments(string text)
+    {
+        var sb = new System.Text.StringBuilder(text.Length);
+        bool inString = false;
+        bool escaped = false;
+
+        for (int i = 0; i < text.Length; i++)
+        {
+            char c = text[i];
+
+            if (inString)
+            {
+                sb.Append(c);
+                if (escaped) { escaped = false; }
+                else if (c == '\\') { escaped = true; }
+                else if (c == '"') { inString = false; }
+                continue;
+            }
+
+            if (c == '"') { inString = true; sb.Append(c); continue; }
+
+            if (c == '/' && i + 1 < text.Length && text[i + 1] == '/')
+            {
+                // 跳到行尾（保留换行，行号仍然对得上）
+                while (i < text.Length && text[i] != '\n') i++;
+                if (i < text.Length) sb.Append(text[i]);
+                continue;
+            }
+
+            sb.Append(c);
+        }
+
+        return sb.ToString();
+    }
+
     public static JinVisualSettings Load()
     {
         string dir = Path.GetDirectoryName(typeof(JinVisualSettings).Assembly.Location) ?? ".";
-        string path = Path.Combine(dir, "visuals.json");
+
+        // 用 .cfg 而不是 .json：游戏会把 mod 目录下**任何** .json 当成 mod 清单去解析
+        // （连子目录都会扫），visuals.json 会报 "Caught ... mod manifest json"。
+        string path = Path.Combine(dir, "config", "visuals.cfg");
+        if (!File.Exists(path))
+        {
+            // 兼容老部署：config/visuals.json 或根目录的 visuals.json
+            string legacyJson = Path.Combine(dir, "config", "visuals.json");
+            if (!File.Exists(legacyJson)) legacyJson = Path.Combine(dir, "visuals.json");
+            if (File.Exists(legacyJson)) path = legacyJson;
+        }
 
         try
         {
             if (File.Exists(path))
             {
-                string json = File.ReadAllText(path);
+                // 支持 // 行注释（"res://..." 这种字符串里的 // 不受影响）
+                string json = StripLineComments(File.ReadAllText(path));
                 JinVisualSettings? loaded = JsonSerializer.Deserialize<JinVisualSettings>(
                     json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
                 if (loaded != null)

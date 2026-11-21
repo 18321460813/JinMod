@@ -523,7 +523,7 @@ public static class JinCinematics
         }
     }
 
-    private static bool IsInstantMode()
+    public static bool IsInstantMode()
     {
         try
         {

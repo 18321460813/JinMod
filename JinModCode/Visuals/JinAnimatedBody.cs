@@ -161,6 +161,9 @@ public partial class JinAnimatedBody : Node2D
         // 预加载白面残影（须佐形态）：否则第一次打出时那一帧要读 24 张贴图，会明显卡一下
         EnsureSusanoo();
 
+        // 层级：纹章 → 主图 → 超载残影 → 白面残影
+        RestackChildren();
+
         CombatManager.Instance.CombatEnded += OnCombatEnded;
         if (Entity != null) Entity.Died += OnDied;
         MainFile.Logger.Info($"[JinMod] 立绘就绪：{size.X}x{size.Y} 缩放 {scale:0.00}");
@@ -332,6 +335,8 @@ public partial class JinAnimatedBody : Node2D
     {
         if (_sprite == null || !IsInstanceValid(_sprite)) return;
 
+        UpdateCrest();
+
         if (_dead)
         {
             try
@@ -343,6 +348,9 @@ public partial class JinAnimatedBody : Node2D
                     {
                         _sprite.Play("death");
                         _sprite.Frame = 0;
+
+                        // 死亡动作不走 PlayOnce，这里单独触发一次死亡语音
+                        PlayVoice("death");
                     }
                     else if (!_sprite.IsPlaying())
                     {
@@ -417,6 +425,16 @@ public partial class JinAnimatedBody : Node2D
         }
     }
 
+    /// <summary>
+    /// 直接进入死亡状态并播死亡动作 + 死亡语音。
+    /// 给「游戏结束画面的死亡立绘」这类没有 Died 事件可等的场合用。
+    /// </summary>
+    public void PlayDeath()
+    {
+        _dead = true;
+        TryStartDeath();
+    }
+
     private void TryStartDeath()
     {
         try
@@ -430,6 +448,7 @@ public partial class JinAnimatedBody : Node2D
             _sprite.Frame = 0;
             _lastFrame = -1;
             UpdateOffset();
+            PlayVoice("death");
             MainFile.Logger.Info("[JinMod] 死亡动作播放");
         }
         catch (Exception e)
@@ -485,7 +504,7 @@ public partial class JinAnimatedBody : Node2D
     }
 
     /// <summary>超载动作（打出超载绝刀时触发）。</summary>
-    public void PlayOverload() => PlayOnce("overload", restart: true);
+    public void PlayOverload() => PlayOnce("overload", restart: true, speedScale: Mathf.Max(0.05f, _cfg.OverloadSpeed));
 
     /// <summary>
     /// 须佐形态的入场演出：琴恩本体播「超载」动作，同时在同一个位置叠一个白面残影。
@@ -493,9 +512,21 @@ public partial class JinAnimatedBody : Node2D
     /// </summary>
     public void PlaySusanooForm()
     {
+        // 入场期间不用琴恩纹章，改放白面的
+        _crestSuppressJin = true;
+
         PlayOverload();
         StartSusanoo();
+
+        // 白面的「虚空阵梦幻」台词：和琴恩的超载语音同时叠一层
+        PlayOverlayVoice("susanoo");
+        PlayCrest(hakumen: true);
+
+        _crestSuppressJin = false;
     }
+
+    /// <summary>判断某个动作是否本来就该放白面纹章（目前没有单独配置，保留给以后扩展）。</summary>
+    private static bool IsHakumenCrestAnim(string anim) => false;
 
     /// <summary>
     /// 建好白面残影的精灵与帧（隐藏状态）。在 _Ready 里就调用一次，
@@ -562,10 +593,12 @@ public partial class JinAnimatedBody : Node2D
             _ghostSprite.Visible = true;
             float alpha = Mathf.Clamp(cfg.Alpha, 0f, 1f);
             _ghostSprite.Modulate = new Color(1f, 1f, 1f, alpha);
+            float speed = Mathf.Max(0.05f, cfg.Speed);
+            _ghostSprite.SpeedScale = speed;
             _ghostSprite.Play("susanoo");
             _ghostSprite.Frame = 0;
 
-            _susanooEndAt = NowSeconds() + _susanooFrames / Math.Max(1f, cfg.Fps);
+            _susanooEndAt = NowSeconds() + _susanooFrames / Math.Max(1f, cfg.Fps) / speed;
             UpdateSusanooTransform();
         }
         catch (Exception e)
@@ -1169,6 +1202,450 @@ public partial class JinAnimatedBody : Node2D
     /// <summary>胜利结算动作（战斗结束时触发）。</summary>
     public void PlayVictory() => PlayOnce("victory", restart: true);
 
+    /// <summary>语音播放器（懒建，挂在立绘节点下）。</summary>
+    private AudioStreamPlayer? _voicePlayer;
+
+    /// <summary>当前动作要顺序播放的语音队列（第一条在播时，其余在这里排队）。</summary>
+    private readonly Queue<string> _voiceQueue = new();
+
+    /// <summary>当前语音对应的动作名（查 CutShortAt 用）。</summary>
+    private string? _voiceAnim;
+
+    /// <summary>「轮流播」用的游标：动作名 → 下一条该播第几条。</summary>
+    private readonly Dictionary<string, int> _voiceCycleIndex = new();
+
+    /// <summary>语音会话编号：每次新动作触发 +1，用来作废掉旧的「打断定时器」。</summary>
+    private int _voiceToken;
+
+    /// <summary>
+    /// 按动作名播语音。配置里同一个动作可以配多条，**按顺序播**：
+    /// 第一条播完（Finished）自动接第二条。
+    /// 新动作触发会清空队列并从头播，避免上一段的语音串到下一段动作。
+    /// </summary>
+    private void PlayVoice(string anim)
+    {
+        try
+        {
+            VoiceSettings cfg = _cfg.Voice;
+            if (!cfg.Enabled) return;
+            if (cfg.Lines == null) return;
+
+            // 超载状态下优先查 `<动作名>@od` 这个键，没有就退回动作名本身
+            string? key = anim;
+            if (Entity != null && OverloadMechanics.IsOverloaded(Entity))
+            {
+                if (cfg.Lines.ContainsKey(anim + "@od")) key = anim + "@od";
+            }
+
+            if (!cfg.Lines.TryGetValue(key, out string[]? paths) || paths == null || paths.Length == 0) return;
+
+            _voiceQueue.Clear();
+
+            if (cfg.CycleOneOf != null && cfg.CycleOneOf.Contains(anim))
+            {
+                // 轮流播：第 1 次第 1 条、第 2 次第 2 条…计数每场战斗从 0 开始
+                List<string> cyclePool = paths.Where(p => !string.IsNullOrWhiteSpace(p)).ToList();
+                if (cyclePool.Count == 0) return;
+
+                int index = _voiceCycleIndex.TryGetValue(anim, out int n) ? n : 0;
+                _voiceQueue.Enqueue(cyclePool[index % cyclePool.Count]);
+                _voiceCycleIndex[anim] = (index + 1) % cyclePool.Count;
+            }
+            else if (cfg.RandomOneOf != null && cfg.RandomOneOf.Contains(anim))
+            {
+                // 随机播其中一条：从候选里挑一条，不连播
+                List<string> pool = paths.Where(p => !string.IsNullOrWhiteSpace(p)).ToList();
+                if (pool.Count == 0) return;
+
+                int pick = (int)GD.RandRange(0, pool.Count - 1);
+                _voiceQueue.Enqueue(pool[pick]);
+            }
+            else
+            {
+                foreach (string p in paths)
+                {
+                    if (!string.IsNullOrWhiteSpace(p)) _voiceQueue.Enqueue(p);
+                }
+            }
+
+            if (_voiceQueue.Count == 0) return;
+
+            if (_voicePlayer == null || !IsInstanceValid(_voicePlayer))
+            {
+                _voicePlayer = new AudioStreamPlayer { Name = "JinVoicePlayer" };
+                _voicePlayer.Finished += OnVoiceFinished;
+                AddChild(_voicePlayer);
+            }
+
+            _voiceAnim = anim;
+            _voiceToken++;
+
+            _voicePlayer.Stop();
+            _voicePlayer.VolumeDb = Mathf.LinearToDb(Mathf.Clamp(cfg.Volume, 0.001f, 1f));
+            PlayNextVoice(_voiceToken);
+        }
+        catch (Exception e)
+        {
+            MainFile.Logger.Warn($"[JinMod] 播放语音失败（已忽略）：{e.Message}");
+        }
+    }
+
+    private void OnVoiceFinished()
+    {
+        PlayNextVoice(_voiceToken);
+    }
+
+    /// <summary>播队列里的下一条；队列空了就停。</summary>
+    private void PlayNextVoice(int token)
+    {
+        if (token != _voiceToken) return;                       // 这一轮语音已被新动作作废
+        if (_voicePlayer == null || !IsInstanceValid(_voicePlayer)) return;
+
+        while (_voiceQueue.Count > 0)
+        {
+            string path = _voiceQueue.Dequeue();
+            AudioStreamWav? stream = JinVoice.Load(path);
+            if (stream == null) continue;                       // 坏了就跳过，别卡住后面的
+
+            _voicePlayer.Stream = stream;
+            _voicePlayer.Play();
+
+            // 后面还有语音、且这个动作配了「提前打断比例」→ 到点切下一句
+            if (_voiceQueue.Count > 0 && GetCutShortAt(_voiceAnim) is float ratio && ratio > 0.05f && ratio < 0.99f)
+            {
+                double length = stream.GetLength();
+                if (length > 0.05)
+                {
+                    ScheduleVoiceCut(token, length * ratio);
+                }
+            }
+
+            return;
+        }
+
+        _voicePlayer.Stop();
+    }
+
+    private float GetCutShortAt(string? anim)
+    {
+        if (anim == null) return 0f;
+
+        Dictionary<string, float>? table = _cfg.Voice.CutShortAt;
+        return table != null && table.TryGetValue(anim, out float ratio) ? ratio : 0f;
+    }
+
+    /// <summary>到点打断当前语音并接下一句（token 变化则作废）。</summary>
+    private void ScheduleVoiceCut(int token, double seconds)
+    {
+        SceneTree? tree = GetTree();
+        if (tree == null) return;
+
+        SceneTreeTimer timer = tree.CreateTimer(seconds);
+        timer.Timeout += () =>
+        {
+            if (token != _voiceToken) return;
+            if (_voicePlayer == null || !IsInstanceValid(_voicePlayer)) return;
+
+            _voicePlayer.Stop();
+            PlayNextVoice(token);
+        };
+    }
+
+    /// <summary>叠加语音的播放器（与主语音互不打断）。</summary>
+    private AudioStreamPlayer? _overlayPlayer;
+
+    private readonly Queue<string> _overlayQueue = new();
+    private float _overlayCutRatio;
+    private int _overlayToken;
+
+    /// <summary>
+    /// 播「叠加语音」：从配置里随机选一组候选，在**独立播放器**上按顺序播，
+    /// 不影响主语音（两路同时出声）。
+    /// </summary>
+    private void PlayOverlayVoice(string key)
+    {
+        try
+        {
+            VoiceSettings cfg = _cfg.Voice;
+            if (!cfg.Enabled) return;
+            if (cfg.Overlay == null || !cfg.Overlay.TryGetValue(key, out List<VoiceGroup>? groups)) return;
+            if (groups == null || groups.Count == 0) return;
+
+            VoiceGroup group = groups[(int)GD.RandRange(0, groups.Count - 1)];
+            if (group?.Paths == null || group.Paths.Length == 0) return;
+
+            _overlayQueue.Clear();
+            foreach (string p in group.Paths)
+            {
+                if (!string.IsNullOrWhiteSpace(p)) _overlayQueue.Enqueue(p);
+            }
+
+            if (_overlayQueue.Count == 0) return;
+
+            _overlayCutRatio = group.CutShortAt;
+
+            if (_overlayPlayer == null || !IsInstanceValid(_overlayPlayer))
+            {
+                _overlayPlayer = new AudioStreamPlayer { Name = "JinOverlayVoicePlayer" };
+                _overlayPlayer.Finished += OnOverlayFinished;
+                AddChild(_overlayPlayer);
+            }
+
+            _overlayToken++;
+            _overlayPlayer.Stop();
+            _overlayPlayer.VolumeDb = Mathf.LinearToDb(Mathf.Clamp(cfg.Volume, 0.001f, 1f));
+            PlayNextOverlay(_overlayToken);
+        }
+        catch (Exception e)
+        {
+            MainFile.Logger.Warn($"[JinMod] 播放叠加语音失败（已忽略）：{e.Message}");
+        }
+    }
+
+    private void OnOverlayFinished() => PlayNextOverlay(_overlayToken);
+
+    private void PlayNextOverlay(int token)
+    {
+        if (token != _overlayToken) return;
+        if (_overlayPlayer == null || !IsInstanceValid(_overlayPlayer)) return;
+
+        while (_overlayQueue.Count > 0)
+        {
+            string path = _overlayQueue.Dequeue();
+            AudioStreamWav? stream = JinVoice.Load(path);
+            if (stream == null) continue;
+
+            _overlayPlayer.Stream = stream;
+            _overlayPlayer.Play();
+
+            if (_overlayQueue.Count > 0 && _overlayCutRatio > 0.05f && _overlayCutRatio < 0.99f)
+            {
+                double length = stream.GetLength();
+                if (length > 0.05) ScheduleOverlayCut(token, length * _overlayCutRatio);
+            }
+
+            return;
+        }
+
+        _overlayPlayer.Stop();
+    }
+
+    private void ScheduleOverlayCut(int token, double seconds)
+    {
+        SceneTree? tree = GetTree();
+        if (tree == null) return;
+
+        SceneTreeTimer timer = tree.CreateTimer(seconds);
+        timer.Timeout += () =>
+        {
+            if (token != _overlayToken) return;
+            if (_overlayPlayer == null || !IsInstanceValid(_overlayPlayer)) return;
+
+            _overlayPlayer.Stop();
+            PlayNextOverlay(token);
+        };
+    }
+
+    /// <summary>纹章精灵（懒建，放在最底层）。</summary>
+    private Sprite2D? _crestSprite;
+
+    private double _crestStartAt = -1;
+    private bool _crestIsHakumen;
+    private bool _crestSuppressJin;
+
+    /// <summary>
+    /// 热重载 visuals.json：重新读文件并应用到当前立绘。
+    /// 会重建残影池、重算位置；已经生成的动作帧（贴图/帧数）不会重读，改动作速度之类下次播就生效。
+    /// </summary>
+    public void ReloadSettings()
+    {
+        try
+        {
+            _cfg = JinVisualSettings.Load();
+
+            ClearGhostPool();
+            BuildGhostPool();
+            InitTrailSnapshot();
+            RestackChildren();
+
+            UpdateOffset();
+            UpdateSusanooTransform();
+
+            MainFile.Logger.Info("[JinMod] visuals.json 已热重载");
+        }
+        catch (Exception e)
+        {
+            MainFile.Logger.Warn($"[JinMod] 热重载失败（已忽略）：{e.Message}");
+        }
+    }
+
+    /// <summary>清掉已有的残影池节点（热重载 / 重新建池前调用）。</summary>
+    private void ClearGhostPool()
+    {
+        foreach (Node child in GetChildren())
+        {
+            if (child is Sprite2D sprite && sprite.Name.ToString().StartsWith("JinGhost", StringComparison.Ordinal))
+            {
+                RemoveChild(child);
+                child.QueueFree();
+            }
+        }
+
+        // 列表也要清空，否则重建后 _ghosts 里会残留已释放的节点
+        _ghosts.Clear();
+        _ghostGen.Clear();
+    }
+
+    /// <summary>
+    /// 统一排层级（从下到上）：
+    /// 纹章 → 主图 → 超载残影 → 白面残影。
+    /// DrawOnTop=false 的残影放到主图下面；须佐残影同理。
+    /// 重建残影池之后必须调一次，否则新加的残影会跑到白面残影上面。
+    /// </summary>
+    private void RestackChildren()
+    {
+        try
+        {
+            bool trailOnTop = !_cfg.OverloadTrail.Enabled || _cfg.OverloadTrail.DrawOnTop;
+            bool susanooOnTop = _cfg.SusanooGhost.DrawOnTop;
+
+            var order = new List<Node>();
+
+            if (_crestSprite != null && IsInstanceValid(_crestSprite)) order.Add(_crestSprite);
+
+            if (!trailOnTop)
+            {
+                foreach (Sprite2D g in _ghosts)
+                {
+                    if (IsInstanceValid(g)) order.Add(g);
+                }
+            }
+
+            if (_sprite != null && IsInstanceValid(_sprite)) order.Add(_sprite);
+
+            if (trailOnTop)
+            {
+                foreach (Sprite2D g in _ghosts)
+                {
+                    if (IsInstanceValid(g)) order.Add(g);
+                }
+            }
+
+            if (_ghostSprite != null && IsInstanceValid(_ghostSprite))
+            {
+                if (susanooOnTop) order.Add(_ghostSprite);
+                else order.Insert(order.Count > 1 ? 1 : 0, _ghostSprite);
+            }
+
+            int index = 0;
+            foreach (Node node in order)
+            {
+                if (node.GetParent() == this) MoveChild(node, index++);
+            }
+        }
+        catch (Exception e)
+        {
+            MainFile.Logger.Warn($"[JinMod] 排层级失败（已忽略）：{e.Message}");
+        }
+    }
+
+    /// <summary>显示纹章特效。hakumen = true 用白面纹章。</summary>
+    private void PlayCrest(bool hakumen)
+    {
+        try
+        {
+            CrestSettings cfg = _cfg.Crest;
+            if (!cfg.Enabled) return;
+
+            Texture2D? tex = ResourceLoader.Load<Texture2D>(hakumen ? cfg.HakumenImage : cfg.JinImage);
+            if (tex == null)
+            {
+                MainFile.Logger.Warn($"[JinMod] 纹章图片加载失败：{(hakumen ? cfg.HakumenImage : cfg.JinImage)}");
+                return;
+            }
+
+            if (_crestSprite == null || !IsInstanceValid(_crestSprite))
+            {
+                _crestSprite = new Sprite2D
+                {
+                    Name = "JinCrest",
+                    Centered = true,
+                };
+                AddChild(_crestSprite);
+                MoveChild(_crestSprite, 0);          // 最底层：背景之上、所有残影之下
+            }
+
+            _crestSprite.Texture = tex;
+            _crestIsHakumen = hakumen;
+            MainFile.Logger.Info(
+                $"[JinMod] 纹章显示：{(hakumen ? "白面" : "琴恩")} {tex.GetWidth()}x{tex.GetHeight()} 基准缩放 {_baseScale:0.###}");
+            _crestStartAt = NowSeconds();
+            _crestSprite.Visible = true;
+            ApplyCrestFrame(0.0);
+        }
+        catch (Exception e)
+        {
+            MainFile.Logger.Warn($"[JinMod] 纹章特效启动失败（已忽略）：{e.Message}");
+        }
+    }
+
+    /// <summary>按已播放时长推进纹章动画；放完就隐藏。</summary>
+    private void UpdateCrest()
+    {
+        if (_crestSprite == null || !IsInstanceValid(_crestSprite) || !_crestSprite.Visible) return;
+        if (_crestStartAt < 0) return;
+
+        ApplyCrestFrame(NowSeconds() - _crestStartAt);
+    }
+
+    private void ApplyCrestFrame(double t)
+    {
+        if (_crestSprite == null || !IsInstanceValid(_crestSprite)) return;
+
+        CrestSettings cfg = _cfg.Crest;
+        float fadeIn = Mathf.Max(0.01f, cfg.FadeIn);
+        float hold = Mathf.Max(0f, cfg.Hold);
+        float fadeOut = Mathf.Max(0.01f, cfg.FadeOut);
+        float peak = Mathf.Clamp(cfg.Alpha, 0f, 1f);
+
+        float alpha;
+        float grow;
+
+        if (t < fadeIn)
+        {
+            alpha = peak * (float)(t / fadeIn);
+            grow = 1f;
+        }
+        else if (t < fadeIn + hold)
+        {
+            alpha = peak;
+            grow = 1f;
+        }
+        else if (t < fadeIn + hold + fadeOut)
+        {
+            float p = (float)((t - fadeIn - hold) / fadeOut);
+            alpha = peak * (1f - p);
+            grow = Mathf.Lerp(1f, Mathf.Max(1f, cfg.ScaleEnd), p);
+        }
+        else
+        {
+            _crestSprite.Visible = false;
+            _crestStartAt = -1;
+            return;
+        }
+
+        float baseScale = _baseScale * cfg.Scale;
+        _crestSprite.Scale = new Vector2(baseScale, baseScale) * grow;
+        _crestSprite.Modulate = new Color(1f, 1f, 1f, alpha);
+        _crestSprite.FlipH = _sprite != null && IsInstanceValid(_sprite) && _sprite.FlipH;
+
+        // 位置：默认放在角色身体中段，跟着立绘的水平/竖直微调
+        float width = _crestSprite.Texture?.GetWidth() ?? 0f;
+        float height = _crestSprite.Texture?.GetHeight() ?? 0f;
+        float yCenter = -TargetHeight * 0.5f;
+        _crestSprite.Position = new Vector2(cfg.OffsetX, yCenter + cfg.OffsetY);
+    }
+
     private void PlayOnce(string anim, bool restart = false, bool holdFinish = false, float speedScale = 1f)
     {
         try
@@ -1202,6 +1679,15 @@ public partial class JinAnimatedBody : Node2D
             _sprite.Frame = 0;
             _lastFrame = -1;
             UpdateOffset();
+
+            // 动作成功播放后触发对应语音（查 visuals.json → Voice.Lines）
+            PlayVoice(anim);
+
+            // 部分动作顺带放纹章（须佐形态入场时由 _crestSuppressJin 屏蔽琴恩纹章）
+            if (_cfg.Crest.Anims != null && _cfg.Crest.Anims.Contains(anim) && !(_crestSuppressJin && !IsHakumenCrestAnim(anim)))
+            {
+                PlayCrest(false);
+            }
         }
         catch (Exception e)
         {
