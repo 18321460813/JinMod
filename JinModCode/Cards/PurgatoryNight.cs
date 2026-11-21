@@ -4,6 +4,7 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
 using JinMod.JinModCode.Mechanics;
 using JinMod.JinModCode.Powers;
+using JinMod.JinModCode.Visuals;
 
 namespace JinMod.JinModCode.Cards;
 
@@ -31,27 +32,33 @@ public class PurgatoryNight : JinModCard
         if (!await HeatMechanics.TrySpendHeat(choiceContext, Owner.Creature, HeatCost, this)) return;
         if (CombatState == null) return;
 
-        // 先给所有敌人 1 层冻结
-        foreach (var enemy in CombatState.Enemies.ToList())
+        // 效果不在出牌瞬间结算，而是等演出演到收尾快结束的时候（回调里触发）
+        async Task Effect()
         {
-            if (enemy.IsDead) continue;
+            // 先给所有敌人 1 层冻结
+            foreach (var enemy in CombatState.Enemies.ToList())
+            {
+                if (enemy.IsDead) continue;
 
-            await PowerCmd.Apply<FreezePower>(
-                choiceContext,
-                enemy,
-                1m,
-                Owner.Creature,
-                this);
+                await PowerCmd.Apply<FreezePower>(
+                    choiceContext,
+                    enemy,
+                    1m,
+                    Owner.Creature,
+                    this);
+            }
+
+            // 再斩杀：生命值不大于其最大生命值的 1/3
+            foreach (var enemy in CombatState.Enemies.ToList())
+            {
+                if (enemy.IsDead) continue;
+                if (enemy.CurrentHp * 3 > enemy.MaxHp) continue;
+
+                await CreatureCmd.Kill(enemy);
+            }
         }
 
-        // 再斩杀：生命值不大于其最大生命值的 1/3
-        foreach (var enemy in CombatState.Enemies.ToList())
-        {
-            if (enemy.IsDead) continue;
-            if (enemy.CurrentHp * 3 > enemy.MaxHp) continue;
-
-            await CreatureCmd.Kill(enemy);
-        }
+        await JinCinematics.PlayPurgatoryNightAsync(Owner.Creature, CombatState, Effect);
     }
 
     protected override void OnUpgrade()

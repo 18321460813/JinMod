@@ -129,7 +129,7 @@ public static class JinCinematics
         }
         finally
         {
-            if (BodyAlive(body)) body.IsPerformingMove = false;
+            if (BodyAlive(body)) body.EndPerformingMove(playIdle: false);
         }
     }
 
@@ -339,7 +339,7 @@ public static class JinCinematics
         }
         finally
         {
-            if (BodyAlive(body)) body.IsPerformingMove = false;
+            if (BodyAlive(body)) body.EndPerformingMove(playIdle: false);
         }
     }
 
@@ -413,7 +413,8 @@ public static class JinCinematics
             }
 
             float remain = total - (float)(Time.GetTicksMsec() / 1000.0 - started);
-            if (remain > 0.02f) await Cmd.CustomScaledWait(remain, remain);
+            // 这里很可能刚把最后一只怪打死、战斗已经进入结束流程；仍要把收尾演完
+            if (remain > 0.02f) await Cmd.CustomScaledWait(remain, remain, ignoreCombatEnd: true);
         }
         catch (Exception e)
         {
@@ -423,8 +424,84 @@ public static class JinCinematics
         {
             if (BodyAlive(body))
             {
-                body.IsPerformingMove = false;
-                body.PlayIdle();
+                body.EndPerformingMove();
+            }
+        }
+    }
+
+    /// <summary>
+    /// 炼狱冰夜：起手（jn450 00~21）→ 吊在剑上随机抖动约 1.5 秒 → 收尾（21~37）。
+    /// 效果（冻结 + 斩杀）在收尾快结束时触发，不是出牌瞬间。
+    /// 抖动段只在 19/20/21 三帧里随机换，同一时刻只有一帧。
+    /// </summary>
+    public static async Task PlayPurgatoryNightAsync(Creature owner, ICombatState? combatState,
+        Func<Task>? onEffect = null)
+    {
+        JinAnimatedBody? body = JinAnimatedBody.Active;
+        if (body == null || !GodotObject.IsInstanceValid(body))
+        {
+            if (onEffect != null) await onEffect();
+            return;
+        }
+
+        if (IsInstantMode())
+        {
+            MainFile.Logger.Info("[JinMod] 炼狱冰夜：极速模式，跳过演出直接结算");
+            try { body.PlayIdle(); } catch { }
+            if (onEffect != null) await onEffect();
+            return;
+        }
+
+        try
+        {
+            body.IsPerformingMove = true;
+            try { body.ClearTrail(); } catch { }
+
+            // ---- 1. 起手 00~21 ----
+            body.PlayPurgatoryNight();
+            float intro = body.DurationOf("purgatory_night");
+            try { body.SuppressGenericAttack(intro + 0.3f); } catch { }
+            await Cmd.CustomScaledWait(intro, intro, ignoreCombatEnd: true);
+            if (!BodyAlive(body)) return;
+
+            // ---- 2. 定格随机抖动（19/20/21）----
+            float hold = body.PurgatoryHoldSeconds;
+            body.BeginFrameFlicker("purgatory_night", 19, 21, body.FlickerInterval);
+            await Cmd.CustomScaledWait(hold, hold, ignoreCombatEnd: true);
+            if (BodyAlive(body)) body.EndFrameFlicker();
+            if (!BodyAlive(body)) return;
+
+            // ---- 3. 收尾 21~37 ----
+            // 片内第 9~12 张是 jn450_29add01~04（插在 29 和 30 之间）；
+            // 第 12 张 = 29add04，它出现的那一刻结算卡牌效果，
+            // 然后靠 9 个重复帧定格 1 秒（10fps 下 10 帧 = 1.0s），再继续 30~37。
+            body.PlayPurgatoryNightEnd();
+            float tail = body.DurationOf("purgatory_night_end");
+            float effectAt = body.TimeOfFrameEnd("purgatory_night_end", 11);   // 29add04 出现的那一瞬
+
+            await Cmd.CustomScaledWait(effectAt, effectAt, ignoreCombatEnd: true);
+            if (!BodyAlive(body)) return;
+
+            if (onEffect != null)
+            {
+                try { await onEffect(); }
+                catch (Exception e) { MainFile.Logger.Warn($"[JinMod] 炼狱冰夜结算失败（已忽略）：{e.Message}"); }
+            }
+
+            float remain = tail - effectAt;
+            // 这里很可能刚把最后一只怪打死、战斗已经进入结束流程；仍要把收尾演完
+            if (remain > 0.02f) await Cmd.CustomScaledWait(remain, remain, ignoreCombatEnd: true);
+        }
+        catch (Exception e)
+        {
+            MainFile.Logger.Warn($"[JinMod] 炼狱冰夜演出异常（已忽略）：{e.Message}");
+        }
+        finally
+        {
+            if (BodyAlive(body))
+            {
+                body.EndFrameFlicker();
+                body.EndPerformingMove();
             }
         }
     }

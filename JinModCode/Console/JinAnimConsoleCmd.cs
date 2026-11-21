@@ -22,6 +22,8 @@ namespace JinMod.JinModCode.Console;
 ///                          虚空刃雪风·超载（五闪）的五个分段（单播帧）
 ///   jinanim vs            虚空刃雪风·当身整段演出（架势 → 怪物出手 → 冲到敌人身后 → 收招 → 瞬移回原位）
 ///   jinanim vsod          虚空刃雪风·超载五闪整段演出（架势 → 五轮拔刀/穿身 → 收刀定格 → 回原位）
+///   jinanim pn            炼狱冰夜整段演出（起手 → 吊在剑上随机抖动 3 秒 → 收尾）
+///   jinanim pn            炼狱冰夜整段演出（起手 → 吊在剑上随机抖动 3 秒 → 收尾）
 ///   jinanim on / off      显示/隐藏自定义立绘（对比原版占位）
 /// </summary>
 public class JinAnimConsoleCmd : AbstractConsoleCmd
@@ -33,6 +35,7 @@ public class JinAnimConsoleCmd : AbstractConsoleCmd
         "void_snowstorm", "void_snowstorm_parry", "void_snowstorm_dash", "void_snowstorm_end",
         "void_od_stance", "void_od_draw1", "void_od_flash", "void_od_draw2", "void_od_end",
         "ice_wing",
+        "purgatory_night", "purgatory_night_end",
     ];
 
     public override string CmdName => "jinanim";
@@ -80,6 +83,11 @@ public class JinAnimConsoleCmd : AbstractConsoleCmd
                 // 整段超载五闪演出（伤害不会结算，只是看动作）
                 _ = JinCinematics.PlayVoidSnowstormOdAsync(body.Entity!, body.Entity?.CombatState);
                 return new CmdResult(true, "播放：虚空刃雪风·超载五闪整段演出");
+
+            case "pn":
+                // 炼狱冰夜整段演出：起手 → 吊在剑上抖动 → 收尾（不结算效果）
+                _ = JinCinematics.PlayPurgatoryNightAsync(body.Entity!, body.Entity?.CombatState);
+                return new CmdResult(true, "播放：炼狱冰夜整段演出");
 
             default:
                 if (!Actions.Contains(action))

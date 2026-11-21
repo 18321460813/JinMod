@@ -32,6 +32,8 @@ public partial class JinAnimatedBody : Node2D
         ["void_od_draw2"] = 4,
         ["void_od_end"] = 15,
         ["ice_wing"] = 23,
+        ["purgatory_night"] = 22,
+        ["purgatory_night_end"] = 30,
     };
 
     private static readonly string[] OneShots =
@@ -41,6 +43,7 @@ public partial class JinAnimatedBody : Node2D
         "void_snowstorm", "void_snowstorm_parry", "void_snowstorm_dash", "void_snowstorm_end",
         "void_od_stance", "void_od_draw1", "void_od_flash", "void_od_draw2", "void_od_end",
         "ice_wing",
+        "purgatory_night", "purgatory_night_end",
     ];
     private static readonly string[] Guards = ["guard", "crouch"];
 
@@ -48,10 +51,22 @@ public partial class JinAnimatedBody : Node2D
     public static JinAnimatedBody? Active { get; private set; }
 
     private AnimatedSprite2D _sprite = null!;
-    private JinVisualSettings _cfg = new();    private double _idleTime;
-    private Vector2 _baseOffset;
+    private JinVisualSettings _cfg = new();    private double _idleTime;    private Vector2 _baseOffset;
     private float _baseScale = 1f;
     private bool _dead;
+
+    // ---------- 炼狱冰夜：定格随机抖动 ----------
+
+    /// <summary>是不是正处在「定格随机换帧」状态。</summary>
+    private bool _flickering;
+
+    private float _flickerTimer;
+    private float _flickerInterval = 0.15f;
+    private int _flickerFrom;
+    private int _flickerTo;
+
+    /// <summary>抖动是在哪个动作上做的；中途动作被顶掉（受击等）就不要再改帧号了。</summary>
+    private string _flickerAnim = "";
 
     // ---------- 超载残影 ----------
 
@@ -287,6 +302,8 @@ public partial class JinAnimatedBody : Node2D
                 "void_od_draw2" => _cfg.VoidOdDraw2Fps,
                 "void_od_end" => _cfg.VoidOdEndFps,
                 "ice_wing" => _cfg.IceWingFps,
+                "purgatory_night" => _cfg.PurgatoryNightFps,
+                "purgatory_night_end" => _cfg.PurgatoryNightEndFps,
                 "death" => _cfg.DeathFps,
                 _ => _cfg.GuardFps,
             };
@@ -370,6 +387,12 @@ public partial class JinAnimatedBody : Node2D
 
         if (!_sprite.IsPlaying())
         {
+            if (_flickering)
+            {
+                // 抖动期间帧号由 TickFrameFlicker 控制，别回待机
+                TickFrameFlicker((float)delta);
+                return;
+            }
             if (_holdOnFinish)
             {
                 // 停在最后一帧，等演出继续（当身架势要停住等敌人出手，五闪是每段接下一段）
@@ -466,10 +489,50 @@ public partial class JinAnimatedBody : Node2D
         PlayOnce(pick, restart: true);
     }
 
+    /// <summary>战斗结束时要不要延后播胜利姿势（卡牌演出还没演完）。</summary>
+    private bool _pendingVictory;
+
     private void OnCombatEnded(object room)
     {
-        // 战斗结束时播放胜利动作
+        // 战斗结束（例如这张牌把全场怪物斩杀）时，如果卡牌动作还没演完，
+        // 先记下来，等动作播完再切胜利姿势——否则胜利动作会把收尾直接顶掉。
+        if (IsPerformingMove)
+        {
+            _pendingVictory = true;
+            MainFile.Logger.Info("[JinMod] 战斗已结束，等卡牌动作演完再播胜利动作");
+            return;
+        }
+
         PlayVictory();
+    }
+
+    /// <summary>卡牌演出收尾时调用：如果这期间战斗已经结束，补播胜利动作。</summary>
+    private void FlushPendingVictory()
+    {
+        if (!_pendingVictory) return;
+        _pendingVictory = false;
+        PlayVictory();
+    }
+
+    /// <summary>
+    /// 卡牌专属演出结束时调用：结束「正在演动作」状态，
+    /// 这期间战斗若已结束就补播胜利动作，否则回待机。
+    /// </summary>
+    public void EndPerformingMove(bool playIdle = true)
+    {
+        IsPerformingMove = false;
+        try
+        {
+            if (_pendingVictory)
+            {
+                FlushPendingVictory();
+                return;
+            }
+            if (playIdle) PlayIdle();
+        }
+        catch
+        {
+        }
     }
 
     private double _lastAttackAt = -999;
@@ -791,10 +854,150 @@ public partial class JinAnimatedBody : Node2D
         PlayOnce("ice_wing", restart: true);
     }
 
+    // ---------- 炼狱冰夜 ----------
+
+    /// <summary>炼狱冰夜：jn450 00~21，起手 → 把剑插进地里 → 吊在剑上。</summary>
+    public void PlayPurgatoryNight()
+    {
+        float fps = _cfg.PurgatoryNightFps;
+        if (fps < 0.1f) fps = 20f;
+        float duration = FrameCount("purgatory_night") / fps;
+        _cardAnimUntil = Time.GetTicksMsec() / 1000.0 + duration;
+        // 诊断：运行时的镜像状态决定「画面左边」到底对应文件哪一边
+        try
+        {
+            MainFile.Logger.Info($"[JinMod] 炼狱冰夜起手：FlipH={_sprite.FlipH} " +
+                                 $"节点缩放X={GlobalScale.X:0.###} 位置={Position} 全局X={GlobalPosition.X:0}");
+        }
+        catch
+        {
+        }
+        PlayOnce("purgatory_night", restart: true);
+    }
+
+    /// <summary>炼狱冰夜：jn450 21~37，从吊在剑上一直演到落地收刀。</summary>
+    public void PlayPurgatoryNightEnd()
+    {
+        float fps = _cfg.PurgatoryNightEndFps;
+        if (fps < 0.1f) fps = 20f;
+        float duration = FrameCount("purgatory_night_end") / fps;
+        _cardAnimUntil = Time.GetTicksMsec() / 1000.0 + duration;
+        PlayOnce("purgatory_night_end", restart: true);
+    }
+
+    /// <summary>炼狱冰夜：定格随机抖动持续多少秒（visuals.json 的 PurgatoryNightHoldSeconds）。</summary>
+    public float PurgatoryHoldSeconds => Mathf.Max(0.5f, _cfg.PurgatoryNightHoldSeconds);
+
+    /// <summary>炼狱冰夜：抖动每隔多久换一帧（秒）。</summary>
+    public float FlickerInterval
+        => _cfg.PurgatoryNightFlickerInterval > 0.03f ? _cfg.PurgatoryNightFlickerInterval : 0.15f;
+
+    /// <summary>
+    /// 在指定动作的 [from, to] 帧里随机抖动：切到该动作（如果已经退回待机了就切回来）、
+    /// 停掉自动播放，改成定时随机换一帧。同一时刻只有一个帧被显示。
+    ///
+    /// 一定要带上 anim：靠「当前正在播的那个动作」是不行的——起手段播完后精灵可能已经
+    /// 退回待机了，那时候再定格就会定在待机的帧上（表现就是「恢复成初始动作」）。
+    /// </summary>
+    public void BeginFrameFlicker(string anim, int from, int to, float interval)
+    {
+        if (_sprite == null || !IsInstanceValid(_sprite) || _sprite.SpriteFrames == null) return;
+
+        SpriteFrames frames = _sprite.SpriteFrames;
+        if (!frames.HasAnimation(anim)) return;
+
+        int count = frames.GetFrameCount(anim);
+        if (count <= 0) return;
+
+        _flickerAnim = anim;
+        _flickerFrom = Math.Clamp(from, 0, count - 1);
+        _flickerTo = Math.Clamp(to, _flickerFrom, count - 1);
+        _flickerInterval = Mathf.Max(0.03f, interval);
+        _flickerTimer = 0f;
+        _flickering = true;
+        _holdOnFinish = true;          // 抖动期间不许回待机
+
+        // 已经退回待机（或播到别的动作上）就切回这段动作再定格
+        if (_sprite.Animation != anim)
+        {
+            _sprite.Play(anim);
+        }
+        _sprite.Pause();
+        _sprite.Frame = _flickerTo;    // 停在抖动区间的最后一帧，接着从这里抖
+        UpdateOffset();
+    }
+
+    /// <summary>结束抖动，交还控制权。</summary>
+    public void EndFrameFlicker()
+    {
+        _flickering = false;
+        _holdOnFinish = false;
+        _flickerAnim = "";
+    }
+
+    private void TickFrameFlicker(float delta)
+    {
+        try
+        {
+            // 抖动期间动作被顶掉（受击 / 死亡之类）→ 直接收手，别把帧号设到越界
+            if (_sprite.Animation != _flickerAnim)
+            {
+                EndFrameFlicker();
+                return;
+            }
+
+            _flickerTimer += delta;
+            if (_flickerTimer < _flickerInterval) return;
+            _flickerTimer = 0f;
+            if (_sprite.SpriteFrames == null) return;
+
+            int span = _flickerTo - _flickerFrom + 1;
+            if (span <= 1) return;
+
+            int next = _flickerFrom + Random.Shared.Next(span);
+            // 连续两帧同一个就看不出在抖，换到下一帧；始终只有一个帧号
+            if (next == _sprite.Frame) next = _flickerFrom + (next - _flickerFrom + 1) % span;
+
+            _sprite.Frame = next;
+            UpdateOffset();
+            UpdateTrailAlphas();
+        }
+        catch
+        {
+        }
+    }
+
+    /// <summary>
+    /// 运行时微调某动作某帧的横向偏移（画布像素），立即生效。
+    /// 素材的裁切框把帧间相对位置丢掉了，自动对齐只能到「大致对」，剩下的靠这个掰。
+    /// </summary>
+    public bool NudgeFrameX(string anim, int frame, float dx)
+    {
+        if (!_cfg.FrameOffsets.TryGetValue(anim, out List<AnimOffset>? list) || list == null) return false;
+        if (frame < 0 || frame >= list.Count) return false;
+        list[frame].X += dx;
+        UpdateOffset();
+        return true;
+    }
+
+    /// <summary>打印某动作当前的逐帧偏移（只列非 0 的）。</summary>
+    public string DescribeFrameOffsets(string anim)
+    {
+        if (!_cfg.FrameOffsets.TryGetValue(anim, out List<AnimOffset>? list) || list == null) return "(没有这个动作)";
+        var parts = new List<string>();
+        for (int i = 0; i < list.Count; i++)
+        {
+            if (Mathf.Abs(list[i].X) > 0.01f || Mathf.Abs(list[i].Y) > 0.01f)
+            {
+                parts.Add($"{i}:{list[i].X:0.#}");
+            }
+        }
+        return parts.Count == 0 ? "(全部为 0)" : string.Join("  ", parts);
+    }
+
     /// <summary>该动作按当前帧率播完需要多少秒。</summary>
     public float DurationOf(string anim)
-    {
-        float fps = anim switch
+    {        float fps = anim switch
         {
             "void_snowstorm" => _cfg.VoidSnowstormFps,
             "void_snowstorm_parry" => _cfg.VoidSnowstormParryFps,
@@ -806,6 +1009,8 @@ public partial class JinAnimatedBody : Node2D
             "void_od_draw2" => _cfg.VoidOdDraw2Fps,
             "void_od_end" => _cfg.VoidOdEndFps,
             "ice_wing" => _cfg.IceWingFps,
+            "purgatory_night" => _cfg.PurgatoryNightFps,
+            "purgatory_night_end" => _cfg.PurgatoryNightEndFps,
             "ice_fang_blade" => _cfg.IceFangBladeFps,
             "ice_fang_blade_od" => _cfg.IceFangBladeOdFps,
             _ => 20f,
@@ -1674,6 +1879,9 @@ public partial class JinAnimatedBody : Node2D
             if (!restart && _sprite.Animation == anim) return;
 
             _holdOnFinish = holdFinish;
+            // 换动作了，上一个动作的随机抖动立即失效
+            _flickering = false;
+            _flickerAnim = "";
             _sprite.SpeedScale = Mathf.Max(0.05f, speedScale);
             _sprite.Play(anim);
             _sprite.Frame = 0;

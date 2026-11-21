@@ -338,6 +338,20 @@ public sealed class JinVisualSettings
     /// <summary>冰翼月鸣：整段 23 帧的帧率。</summary>
     public float IceWingFps { get; set; } = 22f;
 
+    // ---------- 炼狱冰夜 ----------
+
+    /// <summary>炼狱冰夜：起手段 jn450 00~21（22 帧）的帧率。</summary>
+    public float PurgatoryNightFps { get; set; } = 20f;
+
+    /// <summary>炼狱冰夜：收尾段 jn450 21~37（17 帧）的帧率。定格抖动之后这段放慢演（越小人越慢）。</summary>
+    public float PurgatoryNightEndFps { get; set; } = 10f;
+
+    /// <summary>炼狱冰夜：吊在剑上随机抖动的时长（秒），默认 1.5 秒。</summary>
+    public float PurgatoryNightHoldSeconds { get; set; } = 1.5f;
+
+    /// <summary>炼狱冰夜：抖动每隔多久换一帧（秒）。越小抖得越急。</summary>
+    public float PurgatoryNightFlickerInterval { get; set; } = 0.15f;
+
     /// <summary>超载版：五闪落地后是否把模型反向（收刀背对）。左右两侧都按同一个开关处理，保证两边完全镜像。</summary>
     public bool VoidOdEndFlip { get; set; } = true;
 
@@ -420,6 +434,8 @@ public sealed class JinVisualSettings
         ["void_od_draw2"] = 1f,
         ["void_od_end"] = 1f,
         ["ice_wing"] = 1f,
+        ["purgatory_night"] = 1f,
+        ["purgatory_night_end"] = 1f,
     };
 
     private static Dictionary<string, AnimOffset> DefaultAnimOffsets() => new()
@@ -447,6 +463,8 @@ public sealed class JinVisualSettings
         ["void_od_draw2"] = O(0f, 0f),
         ["void_od_end"] = O(0f, 0f),
         ["ice_wing"] = O(0f, 0f),
+        ["purgatory_night"] = O(0f, 0f),
+        ["purgatory_night_end"] = O(0f, 0f),
     };
 
     private static Dictionary<string, List<AnimOffset>> DefaultFrameOffsets() => new()
@@ -471,6 +489,8 @@ public sealed class JinVisualSettings
         ["void_od_draw2"] = Zeros(4),
         ["void_od_end"] = Zeros(15),
         ["ice_wing"] = Zeros(23),
+        ["purgatory_night"] = Zeros(22),
+        ["purgatory_night_end"] = Zeros(17),
     };
 
     /// <summary>取某个动作的缩放倍率（缺省 1.0）。</summary>

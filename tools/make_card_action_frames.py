@@ -31,6 +31,7 @@ import json
 import math
 import os
 import re
+import statistics
 
 from PIL import Image
 
@@ -62,6 +63,14 @@ OD_END = os.path.join(SRC_VS_OD, "6_五闪收刀")      # jn414 09~14
 
 # 冰翼月鸣：jn431 00~22（23 张）拆成 起手 / 循环斩 / 收尾
 SRC_IW = os.path.join(PKG, "冰翼月鸣")
+
+# 炼狱冰夜：jn450 00~37。
+#   purgatory_night      00~21  起手 → 压刀蓄势
+#   purgatory_night_end  21~37  收尾（01 卡在 29 帧定格那一段后面）
+# 源目录里还有 jn450_29add01~04：那是第 29 帧的**同一姿势的其它画法**（披风飘向不同），
+# 不是叠加图层。一起塞进序列会变成同一个姿势连播 5 帧的抽搐，所以排除掉。
+SRC_PN = os.path.join(PKG, "炼狱冰夜")
+PN_TOP = 224          # 最高的 jn450_26 是 584px，×1.5736 ≈ 919，需要 211 起步
 
 # 虚空刃雪风的当身版拆成三段，三段必须用同一个 extra_top，地面线才会对齐：
 #   parry  jn432 00~02  摆好当身架势后停住，等敌人出手（取普通版前 3 帧）
@@ -155,6 +164,38 @@ ANIMS = [
         "fps": 22.0,
         "sources": [(SRC_IW, "jn431", 23)],
     },
+    # ---------- 炼狱冰夜（两段，中间由代码随机抖动 19/20/21 约 3 秒） ----------
+    {
+        "anim": "purgatory_night",
+        "extra_top": PN_TOP,
+        "fps": 20.0,
+        "sources": [(SRC_PN, "jn450", 0, 22)],
+        "exclude": "add",
+        # 15~21 帧是「剑插在地上、人吊在剑上」的悬空姿势，必须按剑尖对齐
+        "align": "bottom",
+        # 横向锚点：源帧里最右侧那段鞋底（整帧镜像后 = 游戏里靠近屏幕左边的那只脚，踩地不动）
+        "xanchor": "sole_edge",
+        # 逐帧横向修正（画布像素）：需要手工微调某帧时在这里加 {帧号: 像素}
+        "xoffset": {12: 25, 13: 40},
+        # 支点脚外沿对齐到待机那只脚的 504（-161 = 504 - 665）
+        "xshift": 161,
+    },
+    {
+        "anim": "purgatory_night_end",
+        "extra_top": PN_TOP,
+        "fps": 20.0,
+        # 21~37 全部收进来（含 29 的四个 add 变体：那是同一姿势下披风的不同画法，
+        # 连播看起来就是「撑着剑站住、披风飘动」），21 + 4 = 25 张
+        "sources": [(SRC_PN, "jn450", 21, 21)],
+        # 29add04（片内第 12 张）之后定格 1 秒：10fps 下等于再重复 9 次
+        "repeat": {12: 9},
+        "align": "bottom",
+        "xanchor": "sole_edge",
+        # 同上，收尾段
+        "xoffset": {3: 38},
+        # 支点脚外沿对齐到待机那只脚的 504
+        "xshift": 161,
+    },
 ]
 
 
@@ -179,18 +220,256 @@ def foot_row(im, minw):
     return None
 
 
-def sole(im, minw, tol):
-    """(脚掌中心 x, 竖直对齐用的底边 y)。
+def hair_center(im):
+    """金黄色头发区域的横向中点。
 
-    x 仍取「内容底部 40 行」里最低的那一行（与旧版一致，横向不动）；
-    y 取 min(内容底边, 脚底 + tol)：鞋底轮廓照旧算，伸到脚下的剑尖/冰刃不算。
+    用作横向锚点：脚会在「这一帧只有一只脚落地」时把中点带偏半个站距，
+    头是唯一带颜色的稳定地标，整段里身体就是绕着它动的。
+    """
+    px = im.load()
+    xs = []
+    for y in range(im.height):
+        for x in range(im.width):
+            r, g, b, a = px[x, y]
+            if a > 128 and r > 170 and 120 < g < 235 and b < 120 and r - b > 70:
+                xs.append(x)
+    if not xs:
+        return None
+    return (min(xs) + max(xs)) / 2
+
+
+def bottom_band_x(im, rows=45, amin=128):
+    """底部 rows 行内所有不透明像素的外沿中点 = 站姿中心。
+
+    比「最低一行」稳：最低一行常常只是某只鞋底的抗锯齿尖角（6~12px 宽），
+    一帧认到左脚、一帧认到右脚，人物就会横跳半个站距。
+    """
+    bb = im.getchannel("A").getbbox()
+    if not bb:
+        return None
+    a = im.getchannel("A").load()
+    xs = [x for y in range(max(bb[1], bb[3] - rows), bb[3])
+          for x in range(im.width) if a[x, y] > amin]
+    if not xs:
+        return None
+    return (min(xs) + max(xs)) / 2
+
+
+def sole_color_center(im, rows=45):
+    """灰鞋底的中点 = 双脚落点中心。
+
+    只认「高亮 + 低饱和」的灰，正好是鞋底那两块；比任何「内容外沿」都稳，
+    因为剑尖/披风/头发都不是这个颜色。
+    """
+    bb = im.getchannel("A").getbbox()
+    if not bb:
+        return None
+    px = im.load()
+    xs = []
+    for y in range(max(bb[1], bb[3] - rows), bb[3]):
+        for x in range(im.width):
+            r, g, b, a = px[x, y]
+            if a > 128 and r > 150 and g > 150 and b > 150 and max(r, g, b) - min(r, g, b) < 40:
+                xs.append(x)
+    if not xs:
+        return None
+    return (min(xs) + max(xs)) / 2
+
+
+def sole_cluster_center(im, side="right", rows=45, gap=4, min_w=4):
+    """鞋底像素按列切成两段后，取指定那一侧那段的中点。
+
+    源帧是朝左的（成品最后整帧镜像），所以「游戏里靠近屏幕左边的脚」
+    对应源帧里最右边那段鞋底。这只脚基本是踩在地上不动的，正好当锚点。
+    """
+    bb = im.getchannel("A").getbbox()
+    if not bb:
+        return None
+    px = im.load()
+    cols = set()
+    for y in range(max(bb[1], bb[3] - rows), bb[3]):
+        for x in range(im.width):
+            r, g, b, a = px[x, y]
+            if a > 128 and r > 150 and g > 150 and b > 150 and max(r, g, b) - min(r, g, b) < 40:
+                cols.add(x)
+    if not cols:
+        return None
+
+    runs = []
+    for x in sorted(cols):
+        if runs and x - runs[-1][1] <= gap:
+            runs[-1][1] = x
+        else:
+            runs.append([x, x])
+    runs = [r for r in runs if r[1] - r[0] + 1 >= min_w]
+    if not runs:
+        return None
+
+    run = runs[-1] if side == "right" else runs[0]
+    return (run[0] + run[1]) / 2
+
+
+def sole_edge_x(im, rows=45, outer="right"):
+    """鞋底像素的最外沿 x。
+
+    琴恩是**绕着右脚转圈**的，所以支点那只脚的外沿在整段里不动。
+    取「外沿」而不是「某一段的中点」：两脚并拢时鞋底会并成一段，
+    中点会跟着站距漂，外沿不会——它始终是同一只脚的同一条边。
+    源帧朝左，外沿取右侧（整帧镜像后就是游戏画面左侧那只 = 他的右脚）。
+    """
+    bb = im.getchannel("A").getbbox()
+    if not bb:
+        return None
+    px = im.load()
+    xs = []
+    for y in range(max(bb[1], bb[3] - rows), bb[3]):
+        for x in range(im.width):
+            r, g, b, a = px[x, y]
+            if a > 128 and r > 150 and g > 150 and b > 150 and max(r, g, b) - min(r, g, b) < 40:
+                xs.append(x)
+    if not xs:
+        return None
+    return max(xs) if outer == "right" else min(xs)
+
+
+def column_projection(im, rows=110, amin=100):
+    """底部 rows 行的横向投影：每一列有多少个不透明像素。
+
+    用一维投影做帧间配准，比直接比像素快得多，也够描述腿/靴子的水平位置。
+    """
+    bb = im.getchannel("A").getbbox()
+    if not bb:
+        return None
+    a = im.getchannel("A").load()
+    top = max(bb[1], bb[3] - rows)
+    proj = [0] * im.width
+    for y in range(top, bb[3]):
+        for x in range(im.width):
+            if a[x, y] > amin:
+                proj[x] += 1
+    return proj
+
+
+def best_shift(prev, cur, half=80):
+    """cur 相对 prev 横向移动了多少像素（正数 = cur 的内容更靠右）。"""
+    best_score, best = -1, 0
+    n = len(prev)
+    for s in range(-half, half + 1):
+        lo = max(0, -s)
+        hi = min(n, len(cur) - s)
+        score = 0
+        for x in range(lo, hi):
+            score += prev[x] * cur[x + s]
+        if score > best_score:
+            best_score, best = score, s
+    return best
+
+
+def track_anchors(images, first_x, half=80, rows=110):
+    """从上一帧的底部投影推出下一帧的锚点：锚点 = 首帧锚点 + 逐帧位移累加。
+
+    这样跟踪的是「角色相对上一帧移动了多少」，而不是每帧重新找一个参照物，
+    所以不会出现「这帧认右脚、下帧认左脚」的横跳。
+    """
+    xs = [first_x]
+    prev = column_projection(images[0], rows)
+    for i in range(1, len(images)):
+        cur = column_projection(images[i], rows)
+        if prev is None or cur is None:
+            xs.append(xs[-1])
+            prev = cur
+            continue
+        s = best_shift(prev, cur, half)
+        xs.append(xs[-1] + s)
+        prev = cur
+    return xs
+
+
+def stance_anchor(im, rows=45, amin=128, min_gap=5, min_w=14):
+    """底部 rows 行里找「两只脚」，返回 (两脚外沿中点, 是否可靠)。
+
+    按列投影切段：鞋底是又宽又实的两坨，剑身/披风尖又细又窄，用 min_w 滤掉。
+    只切出 1 段（另一只脚抬起来了 / 被挡住）时认为不可靠，由调用方沿用上一帧的锚点，
+    否则就会出现「这一帧认到右脚、下一帧认到左脚」→ 人物横跳半个站距。
+    """
+    bb = im.getchannel("A").getbbox()
+    if not bb:
+        return None, False
+    a = im.getchannel("A").load()
+
+    cols = set()
+    for y in range(max(bb[1], bb[3] - rows), bb[3]):
+        for x in range(im.width):
+            if a[x, y] > amin:
+                cols.add(x)
+    if not cols:
+        return None, False
+
+    runs = []
+    for x in sorted(cols):
+        if runs and x - runs[-1][1] <= min_gap:
+            runs[-1][1] = x
+        else:
+            runs.append([x, x])
+    runs = [r for r in runs if r[1] - r[0] + 1 >= min_w]
+    if not runs:
+        return None, False
+
+    left, right = runs[0][0], runs[-1][1]
+    return (left + right) / 2, len(runs) >= 2
+
+
+def sole(im, minw, tol, align="foot", xanchor="foot", fixed_x=None):
+    """(横向锚点 x, 竖直对齐用的底边 y)。
+
+    x 按 xanchor 选：
+      "foot" 内容底部 40 行里最低那一行的中点（旧规则，多数动作够用）；
+      "head" 金黄色头发的横向中点 —— 脚会在「这一帧只有一只脚落地」时
+             把中点带偏半个站距（表现就是「这只脚对到上一帧另一只脚上」），
+             头没这个问题。
+    y 按 align 选：
+      "foot"   min(内容底边, 脚底 + tol)：鞋底轮廓照旧算，伸到脚下的剑尖/冰刃不算；
+      "bottom" 直接用内容底边 —— 适用于「剑插在地上、人吊在剑上」这种悬空动作，
+               这时候脚底对齐会把人硬摁到地面，反而错。
     """
     bb = im.getchannel("A").getbbox()
     if not bb:
         return None
     a = im.getchannel("A").load()
     fy = foot_row(im, minw)
-    bottom = bb[3] if fy is None else min(bb[3], fy + tol)
+    if align == "bottom" or fy is None:
+        bottom = bb[3]
+    else:
+        bottom = min(bb[3], fy + tol)
+
+    if fixed_x is not None:
+        return fixed_x, bottom
+
+    if xanchor == "head":
+        hx = hair_center(im)
+        if hx is not None:
+            return hx, bottom
+
+    if xanchor == "mid":
+        band = bottom_band_x(im)
+        if band is not None:
+            return band, bottom
+
+    if xanchor == "sole":
+        sc = sole_color_center(im)
+        if sc is not None:
+            return sc, bottom
+
+    if xanchor == "sole_right":
+        sc = sole_cluster_center(im, "right")
+        if sc is not None:
+            return sc, bottom
+
+    if xanchor == "sole_edge":
+        sc = sole_edge_x(im, outer="right")
+        if sc is not None:
+            return sc, bottom
+
     for y in range(bb[3] - 1, max(bb[1], bb[3] - 40), -1):
         xs = [x for x in range(im.width) if a[x, y] > 24]
         if xs:
@@ -198,7 +477,7 @@ def sole(im, minw, tol):
     return None
 
 
-def collect(sources):
+def collect(sources, exclude=None):
     files = []
     for spec in sources:
         # (目录, 前缀, 取几张) 或 (目录, 前缀, 从第几帧开始, 取几张)
@@ -219,6 +498,9 @@ def collect(sources):
         else:
             found = [p for p in sorted(glob.glob(os.path.join(src, f"{prefix}_*.png")))
                      if not os.path.basename(p)[:-4].endswith("z")]
+        # 排除同姿势的其它画法（例如 jn450_29add01）
+        if exclude:
+            found = [p for p in found if exclude not in os.path.basename(p)]
         files.extend(found[start:start + count])
     return files
 
@@ -232,7 +514,7 @@ def build(meta, spec):
     target_x = canvas_w / 2
     ground = meta["canvas"][1] - PAD + extra
 
-    files = collect(spec["sources"])
+    files = collect(spec["sources"], spec.get("exclude"))
     if not files:
         print(f"  [{anim}] 找不到源帧，跳过")
         return 0
@@ -248,6 +530,12 @@ def build(meta, spec):
         files = expanded
 
     minw_src = max(8, int(round(FOOT_MINW / scale)))
+    align = spec.get("align", "foot")
+    xanchor = spec.get("xanchor", "foot")
+    xoff = spec.get("xoffset") or {}
+    # 整段统一平移（画布像素）：横向锚点保证帧间不跳，但它对齐的是「支点脚外沿到画布正中」；
+    # 这个 mod 的正常站位其实偏向画面左侧（待机鞋底范围 504~685），所以整段还要再挪回来。
+    xshift = float(spec.get("xshift", 0) or 0)
     tol_src = FOOT_TOL
     tol_out = int(round(FOOT_TOL * scale))
 
@@ -256,7 +544,7 @@ def build(meta, spec):
     for p in files:
         img = Image.open(p).convert("RGBA")
         bb = img.getchannel("A").getbbox()
-        s = sole(img, minw_src, tol_src)
+        s = sole(img, minw_src, tol_src, align, xanchor)
         if bb and s is not None and bb[3] > s[1]:
             overhang = max(overhang, (bb[3] - s[1]) * scale)
     canvas_h = int(math.ceil(max(base_h, ground + overhang + BOTTOM_MARGIN)))
@@ -266,28 +554,78 @@ def build(meta, spec):
         if re.fullmatch(rf"{re.escape(anim)}_\d+\.png", os.path.basename(old)):
             os.remove(old)
 
+    # 横向锚点先整体算一遍，再限制相邻帧的横向位移：
+    # 某些帧的「脚」会被剑尖/披风顶掉，导致锚点突变 → 人物横跳。
+    # 这里把每帧相对上一帧的横向位移限制在 xmaxstep 源像素以内，跳动就被摊平了。
+    anchor_x = {}
+    if xanchor in ("mid", "head", "sole", "sole_right", "sole_edge"):
+        if xanchor == "track":
+            # 帧间配准：首帧用底部中点定位，之后按逐帧位移累加
+            imgs = [Image.open(p).convert("RGBA") for p in files]
+            first = sole(imgs[0], minw_src, tol_src, align, "mid")
+            first_x = first[0] if first is not None else target_x / scale
+            tracked = track_anchors(imgs, first_x)
+            for i, x in enumerate(tracked):
+                anchor_x[i] = x
+        else:
+            maxstep = float(spec.get("xmaxstep", 0) or 0)
+            prev = None
+            raw = {}
+            for i, p in enumerate(files):
+                img = Image.open(p).convert("RGBA")
+                s = sole(img, minw_src, tol_src, align, xanchor)
+                if s is None:
+                    anchor_x[i] = prev
+                    continue
+                x = s[0]
+                raw[i] = x
+                if maxstep > 0 and prev is not None:
+                    x = max(prev - maxstep, min(prev + maxstep, x))
+                anchor_x[i] = x
+                prev = x
+
+    # 中位数滤波：把个别帧「认错脚」的锚点替换成邻域中位数，整段位移不受影响
+    window = int(spec.get("xmedian", 0) or 0)
+    if window >= 3 and anchor_x:
+        half = window // 2
+        keys = sorted(anchor_x)
+        smoothed = {}
+        for k in keys:
+            near = [anchor_x[j] for j in range(k - half, k + half + 1)
+                    if j in anchor_x and anchor_x[j] is not None]
+            smoothed[k] = statistics.median(near) if near else anchor_x[k]
+        anchor_x = smoothed
+
     highest = None
     lo = None
     hi = None
+    last_stance = None
     for i, p in enumerate(files):
         img = Image.open(p).convert("RGBA")
         sw = int(round(img.width * scale))
         sh = int(round(img.height * scale))
         scaled = img.resize((sw, sh), Image.LANCZOS)
 
-        s = sole(img, minw_src, tol_src)
+        # 横向锚点：用预计算（带位移限幅）的值
+        fixed_x = anchor_x.get(i)
+        s = sole(img, minw_src, tol_src, align, xanchor, fixed_x)
         canvas = Image.new("RGBA", (canvas_w, canvas_h), (0, 0, 0, 0))
         if s is None:
             x = (canvas_w - sw) // 2
             y = ground - sh
         else:
             x = int(round(target_x - s[0] * scale))
+            # 逐帧横向修正（画布像素）：把「某个参照物认错」的那几帧手工掰回来
+            x += int(round(float(xoff.get(i, 0)))) + int(round(xshift))
             y = int(round(ground - s[1] * scale))
         canvas.alpha_composite(scaled, (x, y))
 
-        cur = sole(canvas, FOOT_MINW, tol_out)
+        # 残差修正：stance 模式下横向已经是刻意固定的，不要再动 x
+        cur = sole(canvas, FOOT_MINW, tol_out, align,
+                   "foot" if xanchor == "stance" else xanchor)
         if cur is not None:
-            dx = int(round(target_x - cur[0]))
+            # 横向锚点是预计算并限幅过的，残差修正只补 y，别再动 x（否则又把跳动带回来）
+            dx = 0 if fixed_x is not None else int(round(target_x - cur[0]))
             dy = int(round(ground - cur[1]))
             if dx or dy:
                 moved = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
