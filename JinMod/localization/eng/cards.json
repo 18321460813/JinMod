@@ -70,7 +70,7 @@
   "JINMOD-QUICK_CANCEL.title": "Quick Cancel",
   "JINMOD-QUICK_CANCEL.description": "(Heat 50: Reset the Chill threshold required to Freeze {IfUpgraded:show:all enemies|an enemy})",
   "JINMOD-CONTINUITY_CHANGE.title": "Continuity Change",
-  "JINMOD-CONTINUITY_CHANGE.description": "Swap your discard pile and draw pile.",
+  "JINMOD-CONTINUITY_CHANGE.description": "At the end of combat, you may transform a card from your deck.",
   "JINMOD-NUOBAO_PIAN.title": "Nuobao Tablet",
   "JINMOD-NUOBAO_PIAN.description": "Gain {energyPrefix:energyIcons(1)}. Gain 25 Heat. Draw 1 card.",
   "JINMOD-MISFORTUNE_TO_FORTUNE.title": "Misfortune Into Fortune",
@@ -107,5 +107,10 @@
   "JINMOD-ORDER.title": "Order",
   "JINMOD-ORDER.description": "The first time you gain a debuff each turn, draw {Cards:diff()} cards.",
   "JINMOD-INFINITE_FIREPOWER.title": "Infinite Firepower",
-  "JINMOD-INFINITE_FIREPOWER.description": "Whenever an enemy is Frozen, gain {Energy:diff()} Energy."
+  "JINMOD-INFINITE_FIREPOWER.description": "Whenever an enemy is Frozen, gain {Energy:diff()} Energy.",
+  "JINMOD-FIGHT.title": "Fight!",
+  "JINMOD-FIGHT.description": "Draw {Draw} cards. Exhaust all non-Attack cards.",
+  "JINMOD-COLD_WAVE.title": "Cold Wave",
+  "JINMOD-COLD_WAVE.description": "Whenever you apply Chill, deal {Damage:diff()} damage to ALL enemies.",
+  "JINMOD-REWARD_CARD_TRANSFORM": "Transform a card"
 }

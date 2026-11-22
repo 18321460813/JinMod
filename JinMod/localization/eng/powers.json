@@ -61,5 +61,11 @@
   "JINMOD-NEXT_TURN_ENERGY_POWER.smartDescription": "Gain {Amount} Energy at the start of your next turn.",
   "JINMOD-MOONLIT_SETTLE_POWER.title": "Moonlit Ice Palace",
   "JINMOD-MOONLIT_SETTLE_POWER.description": "After this card resolves, apply 1 Chill for each unblocked hit.",
-  "JINMOD-MOONLIT_SETTLE_POWER.smartDescription": "Counts unblocked hits after the card fully resolves."
+  "JINMOD-MOONLIT_SETTLE_POWER.smartDescription": "Counts unblocked hits after the card fully resolves.",
+  "JINMOD-COLD_WAVE_POWER.title": "Cold Wave",
+  "JINMOD-COLD_WAVE_POWER.description": "Whenever you apply Chill, deal {Damage:diff()} damage to ALL enemies.",
+  "JINMOD-COLD_WAVE_POWER.smartDescription": "On applying Chill, deal {Damage:diff()} damage to ALL enemies.",
+  "JINMOD-CONTINUITY_CHANGE_POWER.title": "Continuity Change",
+  "JINMOD-CONTINUITY_CHANGE_POWER.description": "At the end of combat, you may transform a card from your deck.",
+  "JINMOD-CONTINUITY_CHANGE_POWER.smartDescription": "Gains {Amount} transform-a-card reward(s) at combat end."
 }

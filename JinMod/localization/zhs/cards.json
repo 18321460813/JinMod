@@ -70,7 +70,7 @@
   "JINMOD-QUICK_CANCEL.title": "快速取消",
   "JINMOD-QUICK_CANCEL.description": "（热气值50：重置{IfUpgraded:show:所有敌人|一名敌人}冻结所需的冰寒阈值）",
   "JINMOD-CONTINUITY_CHANGE.title": "连续变换",
-  "JINMOD-CONTINUITY_CHANGE.description": "交换你的弃牌堆和抽牌堆。",
+  "JINMOD-CONTINUITY_CHANGE.description": "在战斗结束时，你可以从你的牌组中选一张牌变化。",
   "JINMOD-NUOBAO_PIAN.title": "诺宝片",
   "JINMOD-NUOBAO_PIAN.description": "获得{energyPrefix:energyIcons(1)}，获得25热气值，抽1张牌。",
   "JINMOD-MISFORTUNE_TO_FORTUNE.title": "转祸为福",
@@ -107,5 +107,10 @@
   "JINMOD-ORDER.title": "秩序",
   "JINMOD-ORDER.description": "每回合你第一次获得负面效果时，抽{Cards:diff()}张牌。",
   "JINMOD-INFINITE_FIREPOWER.title": "无限火力",
-  "JINMOD-INFINITE_FIREPOWER.description": "当一名敌人被冻结时，获得{Energy:diff()}点能量。"
+  "JINMOD-INFINITE_FIREPOWER.description": "当一名敌人被冻结时，获得{Energy:diff()}点能量。",
+  "JINMOD-FIGHT.title": "战！",
+  "JINMOD-FIGHT.description": "抽{Draw}张牌，消耗所有非攻击牌。",
+  "JINMOD-COLD_WAVE.title": "寒潮",
+  "JINMOD-COLD_WAVE.description": "每当你给予冰寒时，对所有敌人造成{Damage:diff()}点伤害。",
+  "JINMOD-REWARD_CARD_TRANSFORM": "变化一张牌"
 }

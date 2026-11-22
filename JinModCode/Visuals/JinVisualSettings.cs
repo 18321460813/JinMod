@@ -154,19 +154,13 @@ public sealed class CrestSettings
     /// <summary>会触发琴恩纹章的动作名。</summary>
     public List<string> Anims { get; set; } =
     [
+        // 只放「一条演出里的第一个动作」：雪风=举盾/架势，冻牙冰刃=起手，避免同一次出牌放好几遍
         "overload",
         "ice_fang_blade",
         "ice_fang_blade_od",
         "ice_wing",
-        "void_snowstorm",
         "void_snowstorm_parry",
-        "void_snowstorm_dash",
-        "void_snowstorm_end",
         "void_od_stance",
-        "void_od_draw1",
-        "void_od_flash",
-        "void_od_draw2",
-        "void_od_end",
     ];
 }
 

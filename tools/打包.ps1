@@ -82,9 +82,18 @@ foreach ($f in $required) {
 $pdb = Join-Path $modsInGame 'JinMod.pdb'
 if (Test-Path $pdb) { Copy-Item $pdb (Join-Path $modDir 'JinMod.pdb'); Write-Host "  + JinMod.pdb（可选）" }
 
-# 立绘参数（位置微调等），有就一起打包
-$visuals = Join-Path $modsInGame 'visuals.json'
-if (Test-Path $visuals) { Copy-Item $visuals (Join-Path $modDir 'visuals.json'); Write-Host "  + visuals.json" }
+# 立绘/演出参数（位置微调等），有就一起打包到 config 子目录
+# 注意：配置必须是 .cfg 而不是 .json —— 游戏会把 mod 目录下任何 .json 当成 mod 清单解析并报错
+$cfgDir = Join-Path $modDir 'config'
+if (-not (Test-Path $cfgDir)) { New-Item -ItemType Directory -Path $cfgDir | Out-Null }
+$cfg = Join-Path $modsInGame 'config\visuals.cfg'
+if (Test-Path $cfg) {
+    Copy-Item $cfg (Join-Path $cfgDir 'visuals.cfg')
+    Write-Host "  + config\visuals.cfg"
+} else {
+    $legacy = Join-Path $modsInGame 'visuals.json'
+    if (Test-Path $legacy) { Copy-Item $legacy (Join-Path $cfgDir 'visuals.cfg'); Write-Host "  + config\visuals.cfg（由旧 visuals.json 转换）" }
+}
 
 # 测试说明
 $readme = Join-Path $dist '测试说明.txt'

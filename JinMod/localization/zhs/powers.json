@@ -61,5 +61,11 @@
   "JINMOD-NEXT_TURN_ENERGY_POWER.smartDescription": "下回合开始时获得{Amount}点能量。",
   "JINMOD-MOONLIT_SETTLE_POWER.title": "月下冰楼",
   "JINMOD-MOONLIT_SETTLE_POWER.description": "结算本次出牌中未被格挡的伤害段数，每段给予1层冰寒。",
-  "JINMOD-MOONLIT_SETTLE_POWER.smartDescription": "出牌结束后统计未格挡段数并给予冰寒。"
+  "JINMOD-MOONLIT_SETTLE_POWER.smartDescription": "出牌结束后统计未格挡段数并给予冰寒。",
+  "JINMOD-COLD_WAVE_POWER.title": "寒潮",
+  "JINMOD-COLD_WAVE_POWER.description": "每当你给予冰寒时，对所有敌人造成{Damage:diff()}点伤害。",
+  "JINMOD-COLD_WAVE_POWER.smartDescription": "给予冰寒时，对所有敌人造成{Damage:diff()}点伤害。",
+  "JINMOD-CONTINUITY_CHANGE_POWER.title": "连续变换",
+  "JINMOD-CONTINUITY_CHANGE_POWER.description": "战斗结束时，你可以从牌组中选一张牌变化。",
+  "JINMOD-CONTINUITY_CHANGE_POWER.smartDescription": "战斗结束时获得 {Amount} 个「变化一张牌」奖励。"
 }

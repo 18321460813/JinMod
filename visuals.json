@@ -839,15 +839,8 @@
       "ice_fang_blade",
       "ice_fang_blade_od",
       "ice_wing",
-      "void_snowstorm",
       "void_snowstorm_parry",
-      "void_snowstorm_dash",
-      "void_snowstorm_end",
-      "void_od_stance",
-      "void_od_draw1",
-      "void_od_flash",
-      "void_od_draw2",
-      "void_od_end"
+      "void_od_stance"
     ]
   },
   "_CrestNote": "纹章：FadeIn 淡入到 Alpha → Hold 保持 → FadeOut 淡出同时放大到 ScaleEnd 倍；图层在最底层（背景之上、残影之下）。须佐形态入场用白面纹章"
