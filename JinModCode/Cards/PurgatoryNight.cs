@@ -2,6 +2,8 @@ using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
+using MegaCrit.Sts2.Core.Nodes;
+using MegaCrit.Sts2.Core.Nodes.Vfx.Utilities;
 using JinMod.JinModCode.Mechanics;
 using JinMod.JinModCode.Powers;
 using JinMod.JinModCode.Visuals;
@@ -49,12 +51,29 @@ public class PurgatoryNight : JinModCard
             }
 
             // 再斩杀：生命值不大于其最大生命值的 1/3
+            int executed = 0;
             foreach (var enemy in CombatState.Enemies.ToList())
             {
                 if (enemy.IsDead) continue;
                 if (enemy.CurrentHp * 3 > enemy.MaxHp) continue;
 
                 await CreatureCmd.Kill(enemy);
+                executed++;
+            }
+
+            // 只要有敌人被斩杀（哪怕只杀了一部分）就震屏：
+            // 和原版塔罗牌「审判」走同一套（NBigSlashImpactVfx → NGame.ScreenShake），
+            // 但幅度加倍：Strong(40) → TooMuch(80)
+            if (executed > 0)
+            {
+                try
+                {
+                    NGame.Instance?.ScreenShake(ShakeStrength.TooMuch, ShakeDuration.Short);
+                }
+                catch (Exception e)
+                {
+                    MainFile.Logger.Warn($"[JinMod] 炼狱冰夜震屏失败（已忽略）：{e.Message}");
+                }
             }
         }
 

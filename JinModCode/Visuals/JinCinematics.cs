@@ -482,6 +482,9 @@ public static class JinCinematics
             await Cmd.CustomScaledWait(effectAt, effectAt, ignoreCombatEnd: true);
             if (!BodyAlive(body)) return;
 
+            // 收尾「斩杀触发」的那一帧：播第二段台词
+            try { body.PlayVoiceKey("purgatory_night_b"); } catch { }
+
             if (onEffect != null)
             {
                 try { await onEffect(); }

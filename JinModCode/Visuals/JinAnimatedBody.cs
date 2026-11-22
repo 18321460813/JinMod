@@ -1427,6 +1427,12 @@ public partial class JinAnimatedBody : Node2D
     /// 第一条播完（Finished）自动接第二条。
     /// 新动作触发会清空队列并从头播，避免上一段的语音串到下一段动作。
     /// </summary>
+    /// <summary>
+    /// 演出中途手动触发某条语音（按 Voice.Lines 的键名查）。
+    /// 例：炼狱冰夜在「斩杀触发的那一帧」播第二段台词。
+    /// </summary>
+    public void PlayVoiceKey(string key) => PlayVoice(key);
+
     private void PlayVoice(string anim)
     {
         try
@@ -1655,6 +1661,7 @@ public partial class JinAnimatedBody : Node2D
     private Sprite2D? _crestSprite;
 
     private double _crestStartAt = -1;
+    private bool _crestFlipAtLaunch;
     private bool _crestIsHakumen;
     private bool _crestSuppressJin;
 
@@ -1782,6 +1789,7 @@ public partial class JinAnimatedBody : Node2D
 
             _crestSprite.Texture = tex;
             _crestIsHakumen = hakumen;
+            _crestFlipAtLaunch = _sprite != null && IsInstanceValid(_sprite) && _sprite.FlipH;
             MainFile.Logger.Info(
                 $"[JinMod] 纹章显示：{(hakumen ? "白面" : "琴恩")} {tex.GetWidth()}x{tex.GetHeight()} 基准缩放 {_baseScale:0.###}");
             _crestStartAt = NowSeconds();
@@ -1842,13 +1850,17 @@ public partial class JinAnimatedBody : Node2D
         float baseScale = _baseScale * cfg.Scale;
         _crestSprite.Scale = new Vector2(baseScale, baseScale) * grow;
         _crestSprite.Modulate = new Color(1f, 1f, 1f, alpha);
-        _crestSprite.FlipH = _sprite != null && IsInstanceValid(_sprite) && _sprite.FlipH;
+        // 朝向用触发时的那一帧，演出里被镜像也不跟着翻
+        _crestSprite.FlipH = _crestFlipAtLaunch;
 
         // 位置：默认放在角色身体中段，跟着立绘的水平/竖直微调
         float width = _crestSprite.Texture?.GetWidth() ?? 0f;
         float height = _crestSprite.Texture?.GetHeight() ?? 0f;
         float yCenter = -TargetHeight * 0.5f;
-        _crestSprite.Position = new Vector2(cfg.OffsetX, yCenter + cfg.OffsetY);
+        // 钉在「站姿位置」：演出里琴恩会瞬移（虚空刃雪风冲刺等），纹章不跟着走
+        Vector2 local = new Vector2(cfg.OffsetX, yCenter + cfg.OffsetY);
+        local += _homePos - Position;
+        _crestSprite.Position = local;
     }
 
     private void PlayOnce(string anim, bool restart = false, bool holdFinish = false, float speedScale = 1f)

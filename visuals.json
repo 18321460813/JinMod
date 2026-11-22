@@ -778,7 +778,13 @@
       "void_od_stance": [
         "res://JinMod/voice/void_od_stance_a.wav"
       ],
-      "death": [
+            "purgatory_night": [
+        "res://JinMod/voice/purgatory_night_a.wav"
+      ],
+      "purgatory_night_b": [
+        "res://JinMod/voice/purgatory_night_b.wav"
+      ],
+"death": [
         "res://JinMod/voice/death_a.wav"
       ],
       "overload": [
