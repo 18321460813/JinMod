@@ -38,7 +38,7 @@ public class JinMod : PlaceholderCharacterModel
 
     public override IReadOnlyList<RelicModel> StartingRelics =>
     [
-        ModelDb.Relic<Relics.Suzanoo>()
+        ModelDb.Relic<Relics.IkarugaHero>()
     ];
     
     public override CardPoolModel CardPool => ModelDb.CardPool<JinModCardPool>();

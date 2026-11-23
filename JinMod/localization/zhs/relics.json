@@ -1,9 +1,9 @@
 {
-  "JINMOD-SUZANOO.title": "须佐之男",
-  "JINMOD-SUZANOO.description": "你每打出4张牌，获得25点热气值。",
+  "JINMOD-IKARUGA_HERO.title": "斑鸠英雄",
+  "JINMOD-IKARUGA_HERO.description": "你每打出4张牌，获得25点热气值。",
   "JINMOD-ORDER_POWER.title": "秩序之力",
   "JINMOD-ORDER_POWER.description": "你每打出2张牌，获得25点热气值。",
-  "JINMOD-SUZANOO.flavor": "",
+  "JINMOD-IKARUGA_HERO.flavor": "",
   "JINMOD-ORDER_POWER.flavor": "",
   "JINMOD-QUICK_RELOAD.title": "快速填装",
   "JINMOD-QUICK_RELOAD.description": "在每场战斗开始时，获得25点热气值。",

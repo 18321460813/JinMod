@@ -10,9 +10,9 @@ using JinMod.JinModCode.Mechanics;
 namespace JinMod.JinModCode.Relics;
 
 /// <summary>
-/// 秩序之力（须佐之男 的先古版本）。
+/// 秩序之力（斑鸠英雄 的先古版本）。
 /// 每打出 2 张牌，获得 25 点热气。计数每场战斗重新开始。
-/// 拾取时失去「须佐之男」。
+/// 拾取时失去「斑鸠英雄」。
 /// </summary>
 public class OrderPower : JinModRelic
 {
@@ -63,12 +63,12 @@ public class OrderPower : JinModRelic
     {
         if (Owner == null) return;
 
-        // 拾取时失去须佐之男
-        RelicModel? suzanoo = Owner.Relics
-            .FirstOrDefault(r => r.Id.Entry.Equals("JINMOD-SUZANOO", StringComparison.OrdinalIgnoreCase));
-        if (suzanoo != null)
+        // 拾取时失去斑鸠英雄
+        RelicModel? ikaruga = Owner.Relics
+            .FirstOrDefault(r => r.Id.Entry.Equals("JINMOD-IKARUGA_HERO", StringComparison.OrdinalIgnoreCase));
+        if (ikaruga != null)
         {
-            await RelicCmd.Remove(suzanoo);
+            await RelicCmd.Remove(ikaruga);
         }
     }
 }

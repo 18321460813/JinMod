@@ -1,9 +1,9 @@
 {
-  "JINMOD-SUZANOO.title": "Susanoo",
-  "JINMOD-SUZANOO.description": "Every 4 cards you play, gain 25 Heat.",
+  "JINMOD-IKARUGA_HERO.title": "Hero of Ikaruga",
+  "JINMOD-IKARUGA_HERO.description": "Every 4 cards you play, gain 25 Heat.",
   "JINMOD-ORDER_POWER.title": "Order Power",
   "JINMOD-ORDER_POWER.description": "Every 2 cards you play, gain 25 Heat.",
-  "JINMOD-SUZANOO.flavor": "",
+  "JINMOD-IKARUGA_HERO.flavor": "",
   "JINMOD-ORDER_POWER.flavor": "",
   "JINMOD-QUICK_RELOAD.title": "Quick Reload",
   "JINMOD-QUICK_RELOAD.description": "At the start of each combat, gain 25 Heat.",

@@ -9,10 +9,10 @@ using JinMod.JinModCode.Mechanics;
 namespace JinMod.JinModCode.Relics;
 
 /// <summary>
-/// 须佐之男（初始遗物）。每打出 4 张牌，获得 热气值25。
+/// 斑鸠英雄（初始遗物）。每打出 4 张牌，获得 热气值25。
 /// 计数每场战斗重新开始（战斗结束热气本身也会清空）。
 /// </summary>
-public class Suzanoo : JinModRelic
+public class IkarugaHero : JinModRelic
 {
     private const int CardsPerTrigger = 4;
     private const int HeatGained = 25;
