@@ -112,5 +112,14 @@
   "JINMOD-FIGHT.description": "Draw {Draw} cards. Exhaust all non-Attack cards.",
   "JINMOD-COLD_WAVE.title": "Cold Wave",
   "JINMOD-COLD_WAVE.description": "Whenever you apply Chill, deal {Damage:diff()} damage to ALL enemies.",
-  "JINMOD-REWARD_CARD_TRANSFORM": "Transform a card"
+  "JINMOD-REWARD_CARD_TRANSFORM": "Transform a card",
+  "JINMOD-ICE_SPIKE_STRIKE.title": "Ice Spike Strike",
+  "JINMOD-ICE_SPIKE_STRIKE.description": "Deal {Damage:diff()} damage. If this card kills an enemy, add 3 Ice Blossoms to your hand.",
+  "JINMOD-COMBO_STUDY.title": "Combo Study",
+  "JINMOD-COMBO_STUDY.description": "Gain {Block:diff()} Block. Give a card in your hand Retain.",
+  "JINMOD-COMBO_STUDY.selectionScreenPrompt": "Choose a card to give Retain.",
+  "JINMOD-NETWORK_LAG.title": "Network Lag",
+  "JINMOD-NETWORK_LAG.description": "Retain your hand this turn. Next turn, draw {Cards} card(s) and gain {Energy:energyIcons()}.",
+  "JINMOD-ACTIVE_STATE.title": "Active State",
+  "JINMOD-ACTIVE_STATE.description": "Gain Vigor equal to {Multiplier:diff()} × the number of Attack cards you have played this combat."
 }

@@ -112,5 +112,14 @@
   "JINMOD-FIGHT.description": "抽{Draw}张牌，消耗所有非攻击牌。",
   "JINMOD-COLD_WAVE.title": "寒潮",
   "JINMOD-COLD_WAVE.description": "每当你给予冰寒时，对所有敌人造成{Damage:diff()}点伤害。",
-  "JINMOD-REWARD_CARD_TRANSFORM": "变化一张牌"
+  "JINMOD-REWARD_CARD_TRANSFORM": "变化一张牌",
+  "JINMOD-ICE_SPIKE_STRIKE.title": "冰锥打击",
+  "JINMOD-ICE_SPIKE_STRIKE.description": "造成{Damage:diff()}点伤害。如果这张牌击杀了敌人，则添加3张冰花到你的手牌。",
+  "JINMOD-COMBO_STUDY.title": "连段学习",
+  "JINMOD-COMBO_STUDY.description": "获得{Block:diff()}点格挡。给手牌中的一张牌添加保留。",
+  "JINMOD-COMBO_STUDY.selectionScreenPrompt": "选择要添加保留的卡牌。",
+  "JINMOD-NETWORK_LAG.title": "网络延迟",
+  "JINMOD-NETWORK_LAG.description": "在本回合保留你的手牌。在下回合，抽{Cards}张牌并获得{Energy:energyIcons()}。",
+  "JINMOD-ACTIVE_STATE.title": "活性状态",
+  "JINMOD-ACTIVE_STATE.description": "获得{Multiplier:diff()}×本场战斗中所打出攻击牌数的活力。"
 }
