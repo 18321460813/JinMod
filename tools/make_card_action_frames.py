@@ -691,6 +691,10 @@ def build(meta, spec):
     extra = spec["extra_top"]
     scale = meta["scale"] * float(spec.get("scale_mul", 1.0))
     canvas_w = meta["canvas"][0]
+    # 对称加宽画布（画布像素）：解决「某些帧的刀光/披风超出画布被切掉」的问题。
+    # 左右各加 pad_x，target_x 同步右移 pad_x，所以角色站位不变。
+    pad_x = int(spec.get("pad_x", 0) or 0)
+    canvas_w += pad_x * 2
     fixed_h = spec.get("canvas_h")
     if fixed_h:
         # 独立矮画布（开场那段人物只站着，不需要 992 那么高）

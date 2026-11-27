@@ -739,12 +739,64 @@
   "RestSite": {
     "Enabled": true,
     "Image": "res://JinMod/images/charui/rest_site/rest_00.png",
-    "Scale": 0.8,
-    "OffsetX": 210,
-    "OffsetY": 210,
-    "GroundPad": 64
+    "Scale": 0.68,
+    "OffsetX": 100,
+    "OffsetY": 365,
+    "GroundPad": 64,
+    "Slots": [],
+    "Acts": {
+      "UNDERDOCKS": {
+        "Scale": 0.68, "OffsetX": 130, "OffsetY": 365,
+        "Slots": [
+        { "Scale": 0.68, "OffsetX": 130, "OffsetY": 365 },
+        { "Scale": 0.68, "OffsetX": 1425, "OffsetY": 370 },
+        { "Scale": 0.65, "OffsetX": 425, "OffsetY": 190 },
+        { "Scale": 0.65, "OffsetX": 1100, "OffsetY": 190 }
+        ]
+      },
+      "OVERGROWTH": {
+        "Scale": 0.68, "OffsetX": 100, "OffsetY": 365,
+        "Slots": [
+        { "Scale": 0.68, "OffsetX": 100, "OffsetY": 365 },
+        { "Scale": 0.68, "OffsetX": 1525, "OffsetY": 360 },
+        { "Scale": 0.65, "OffsetX": 400, "OffsetY": 200 },
+        { "Scale": 0.65, "OffsetX": 1200, "OffsetY": 200 }
+        ]
+      },
+      "HIVE": {
+        "Scale": 0.68, "OffsetX": 75, "OffsetY": 365,
+        "Slots": [
+        { "Scale": 0.68, "OffsetX": 75, "OffsetY": 365 },
+        { "Scale": 0.68, "OffsetX": 1475, "OffsetY": 340 },
+        { "Scale": 0.65, "OffsetX": 375, "OffsetY": 210 },
+        { "Scale": 0.65, "OffsetX": 1150, "OffsetY": 195 }
+        ]
+      },
+      "GLORY": {
+        "Scale": 0.68, "OffsetX": 85, "OffsetY": 360,
+        "Slots": [
+        { "Scale": 0.68, "OffsetX": 85, "OffsetY": 360 },
+        { "Scale": 0.68, "OffsetX": 1500, "OffsetY": 360 },
+        { "Scale": 0.65, "OffsetX": 400, "OffsetY": 200 },
+        { "Scale": 0.65, "OffsetX": 1150, "OffsetY": 200 }
+        ]
+      }
+    }
   },
   "_VoiceNote": "语音：键=动作名（超载时可加 @od 后缀单独配），值=wav 数组（默认按顺序连播）；CycleOneOf=轮流播；RandomOneOf=随机一条；CutShortAt=提前打断比例。Volume 0.8。中文台词见 docs/语音中英对照.md",
+  "_SlashWaveNote": "冻牙冰刃的剑气：15 帧 PNG（images/vfx/slash_wave/）。Enabled=false 整体关闭；TriggerFrame=演出播到第几帧（0 基）冒出；ReachEdgeFrame=第几帧到屏幕边缘。",
+  "SlashWave": {
+    "Enabled": true,
+    "ArtFacesLeft": true,
+      "ZIndex": 100,
+    "HeightScale": 2.0,
+    "Fps": 20.0,
+    "ReachEdgeFrame": 10,
+    "TriggerFrame": 12,
+    "OffsetX": 0.0,
+    "OffsetY": -100.0,
+    "ExtraScale": 1.0
+  },
   "Voice": {
     "Enabled": true,
     "Volume": 0.8,

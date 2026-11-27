@@ -645,6 +645,12 @@ public partial class JinAnimatedBody : Node2D
 
     public void PlayHit() => PlayOnce("hit", restart: true);
 
+    /// <summary>当前是否朝左（演出/战斗里会被镜像）。</summary>
+    public bool FacingLeft => _sprite != null && IsInstanceValid(_sprite) && _sprite.FlipH;
+
+    /// <summary>身体中心的世界坐标（剑气起点用）。</summary>
+    public Vector2 BodyCenterGlobal => GlobalPosition + new Vector2(0f, -TargetHeight * 0.5f);
+
     /// <summary>防御成功（由「伤害被格挡吸收」驱动，随机站姿/蹲姿）。</summary>
     public void PlayGuard()
     {

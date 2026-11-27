@@ -48,8 +48,7 @@
   "JINMOD-ICE_WALL_POWER.description": "每回合开始时减少1层，并添加1张冰花到你的手牌。",
   "JINMOD-ICE_WALL_POWER.smartDescription": "还剩{Amount}层：每回合开始减1层并给1张冰花。",
   "JINMOD-EDGE_PRESSURE_POWER.title": "版边压制",
-  "JINMOD-EDGE_PRESSURE_POWER.description": "一回合内打出3张攻击牌后，下个回合开始时获得{Amount}点能量。",
-  "JINMOD-EDGE_PRESSURE_POWER.smartDescription": "还差{DisplayAmount}张攻击牌；触发后下回合获得{Amount}点能量。",
+  "JINMOD-EDGE_PRESSURE_POWER.description": "一回合内打出{CardPlay}张攻击牌后，下个回合开始时获得{Amount:energyIcons()}点能量。",
   "JINMOD-NEXT_TURN_ENERGY_POWER.title": "蓄能",
   "JINMOD-NEXT_TURN_ENERGY_POWER.description": "下回合开始时获得{Amount}点能量。",
   "JINMOD-ORDER_POWER.title": "秩序",
@@ -67,5 +66,9 @@
   "JINMOD-COLD_WAVE_POWER.smartDescription": "给予冰寒时，对所有敌人造成{Damage:diff()}点伤害。",
   "JINMOD-CONTINUITY_CHANGE_POWER.title": "连续变换",
   "JINMOD-CONTINUITY_CHANGE_POWER.description": "战斗结束时，你可以从牌组中选一张牌变化。",
-  "JINMOD-CONTINUITY_CHANGE_POWER.smartDescription": "战斗结束时获得 {Amount} 个「变化一张牌」奖励。"
+  "JINMOD-CONTINUITY_CHANGE_POWER.smartDescription": "战斗结束时获得 {Amount} 个「变化一张牌」奖励。",
+  "JINMOD-JIN_SLASH_WAVE_POWER.title": "Jin斩波",
+  "JINMOD-JIN_SLASH_WAVE_POWER.description": "本回合失去力量，回合结束时恢复。",
+  "JINMOD-JIN_SLASH_WAVE_POWER.smartDescription": "本回合失去{Amount}点力量，回合结束时恢复。",
+  "JINMOD-EDGE_PRESSURE_POWER.smartDescription": "本回合已打出若干攻击牌，满{CardPlay}张后下回合获得{Amount:energyIcons()}点能量。"
 }

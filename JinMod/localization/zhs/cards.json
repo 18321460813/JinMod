@@ -20,7 +20,7 @@
   "JINMOD-MIST_SPEAR.title": "雾枪",
   "JINMOD-MIST_SPEAR.description": "造成{Damage:diff()}点伤害。（热气值25：给予1层冰寒）",
   "JINMOD-OVERLOAD_BLADE.title": "超载绝刀",
-  "JINMOD-OVERLOAD_BLADE.description": "进入超载状态，持续{OverloadPower:diff()}回合。",
+  "JINMOD-OVERLOAD_BLADE.description": "进入超载状态{OverloadPower:diff()}回合。",
   "JINMOD-SLASH.title": "斩击",
   "JINMOD-SLASH.description": "造成{Damage:diff()}点伤害，抽{Cards:diff()}张牌。（超载：给予1层冰寒）",
   "JINMOD-FROSTWING_BLADE.title": "冰翔剑",
@@ -56,7 +56,7 @@
   "JINMOD-ICE_FANG_BLADE.title": "冻牙冰刃",
   "JINMOD-ICE_FANG_BLADE.description": "（热气值50：对所有敌人造成{Damage:diff()}点伤害，给予所有敌人2层冰寒。（超载：额外对一名随机敌人造成{OverloadDamage:diff()}点伤害{OverloadHits}次））",
   "JINMOD-SUPER_OVERLOAD_BLADE.title": "超级强的超载绝刀",
-  "JINMOD-SUPER_OVERLOAD_BLADE.description": "进入超载状态，持续{OverloadPower:diff()}回合。抽{Cards:diff()}张牌。",
+  "JINMOD-SUPER_OVERLOAD_BLADE.description": "进入超载状态{OverloadPower:diff()}回合，抽{Cards:diff()}张牌。",
   "JINMOD-SNOWFLAKE_DUST.title": "雪华尘",
   "JINMOD-SNOWFLAKE_DUST.description": "造成{Damage:diff()}点伤害。如果敌人有冰寒状态或冻结状态，获得{energyPrefix:energyIcons(1)}并抽1张牌。",
   "JINMOD-SPINEL_SLASH.title": "尖晶斩",
@@ -121,5 +121,9 @@
   "JINMOD-NETWORK_LAG.title": "网络延迟",
   "JINMOD-NETWORK_LAG.description": "在本回合保留你的手牌。在下回合，抽{Cards}张牌并获得{Energy:energyIcons()}。",
   "JINMOD-ACTIVE_STATE.title": "活性状态",
-  "JINMOD-ACTIVE_STATE.description": "获得{Multiplier:diff()}×本场战斗中所打出攻击牌数的活力。"
+  "JINMOD-ACTIVE_STATE.description": "获得{Multiplier:diff()}×本场战斗中所打出攻击牌数的活力。",
+  "JINMOD-EROSION.title": "侵蚀",
+  "JINMOD-EROSION.description": "造成{Damage:diff()}点伤害。获得1层脆弱。随机将你手牌中的一张牌变化为这张牌。",
+  "JINMOD-JIN_SLASH_WAVE.title": "Jin斩波",
+  "JINMOD-JIN_SLASH_WAVE.description": "对所有敌人造成{Damage:diff()}点伤害。所有敌人在本回合失去{StrengthLoss:diff()}点力量。"
 }

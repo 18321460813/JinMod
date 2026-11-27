@@ -20,7 +20,7 @@
   "JINMOD-MIST_SPEAR.title": "Mist Spear",
   "JINMOD-MIST_SPEAR.description": "Deal {Damage:diff()} damage. (Heat 25: Apply 1 Chill)",
   "JINMOD-OVERLOAD_BLADE.title": "Overload Blade",
-  "JINMOD-OVERLOAD_BLADE.description": "Enter Overload for {OverloadPower:diff()} turn(s)",
+  "JINMOD-OVERLOAD_BLADE.description": "Enter Overload for {OverloadPower:diff()} turn(s).",
   "JINMOD-SLASH.title": "Slash",
   "JINMOD-SLASH.description": "Deal {Damage:diff()} damage. Draw {Cards:diff()} card(s). (Overload: Apply 1 Chill)",
   "JINMOD-FROSTWING_BLADE.title": "Frostwing Blade",
@@ -121,5 +121,9 @@
   "JINMOD-NETWORK_LAG.title": "Network Lag",
   "JINMOD-NETWORK_LAG.description": "Retain your hand this turn. Next turn, draw {Cards} card(s) and gain {Energy:energyIcons()}.",
   "JINMOD-ACTIVE_STATE.title": "Active State",
-  "JINMOD-ACTIVE_STATE.description": "Gain Vigor equal to {Multiplier:diff()} × the number of Attack cards you have played this combat."
+  "JINMOD-ACTIVE_STATE.description": "Gain Vigor equal to {Multiplier:diff()} × the number of Attack cards you have played this combat.",
+  "JINMOD-EROSION.title": "Erosion",
+  "JINMOD-EROSION.description": "Deal {Damage:diff()} damage. Gain 1 Frail. Transform a random card in your hand into a copy of this card.",
+  "JINMOD-JIN_SLASH_WAVE.title": "Jin Slash Wave",
+  "JINMOD-JIN_SLASH_WAVE.description": "Deal {Damage:diff()} damage to ALL enemies. ALL enemies lose {StrengthLoss:diff()} Strength this turn."
 }

@@ -171,6 +171,77 @@ public sealed class CrestSettings
 /// Scale 是「相对被隐藏那个 Spine 节点缩放」的倍率：1.0 ≈ 原大小。
 /// GroundPad 是图片底部到脚底的空白像素（占位图下方留了 64px）。
 /// </summary>
+/// <summary>
+/// 休息点立绘的「单槽位」覆盖参数。多人模式最多 4 个槽位（Character_1~4），
+/// 每个槽位在场景里的位置/缩放不同（近大远小），所以允许逐槽位微调。
+/// Scale 留 0 表示沿用 RestSite.Scale；OffsetX/OffsetY 为相对该槽位的额外平移。
+/// </summary>
+public sealed class RestSiteSlotSettings
+{
+    /// <summary>缩放倍率；0 = 沿用全局 RestSite.Scale。</summary>
+    public float Scale { get; set; } = 0f;
+
+    public float OffsetX { get; set; } = 0f;
+    public float OffsetY { get; set; } = 0f;
+
+    /// <summary>是否使用这一槽位的覆盖值（Scale&gt;0 即视为启用）。</summary>
+    public bool IsSet => Scale > 0f;
+}
+
+/// <summary>
+/// 休息点立绘的「按幕」覆盖参数。
+/// 游戏里换幕会换背景（Act.CreateRestSiteBackground），凳子的位置跟着变，
+/// 所以静态立绘需要按幕配不同的缩放/位移（键 = Act 的 Id.Entry，如 UNDERDOCKS）。
+/// </summary>
+/// <summary>
+/// 剑气（冻牙冰刃的斩击特效）设置。
+///
+/// 15 帧逐帧 PNG（images/vfx/slash_wave/slash_wave_00..14.png）。
+/// 试水功能：Enabled=false 即可整体关掉，回到原来的纯演出。
+/// </summary>
+public sealed class SlashWaveSettings
+{
+    /// <summary>总开关（关掉后完全不生成剑气）。</summary>
+    public bool Enabled { get; set; } = true;
+
+    /// <summary>1.0 = 剑气高度与琴恩身高一致（约 278px）；0.8 就是八成高。</summary>
+    public float HeightScale { get; set; } = 2f;
+
+    /// <summary>画布 Z 层级：越大越靠上。默认 100 = 盖在所有生物之上。</summary>
+    public int ZIndex { get; set; } = 100;
+
+    /// <summary>播放帧率；15 帧 @20fps ≈ 0.75 秒。</summary>
+    public float Fps { get; set; } = 20f;
+
+    /// <summary>素材默认朝向是否为「朝左」（本套素材是朝左画的，所以默认 true）。</summary>
+    public bool ArtFacesLeft { get; set; } = true;
+
+    /// <summary>第几帧到达屏幕边缘（0 基）。默认第 10 帧。</summary>
+    public int ReachEdgeFrame { get; set; } = 10;
+
+    /// <summary>触发帧（0 基）：冻牙冰刃 / OD 版播到这一帧时冒出剑气。默认第 12 帧。</summary>
+    public int TriggerFrame { get; set; } = 12;
+
+    /// <summary>起点相对琴恩身体中心的额外偏移（画布像素，正 X 向右）。</summary>
+    public float OffsetX { get; set; } = 0f;
+    public float OffsetY { get; set; } = 0f;
+
+    /// <summary>额外的整体缩放微调（在 HeightScale 之上再乘）。</summary>
+    public float ExtraScale { get; set; } = 1f;
+}
+
+public sealed class RestSiteActSettings
+{
+    public float Scale { get; set; } = 0f;
+    public float OffsetX { get; set; } = 0f;
+    public float OffsetY { get; set; } = 0f;
+
+    /// <summary>该幕下的逐槽位覆盖（下标 0 = 1 号位 … 3 = 4 号位）。</summary>
+    public List<RestSiteSlotSettings> Slots { get; set; } = new();
+
+    public bool IsSet => Scale > 0f;
+}
+
 public sealed class RestSiteSettings
 {
     public bool Enabled { get; set; } = true;
@@ -179,14 +250,20 @@ public sealed class RestSiteSettings
     public string Image { get; set; } = "res://JinMod/images/charui/rest_site/rest_00.png";
 
     /// <summary>相对原 Spine 节点缩放的倍率。1.0 = 原大小。</summary>
-    public float Scale { get; set; } = 0.8f;
+    public float Scale { get; set; } = 0.7f;
 
     /// <summary>整体位移（画布像素，正 X 向右、正 Y 向下）。</summary>
-    public float OffsetX { get; set; } = 210f;
-    public float OffsetY { get; set; } = 210f;
+    public float OffsetX { get; set; } = 1525f;
+    public float OffsetY { get; set; } = 360f;
 
     /// <summary>图片底部到「脚底」的空白像素，用来让坐姿落在同一地面线上。</summary>
     public float GroundPad { get; set; } = 64f;
+
+    /// <summary>逐槽位覆盖（下标 0 = 1 号位 … 3 = 4 号位）。空 = 全部用上面的全局值。</summary>
+    public List<RestSiteSlotSettings> Slots { get; set; } = new();
+
+    /// <summary>按幕覆盖（键 = Act 的 Id.Entry，大写；例如 "UNDERDOCKS"）。没配的幕用上面的全局值。</summary>
+    public Dictionary<string, RestSiteActSettings> Acts { get; set; } = new();
 }
 
 /// <summary>
@@ -384,6 +461,10 @@ public sealed class JinVisualSettings
 
     /// <summary>动画纹章特效。</summary>
     public CrestSettings Crest { get; set; } = new();
+
+    /// <summary>剑气特效（冻牙冰刃试水）。</summary>
+    public SlashWaveSettings SlashWave { get; set; } = new();
+
 
     /// <summary>「超载」动作的播放速度倍率（1.0 = 正常，0.6 = 放慢到 60%）。</summary>
     public float OverloadSpeed { get; set; } = 0.7f;

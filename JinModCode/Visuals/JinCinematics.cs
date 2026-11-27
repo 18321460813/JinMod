@@ -2,6 +2,7 @@ using Godot;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Rooms;
 using MegaCrit.Sts2.Core.Saves;
@@ -385,6 +386,8 @@ public static class JinCinematics
             float total = body.DurationOf("ice_wing");
             body.PlayIceWing();
             body.ClearTrail();
+
+
             // 整段期间压住通用攻击动作，免得 23 帧里又插一段 attack 进来（那才像「两套动作」）
             try { body.SuppressGenericAttack(total + 0.3f); } catch { }
 

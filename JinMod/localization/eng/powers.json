@@ -48,8 +48,7 @@
   "JINMOD-ICE_WALL_POWER.description": "At the start of each turn, lose 1 stack and add an Ice Blossom to your hand.",
   "JINMOD-ICE_WALL_POWER.smartDescription": "{Amount} stack(s) left: each turn start, lose 1 and add an Ice Blossom.",
   "JINMOD-EDGE_PRESSURE_POWER.title": "Edge Pressure",
-  "JINMOD-EDGE_PRESSURE_POWER.description": "After you play 3 Attacks in a turn, gain {Amount} Energy at the start of your next turn.",
-  "JINMOD-EDGE_PRESSURE_POWER.smartDescription": "{DisplayAmount} more Attack(s) needed; then gain {Amount} Energy next turn.",
+  "JINMOD-EDGE_PRESSURE_POWER.description": "After you play {CardPlay} Attacks in a turn, gain {Amount:energyIcons()} next turn.",
   "JINMOD-NEXT_TURN_ENERGY_POWER.title": "Stored Energy",
   "JINMOD-NEXT_TURN_ENERGY_POWER.description": "Gain {Amount} Energy at the start of your next turn.",
   "JINMOD-ORDER_POWER.title": "Order",
@@ -67,5 +66,9 @@
   "JINMOD-COLD_WAVE_POWER.smartDescription": "On applying Chill, deal {Damage:diff()} damage to ALL enemies.",
   "JINMOD-CONTINUITY_CHANGE_POWER.title": "Continuity Change",
   "JINMOD-CONTINUITY_CHANGE_POWER.description": "At the end of combat, you may transform a card from your deck.",
-  "JINMOD-CONTINUITY_CHANGE_POWER.smartDescription": "Gains {Amount} transform-a-card reward(s) at combat end."
+  "JINMOD-CONTINUITY_CHANGE_POWER.smartDescription": "Gains {Amount} transform-a-card reward(s) at combat end.",
+  "JINMOD-JIN_SLASH_WAVE_POWER.title": "Jin Slash Wave",
+  "JINMOD-JIN_SLASH_WAVE_POWER.description": "Loses Strength this turn; restored at end of turn.",
+  "JINMOD-JIN_SLASH_WAVE_POWER.smartDescription": "Lose {Amount} Strength this turn; restored at end of turn.",
+  "JINMOD-EDGE_PRESSURE_POWER.smartDescription": "Play {CardPlay} Attacks in a turn to gain {Amount:energyIcons()} next turn."
 }
