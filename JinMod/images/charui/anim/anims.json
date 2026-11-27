@@ -360,6 +360,96 @@
    "sources": [
     "炼狱冰夜 / jn450 从第 21 帧起 21"
    ]
+  },
+  "intro_wait": {
+   "frames": 4,
+   "loop": false,
+   "fps": 20.0,
+   "canvas": [
+    1333,
+    768
+   ],
+   "y_offset": 0,
+   "ground": 738,
+   "bbox": [
+    -430.5,
+    113.5
+   ],
+   "sources": [
+    "等待 / jn600 从第 0 帧起 4"
+   ]
+  },
+  "intro_draw1": {
+   "frames": 7,
+   "loop": false,
+   "fps": 20.0,
+   "canvas": [
+    1333,
+    768
+   ],
+   "y_offset": 0,
+   "ground": 738,
+   "bbox": [
+    -344.5,
+    123.5
+   ],
+   "sources": [
+    "拔剑1 / jn600 从第 0 帧起 7"
+   ]
+  },
+  "intro_draw2": {
+   "frames": 8,
+   "loop": false,
+   "fps": 20.0,
+   "canvas": [
+    1333,
+    768
+   ],
+   "y_offset": 0,
+   "ground": 738,
+   "bbox": [
+    -461.5,
+    263.5
+   ],
+   "sources": [
+    "拔剑2 / jn600 从第 0 帧起 8"
+   ]
+  },
+  "ice_sword_form": {
+   "frames": 5,
+   "loop": false,
+   "fps": 20.0,
+   "canvas": [
+    1333,
+    768
+   ],
+   "y_offset": 0,
+   "ground": 738,
+   "bbox": [
+    -334.5,
+    379.5
+   ],
+   "sources": [
+    "冰剑生成 / vrjnef600 从第 0 帧起 5"
+   ]
+  },
+  "ice_sword_break": {
+   "frames": 4,
+   "loop": false,
+   "fps": 20.0,
+   "canvas": [
+    1333,
+    768
+   ],
+   "y_offset": 0,
+   "ground": 738,
+   "bbox": [
+    -260.5,
+    422.5
+   ],
+   "sources": [
+    "冰剑碎裂 / vrjnef600 从第 0 帧起 4"
+   ]
   }
  },
  "sole": {

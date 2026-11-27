@@ -33,7 +33,7 @@ import os
 import re
 import statistics
 
-from PIL import Image
+from PIL import Image, ImageEnhance
 
 PKG = r"D:\JinMod\JinMod-素材-v0.1.0\anim"
 OUT = r"D:\JinMod\JinMod\JinMod\images\charui\anim"
@@ -71,6 +71,28 @@ SRC_IW = os.path.join(PKG, "冰翼月鸣")
 # 不是叠加图层。一起塞进序列会变成同一个姿势连播 5 帧的抽搐，所以排除掉。
 SRC_PN = os.path.join(PKG, "炼狱冰夜")
 PN_TOP = 224          # 最高的 jn450_26 是 584px，×1.5736 ≈ 919，需要 211 起步
+
+# BOSS 战开场：jn600 00~18 拆三段，冰剑 vrjnef600 00~08 拆两段
+#   等待   jn600_00~03  循环
+#   拔剑1  jn600_04~10  抬手
+#   拔剑2  jn600_11~18  抽剑挥出
+#   冰剑生成 vrjnef600_00~04（停在最后一帧）/ 冰剑碎裂 vrjnef600_05~08
+SRC_INTRO = os.path.join(PKG, "开场动作")
+SRC_IN_WAIT = os.path.join(SRC_INTRO, "等待")
+SRC_IN_D1 = os.path.join(SRC_INTRO, "拔剑1")
+SRC_IN_D2 = os.path.join(SRC_INTRO, "拔剑2")
+SRC_ICE = os.path.join(PKG, "冰剑")
+SRC_ICE_FORM = os.path.join(SRC_ICE, "冰剑生成")
+SRC_ICE_BREAK = os.path.join(SRC_ICE, "冰剑碎裂")
+
+# 开场这段人物只站着（375px 高），单独用一张矮画布，脚下仍是 30px 预留
+IN_CANVAS_H = 768
+# 冰剑在画面里的位置与大小：
+#   位置 —— 柱体从 x=896 移到 820，向琴恩靠近 76px（人物脚底位置不变）。
+#   高度 —— 从 0.854 增到 0.94，放大约 10%，成型后约 580px 高。
+#   横向 —— 用「晶体柱体」当轴；完整保留两侧冰屑，人物在其上层绘制。
+ICE_X = 820
+ICE_SCALE = 0.94
 
 # 虚空刃雪风的当身版拆成三段，三段必须用同一个 extra_top，地面线才会对齐：
 #   parry  jn432 00~02  摆好当身架势后停住，等敌人出手（取普通版前 3 帧）
@@ -195,6 +217,60 @@ ANIMS = [
         "xoffset": {3: 38},
         # 支点脚外沿对齐到待机那只脚的 504
         "xshift": 161,
+    },
+    # ---- BOSS 战开场：人物三段 ----
+    {
+        "anim": "intro_wait",
+        "extra_top": 0,
+        "canvas_h": IN_CANVAS_H,
+        "fps": 20.0,
+        "sources": [(SRC_IN_WAIT, "jn600", 0, 4)],
+        "loop": True,
+        "xanchor": "sole_edge",
+        "xshift": 161,
+    },
+    {
+        "anim": "intro_draw1",
+        "extra_top": 0,
+        "canvas_h": IN_CANVAS_H,
+        "fps": 20.0,
+        "sources": [(SRC_IN_D1, "jn600", 0, 7)],
+        # 拔剑1 的源帧左边直接贴边（内容被裁到 x=0），鞋底不在画面里，
+        # 所以横向不重新找锚点，整段沿用「和等待同一套偏移」的固定值。
+        "xanchor": "sole_edge",
+        "xshift": 161,
+    },
+    {
+        "anim": "intro_draw2",
+        "extra_top": 0,
+        "canvas_h": IN_CANVAS_H,
+        "fps": 20.0,
+        "sources": [(SRC_IN_D2, "jn600", 0, 8)],
+        "xanchor": "sole_edge",
+        "xshift": 161,
+    },
+    # ---- BOSS 战开场：冰剑两段（独立精灵，位置写死在画布上，和人物共用同一套坐标）----
+    {
+        "anim": "ice_sword_form",
+        "extra_top": 0,
+        "canvas_h": IN_CANVAS_H,
+        "fps": 20.0,
+        "sources": [(SRC_ICE_FORM, "vrjnef600", 0, 5)],
+        "place": "fixed",
+        "anchor": "column",
+        "place_x": ICE_X,
+        "scale_mul": ICE_SCALE,
+    },
+    {
+        "anim": "ice_sword_break",
+        "extra_top": 0,
+        "canvas_h": IN_CANVAS_H,
+        "fps": 20.0,
+        "sources": [(SRC_ICE_BREAK, "vrjnef600", 0, 4)],
+        "place": "fixed",
+        "anchor": "column",
+        "place_x": ICE_X,
+        "scale_mul": ICE_SCALE,
     },
 ]
 
@@ -505,14 +581,126 @@ def collect(sources, exclude=None):
     return files
 
 
+def column_peak_x(im, top_cols=12):
+    """「晶体柱体」的横坐标：纵向像素最多的那几列的中位数。
+
+    冰剑生成时冰碴会往外散，用内容包围盒居中会跟着冰块横移；
+    但剑身那根柱子在每帧里都是最高的结构，用它当基准，剑才是原地长出来的。
+    """
+    px = im.load()
+    w, h = im.size
+    cols = [0] * w
+    for x in range(w):
+        n = 0
+        for y in range(h):
+            if px[x, y][3] > 128:
+                n += 1
+        cols[x] = n
+    if not any(cols):
+        return None
+    order = sorted(range(w), key=lambda x: -cols[x])[:top_cols]
+    return sum(order) / len(order)
+
+
+def build_fixed(meta, spec):
+    """固定摆位：不做脚底识别，直接把内容的「底边中点」钉到画布上某个坐标。
+
+    用于冰剑这种独立物件：它和人物共用同一张画布尺寸与地面线，
+    运行时只要和人物用同一套定位代码摆上去，两者的相对位置就天然是对的。
+    """
+    anim = spec["anim"]
+    canvas_w = meta["canvas"][0]
+    canvas_h = int(spec["canvas_h"])
+    scale = meta["scale"] * float(spec.get("scale_mul", 1.0))
+    ground = canvas_h - PAD
+    # 素材最后会整帧镜像，所以这里先把目标位置换算成镜像前的坐标
+    pre_x = canvas_w - float(spec["place_x"])
+
+    files = collect(spec["sources"], spec.get("exclude"))
+    if not files:
+        print(f"  [{anim}] 找不到源帧，跳过")
+        return 0
+
+    for old in glob.glob(os.path.join(OUT, f"{anim}_*.png")):
+        if re.fullmatch(rf"{re.escape(anim)}_\d+\.png", os.path.basename(old)):
+            os.remove(old)
+
+    highest = None
+    lo = hi = None
+    # 冰剑素材本身偏冷偏暗，放大后容易「发灰」；这里按需提亮/加对比（只改 RGB，不动 alpha）
+    bright = float(spec.get("brightness", 1.0) or 1.0)
+    contrast = float(spec.get("contrast", 1.0) or 1.0)
+    for i, p in enumerate(files):
+        img = Image.open(p).convert("RGBA")
+        if bright != 1.0 or contrast != 1.0:
+            alpha = img.getchannel("A")
+            rgb = ImageEnhance.Brightness(img.convert("RGB")).enhance(bright)
+            rgb = ImageEnhance.Contrast(rgb).enhance(contrast)
+            img = rgb.convert("RGBA")
+            img.putalpha(alpha)
+        bb = img.getchannel("A").getbbox()
+        if not bb:
+            continue
+        sw = int(round(img.width * scale))
+        sh = int(round(img.height * scale))
+        scaled = img.resize((sw, sh), Image.LANCZOS)
+        if spec.get("anchor") == "column":
+            # 用晶体柱体当横轴：冰块散开不会把剑带跑
+            col = column_peak_x(img)
+            cx = (col if col is not None else (bb[0] + bb[2]) / 2.0) * scale
+        else:
+            cx = (bb[0] + bb[2]) / 2.0 * scale
+        x = int(round(pre_x - cx))
+        y = int(round(ground - bb[3] * scale))
+        # 按缩放后的 alpha 检查全部内容（包括分散的冰屑），避免合成时静默裁掉。
+        bounds = scaled.getchannel("A").getbbox()
+        if bounds and not (0 <= x + bounds[0] and x + bounds[2] <= canvas_w
+                           and 0 <= y + bounds[1] and y + bounds[3] <= canvas_h):
+            raise ValueError(f"{anim} 第 {i} 帧超出画布，不能裁切冰剑素材：{bounds}, {(x, y)}")
+        canvas = Image.new("RGBA", (canvas_w, canvas_h), (0, 0, 0, 0))
+        canvas.alpha_composite(scaled, (x, y))
+        canvas = canvas.transpose(Image.FLIP_LEFT_RIGHT)
+        canvas.save(os.path.join(OUT, f"{anim}_{i:02d}.png"))
+
+        nb = canvas.getchannel("A").getbbox()
+        if nb:
+            if highest is None or nb[1] < highest:
+                highest = nb[1]
+            left = nb[0] - canvas_w / 2.0
+            right = nb[2] - canvas_w / 2.0
+            lo = left if lo is None else min(lo, left)
+            hi = right if hi is None else max(hi, right)
+
+    meta.setdefault("anims", {})[anim] = {
+        "frames": len(files), "loop": False, "fps": spec["fps"],
+        "canvas": [canvas_w, canvas_h], "y_offset": 0, "ground": ground,
+        "bbox": [round(lo, 1) if lo is not None else 0, round(hi, 1) if hi is not None else 0],
+        "sources": [("{} / {} 从第 {} 帧起 {}".format(os.path.basename(s[0]), s[1],
+                                                   s[2] if len(s) == 4 else 0,
+                                                   s[3] if len(s) == 4 else s[2])) for s in spec["sources"]],
+    }
+    print(f"  [{anim}] {len(files)} 帧，画布 {canvas_w}x{canvas_h}（固定位 x={spec['place_x']}，缩放 x{spec.get('scale_mul', 1.0)}）")
+    return len(files)
+
+
 def build(meta, spec):
+    if spec.get("place") == "fixed":
+        return build_fixed(meta, spec)
+
     anim = spec["anim"]
     extra = spec["extra_top"]
-    scale = meta["scale"]
+    scale = meta["scale"] * float(spec.get("scale_mul", 1.0))
     canvas_w = meta["canvas"][0]
-    base_h = meta["canvas"][1] + extra
+    fixed_h = spec.get("canvas_h")
+    if fixed_h:
+        # 独立矮画布（开场那段人物只站着，不需要 992 那么高）
+        base_h = int(fixed_h)
+        ground = base_h - PAD
+        extra = 0
+    else:
+        base_h = meta["canvas"][1] + extra
+        ground = meta["canvas"][1] - PAD + extra
     target_x = canvas_w / 2
-    ground = meta["canvas"][1] - PAD + extra
 
     files = collect(spec["sources"], spec.get("exclude"))
     if not files:

@@ -2,6 +2,7 @@ using MegaCrit.Sts2.Core.Combat;
 using System.Text.Json;
 using Godot;
 using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.Rooms;
 using JinMod.JinModCode.Mechanics;
 
 namespace JinMod.JinModCode.Visuals;
@@ -34,6 +35,12 @@ public partial class JinAnimatedBody : Node2D
         ["ice_wing"] = 23,
         ["purgatory_night"] = 22,
         ["purgatory_night_end"] = 30,
+        // BOSS 战开场
+        ["intro_wait"] = 4,
+        ["intro_draw1"] = 7,
+        ["intro_draw2"] = 8,
+        ["ice_sword_form"] = 5,
+        ["ice_sword_break"] = 4,
     };
 
     private static readonly string[] OneShots =
@@ -44,13 +51,20 @@ public partial class JinAnimatedBody : Node2D
         "void_od_stance", "void_od_draw1", "void_od_flash", "void_od_draw2", "void_od_end",
         "ice_wing",
         "purgatory_night", "purgatory_night_end",
+        "intro_draw1", "intro_draw2",
     ];
+
+    /// <summary>冰剑（独立精灵）的两个动作。</summary>
+    private static readonly string[] SwordAnims = ["ice_sword_form", "ice_sword_break"];
     private static readonly string[] Guards = ["guard", "crouch"];
 
     /// <summary>当前场景中的立绘实例（调试指令用）。</summary>
     public static JinAnimatedBody? Active { get; private set; }
 
     private AnimatedSprite2D _sprite = null!;
+    /// <summary>冰剑（BOSS 战开场用），和主图共用同一套画布坐标与缩放。</summary>
+    private AnimatedSprite2D? _swordSprite;
+    private Vector2 _swordOffset;
     private JinVisualSettings _cfg = new();    private double _idleTime;    private Vector2 _baseOffset;
     private float _baseScale = 1f;
     private bool _dead;
@@ -170,18 +184,24 @@ public partial class JinAnimatedBody : Node2D
         _homePos = Position;
         UpdateOffset();
 
+        BuildSwordSprite();
+
         BuildGhostPool();
         InitTrailSnapshot();
 
         // 预加载白面残影（须佐形态）：否则第一次打出时那一帧要读 24 张贴图，会明显卡一下
         EnsureSusanoo();
 
-        // 层级：纹章 → 主图 → 超载残影 → 白面残影
+        // 层级：纹章 → 冰剑 → 主图 → 超载残影 → 白面残影
         RestackChildren();
 
         CombatManager.Instance.CombatEnded += OnCombatEnded;
+        CombatManager.Instance.CombatSetUp += OnCombatSetUp;
         if (Entity != null) Entity.Died += OnDied;
         MainFile.Logger.Info($"[JinMod] 立绘就绪：{size.X}x{size.Y} 缩放 {scale:0.00}");
+
+        // 立绘可能是在战斗开始之后才建好的，这里补一次判断
+        TryStartBossIntro(CombatManager.Instance.DebugOnlyGetState());
     }
 
     private void LoadOffsets()
@@ -280,6 +300,8 @@ public partial class JinAnimatedBody : Node2D
     {
         var frames = new SpriteFrames();
         AddFrames(frames, "idle", FrameCount("idle"), _cfg.IdleFps, loop: true);
+        // BOSS 战开场的「等待」是循环的
+        AddFrames(frames, "intro_wait", FrameCount("intro_wait"), _cfg.IntroFps, loop: true);
 
         foreach (string anim in OneShots)
         {
@@ -304,6 +326,8 @@ public partial class JinAnimatedBody : Node2D
                 "ice_wing" => _cfg.IceWingFps,
                 "purgatory_night" => _cfg.PurgatoryNightFps,
                 "purgatory_night_end" => _cfg.PurgatoryNightEndFps,
+                "intro_draw1" => _cfg.IntroFps,
+                "intro_draw2" => _cfg.IntroFps,
                 "death" => _cfg.DeathFps,
                 _ => _cfg.GuardFps,
             };
@@ -325,9 +349,144 @@ public partial class JinAnimatedBody : Node2D
         return frames;
     }
 
+    /// <summary>
+    /// 冰剑精灵：和主图共用同一张画布尺寸与缩放，所以只要用同一套「底边对齐」摆上去，
+    /// 两者的相对位置就是生成时定好的，不需要再算偏移。
+    /// </summary>
+    private void BuildSwordSprite()
+    {
+        try
+        {
+            var frames = new SpriteFrames();
+            foreach (string anim in SwordAnims)
+            {
+                AddFrames(frames, anim, FrameCount(anim), _cfg.IntroFps, loop: false);
+            }
+            if (!frames.HasAnimation("ice_sword_form") || frames.GetFrameCount("ice_sword_form") == 0)
+            {
+                MainFile.Logger.Warn("[JinMod] 冰剑帧缺失，开场动作将只有人物");
+                return;
+            }
+
+            _swordSprite = new AnimatedSprite2D
+            {
+                Name = "JinIceSword",
+                SpriteFrames = frames,
+                Centered = false,
+                Visible = false,
+                FlipH = _cfg.FlipHorizontal,
+                Animation = "ice_sword_form",
+            };
+
+            Texture2D first = frames.GetFrameTexture("ice_sword_form", 0);
+            Vector2 size = first.GetSize();
+            // 移动独立精灵，不在 PNG 内平移，避免冰圈下沿被画布裁掉。
+            _swordOffset = new Vector2(-size.X / 2f, -size.Y + _cfg.YOffset + _cfg.IntroIceOffsetY);
+            _swordSprite.Offset = _swordOffset;
+            _swordSprite.Scale = _sprite.Scale;
+            AddChild(_swordSprite);
+            // 和人物处于同一 Z 层，以子节点顺序让冰剑先画、琴恩后画。
+            // 不能减小 ZIndex：它会同时落到场景背景后，被树根等背景物遮住。
+            _swordSprite.ZIndex = _sprite.ZIndex;
+            MoveChild(_swordSprite, _sprite.GetIndex());
+        }
+        catch (Exception e)
+        {
+            MainFile.Logger.Warn($"[JinMod] 建冰剑精灵失败：{e.Message}");
+        }
+    }
+
+    /// <summary>显示冰剑并从第 0 帧开始播「生成」。</summary>
+    public void ShowIceSwordForm()
+    {
+        if (_swordSprite == null || !IsInstanceValid(_swordSprite)) return;
+        _swordSprite.Visible = true;
+        _swordSprite.Scale = _sprite.Scale;
+        _swordSprite.Offset = _swordOffset;
+        _swordSprite.FlipH = _sprite.FlipH;
+        _swordSprite.Play("ice_sword_form");
+    }
+
+    /// <summary>冰剑碎裂（播完由调用方隐藏）。</summary>
+    public void PlayIceSwordBreak()
+    {
+        if (_swordSprite == null || !IsInstanceValid(_swordSprite)) return;
+        _swordSprite.Visible = true;
+        _swordSprite.FlipH = _sprite.FlipH;
+        _swordSprite.Play("ice_sword_break");
+    }
+
+    public void HideIceSword()
+    {
+        if (_swordSprite == null || !IsInstanceValid(_swordSprite)) return;
+        _swordSprite.Visible = false;
+        _swordSprite.Stop();
+    }
+
+    /// <summary>冰剑生成 / 碎裂各自的时长（秒）。</summary>
+    public float IceSwordDuration(string anim)
+    {
+        int n = FrameCount(anim);
+        float fps = _cfg.IntroFps < 0.1f ? 20f : _cfg.IntroFps;
+        return n / fps;
+    }
+
+    // ---------------- BOSS 战开场 ----------------
+
+
+    /// <summary>开场「等待」：循环播放，直到进入拔剑。</summary>
+    public void PlayIntroWait()
+    {
+        try
+        {
+            if (_sprite == null || !IsInstanceValid(_sprite)) return;
+            if (!_sprite.SpriteFrames.HasAnimation("intro_wait")) return;
+            _holdOnFinish = false;
+            _flickering = false;
+            _flickerAnim = "";
+            _sprite.SpeedScale = 1f;
+            _sprite.Play("intro_wait");
+            _sprite.Frame = 0;
+            UpdateOffset();
+        }
+        catch (Exception e)
+        {
+            MainFile.Logger.Warn($"[JinMod] 开场等待播放失败：{e.Message}");
+        }
+    }
+
+    public void PlayIntroDraw1() => PlayOnce("intro_draw1", restart: true);
+    public void PlayIntroDraw2() => PlayOnce("intro_draw2", restart: true);
+
+    private void OnCombatSetUp(CombatState state)
+    {
+        TryStartBossIntro(state);
+    }
+
+    /// <summary>BOSS 战开场：每层 BOSS 战只播一次。</summary>
+    private void TryStartBossIntro(CombatState? state)
+    {
+        try
+        {
+            if (state?.RunState?.CurrentRoom is not CombatRoom room) return;
+            if (room.RoomType != RoomType.Boss) return;
+            MainFile.Logger.Info("[JinMod] BOSS 战开场：立绘已就绪，尝试开演");
+            _ = JinCinematics.PlayBossIntroIfBossAsync();
+        }
+        catch (Exception e)
+        {
+            MainFile.Logger.Warn($"[JinMod] BOSS 战开场触发失败：{e.Message}");
+        }
+    }
+
+    /// <summary>开场：站定多久后冰剑开始生成（秒）。</summary>
+    public float IntroIceDelay => _cfg.IntroIceDelay;
+
+    /// <summary>开场：站定多久后开始拔剑1（秒）。</summary>
+    public float IntroDrawDelay => _cfg.IntroDrawDelay;
+
     private static int FrameCount(string anim)
         => FrameCounts.TryGetValue(anim, out int n) ? n : FramesPerAnim;
-
     /// <summary>某个动作的帧数（外部算「第几帧结算」时用）。</summary>
     public static int FramesOf(string anim) => FrameCount(anim);
 
@@ -428,7 +587,11 @@ public partial class JinAnimatedBody : Node2D
     public override void _ExitTree()
     {
         if (Active == this) Active = null;
-        if (CombatManager.Instance != null) CombatManager.Instance.CombatEnded -= OnCombatEnded;
+        if (CombatManager.Instance != null)
+        {
+            CombatManager.Instance.CombatEnded -= OnCombatEnded;
+            CombatManager.Instance.CombatSetUp -= OnCombatSetUp;
+        }
     }
 
 
@@ -997,7 +1160,8 @@ public partial class JinAnimatedBody : Node2D
 
     /// <summary>该动作按当前帧率播完需要多少秒。</summary>
     public float DurationOf(string anim)
-    {        float fps = anim switch
+    {
+        float fps = anim switch
         {
             "void_snowstorm" => _cfg.VoidSnowstormFps,
             "void_snowstorm_parry" => _cfg.VoidSnowstormParryFps,
@@ -1011,6 +1175,7 @@ public partial class JinAnimatedBody : Node2D
             "ice_wing" => _cfg.IceWingFps,
             "purgatory_night" => _cfg.PurgatoryNightFps,
             "purgatory_night_end" => _cfg.PurgatoryNightEndFps,
+            "intro_wait" or "intro_draw1" or "intro_draw2" => _cfg.IntroFps,
             "ice_fang_blade" => _cfg.IceFangBladeFps,
             "ice_fang_blade_od" => _cfg.IceFangBladeOdFps,
             _ => 20f,
@@ -1733,6 +1898,8 @@ public partial class JinAnimatedBody : Node2D
                 }
             }
 
+            // 只调整角色内部的先后顺序，不把冰剑降到背景所在的 Z 层。
+            if (_swordSprite != null && IsInstanceValid(_swordSprite)) order.Add(_swordSprite);
             if (_sprite != null && IsInstanceValid(_sprite)) order.Add(_sprite);
 
             if (trailOnTop)

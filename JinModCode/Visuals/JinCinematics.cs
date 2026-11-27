@@ -3,6 +3,7 @@ using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Nodes.Combat;
+using MegaCrit.Sts2.Core.Rooms;
 using MegaCrit.Sts2.Core.Saves;
 using MegaCrit.Sts2.Core.Settings;
 using JinMod.JinModCode.Mechanics;
@@ -426,6 +427,94 @@ public static class JinCinematics
             {
                 body.EndPerformingMove();
             }
+        }
+    }
+    /// <summary>已经为哪一场战斗播过开场（重进战斗会重播）。</summary>
+    private static object? _bossIntroPlayedFor;
+
+    /// <summary>
+    /// BOSS 战开场：每层 BOSS 战开场播一次（精英 / 普通战斗不播）。
+    /// 由立绘 _Ready 触发，和战斗流程并行，不阻塞出牌。
+    /// </summary>
+    public static async Task PlayBossIntroIfBossAsync()
+    {
+        try
+        {
+            CombatManager? cm = CombatManager.Instance;
+            CombatState? state = cm?.DebugOnlyGetState();
+            if (state?.RunState?.CurrentRoom is not CombatRoom room) return;
+            if (room.RoomType != RoomType.Boss) return;
+            if (ReferenceEquals(_bossIntroPlayedFor, state)) return;
+
+            JinAnimatedBody? body = JinAnimatedBody.Active;
+            if (body == null || !GodotObject.IsInstanceValid(body)) return;
+
+            _bossIntroPlayedFor = state;
+            MainFile.Logger.Info("[JinMod] BOSS 战开场：开演");
+            await PlayBossIntroSequenceAsync(body);
+        }
+        catch (Exception e)
+        {
+            MainFile.Logger.Warn($"[JinMod] BOSS 战开场检查失败（已忽略）：{e.Message}");
+        }
+    }
+
+    /// <summary>
+    /// BOSS 战开场演出（不阻塞战斗流程）。
+    ///
+    ///   0.00s  琴恩「等待」循环；冰剑还没出现
+    ///   3.00s  冰剑开始生成（5 帧），播完停在最后一帧
+    ///   5.75s  拔剑1（7 帧）
+    ///   6.33s  拔剑2（8 帧）开始；同一刻冰剑开始碎裂（4 帧）
+    ///   6.67s  冰剑碎裂播完 → 消失
+    ///   7.00s  拔剑2 播完 → 回待机
+    /// </summary>
+    public static async Task PlayBossIntroSequenceAsync(JinAnimatedBody body)
+    {
+        float draw1 = body.DurationOf("intro_draw1");
+        float draw2 = body.DurationOf("intro_draw2");
+        float breakSec = body.IceSwordDuration("ice_sword_break");
+        float iceDelay = Mathf.Max(0f, body.IntroIceDelay);
+        float drawDelay = Mathf.Max(iceDelay, body.IntroDrawDelay);
+
+        try
+        {
+            body.IsPerformingMove = true;
+            body.PlayIntroWait();
+
+            // ① 站定，等冰剑生成
+            if (iceDelay > 0.01f) await Cmd.CustomScaledWait(iceDelay, iceDelay, ignoreCombatEnd: true);
+            if (!BodyAlive(body)) return;
+            body.ShowIceSwordForm();
+
+            // ② 冰剑成型后停住，等拔剑的时刻
+            float rest = Mathf.Max(0f, drawDelay - iceDelay);
+            if (rest > 0.01f) await Cmd.CustomScaledWait(rest, rest, ignoreCombatEnd: true);
+            if (!BodyAlive(body)) return;
+
+            // ③ 拔剑1
+            body.PlayIntroDraw1();
+            await Cmd.CustomScaledWait(draw1, draw1, ignoreCombatEnd: true);
+            if (!BodyAlive(body)) return;
+
+            // ④ 拔剑2 与冰剑碎裂同一刻开始
+            body.PlayIntroDraw2();
+            body.PlayIceSwordBreak();
+            await Cmd.CustomScaledWait(breakSec, breakSec, ignoreCombatEnd: true);
+            body.HideIceSword();
+
+            // ⑤ 拔剑2 的剩下部分
+            float tail = Mathf.Max(0f, draw2 - breakSec);
+            if (tail > 0.01f) await Cmd.CustomScaledWait(tail, tail, ignoreCombatEnd: true);
+        }
+        catch (Exception e)
+        {
+            MainFile.Logger.Warn($"[JinMod] BOSS 战开场演出异常（已忽略）：{e.Message}");
+        }
+        finally
+        {
+            try { body.HideIceSword(); } catch { }
+            if (BodyAlive(body)) body.EndPerformingMove();
         }
     }
 

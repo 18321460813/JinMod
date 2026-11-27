@@ -340,6 +340,18 @@ public sealed class JinVisualSettings
     /// <summary>炼狱冰夜：收尾段 jn450 21~37（17 帧）的帧率。定格抖动之后这段放慢演（越小人越慢）。</summary>
     public float PurgatoryNightEndFps { get; set; } = 10f;
 
+    /// <summary>BOSS 战开场：统一帧率（等待 / 拔剑1 / 拔剑2 / 冰剑两段都用它）。</summary>
+    public float IntroFps { get; set; } = 12f;
+
+    /// <summary>BOSS 战开场：冰剑整体下移量（素材像素），让琴恩双脚落在冰圈内部。</summary>
+    public float IntroIceOffsetY { get; set; } = 60f;
+
+    /// <summary>BOSS 战开场：站定多少秒之后冰剑开始生成。</summary>
+    public float IntroIceDelay { get; set; } = 3f;
+
+    /// <summary>BOSS 战开场：站定多少秒之后开始拔剑1。</summary>
+    public float IntroDrawDelay { get; set; } = 5.75f;
+
     /// <summary>炼狱冰夜：吊在剑上随机抖动的时长（秒），默认 1.5 秒。</summary>
     public float PurgatoryNightHoldSeconds { get; set; } = 1.5f;
 
