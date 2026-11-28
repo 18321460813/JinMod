@@ -118,12 +118,18 @@
   "JINMOD-COMBO_STUDY.title": "Combo Study",
   "JINMOD-COMBO_STUDY.description": "Gain {Block:diff()} Block. Give a card in your hand Retain.",
   "JINMOD-COMBO_STUDY.selectionScreenPrompt": "Choose a card to give Retain.",
-  "JINMOD-NETWORK_LAG.title": "Network Lag",
+  "JINMOD-NETWORK_LAG.title": "Frame Delay",
   "JINMOD-NETWORK_LAG.description": "Retain your hand this turn. Next turn, draw {Cards} card(s) and gain {Energy:energyIcons()}.",
   "JINMOD-ACTIVE_STATE.title": "Active State",
   "JINMOD-ACTIVE_STATE.description": "Gain Vigor equal to {Multiplier:diff()} × the number of Attack cards you have played this combat.",
   "JINMOD-EROSION.title": "Erosion",
   "JINMOD-EROSION.description": "Deal {Damage:diff()} damage. Gain 1 Frail. Transform a random card in your hand into a copy of this card.",
   "JINMOD-JIN_SLASH_WAVE.title": "Jin Slash Wave",
-  "JINMOD-JIN_SLASH_WAVE.description": "Deal {Damage:diff()} damage to ALL enemies. ALL enemies lose {StrengthLoss:diff()} Strength this turn."
+  "JINMOD-JIN_SLASH_WAVE.description": "Deal {Damage:diff()} damage to ALL enemies. ALL enemies lose {StrengthLoss:diff()} Strength this turn.",
+  "JINMOD-FOOTSIES.title": "Footsies",
+  "JINMOD-FOOTSIES.description": "{IfUpgraded:show:Apply {VulnerablePower:diff()} Vulnerable. Downgrade this card.|Gain {Block:diff()} Block. Apply {WeakPower:diff()} Weak. Upgrade this card.}",
+  "JINMOD-MISFORTUNE_TRIGGER.title": "Misfortune Trigger",
+  "JINMOD-MISFORTUNE_TRIGGER.description": "Deal {Damage:diff()} damage. Add a random Curse to your discard pile.",
+  "JINMOD-CALAMITY.title": "Calamity",
+  "JINMOD-CALAMITY.description": "Deal {Damage:diff()} damage 9 times to random targets. You can be a target."
 }

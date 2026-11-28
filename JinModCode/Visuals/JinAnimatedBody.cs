@@ -448,6 +448,7 @@ public partial class JinAnimatedBody : Node2D
             _sprite.Play("intro_wait");
             _sprite.Frame = 0;
             UpdateOffset();
+            PlayVoice("intro_wait");        // Boss 开场台词（配置里配了 0.5 秒延迟 + 两句连播）
         }
         catch (Exception e)
         {
@@ -1583,6 +1584,7 @@ public partial class JinAnimatedBody : Node2D
 
     /// <summary>当前动作要顺序播放的语音队列（第一条在播时，其余在这里排队）。</summary>
     private readonly Queue<string> _voiceQueue = new();
+    private float _voiceGap;
 
     /// <summary>当前语音对应的动作名（查 CutShortAt 用）。</summary>
     private string? _voiceAnim;
@@ -1662,8 +1664,28 @@ public partial class JinAnimatedBody : Node2D
             _voiceAnim = anim;
             _voiceToken++;
 
+            // 句间间隔（上一句播完后等多久再播下一句）
+            _voiceGap = 0f;
+            if (cfg.GapBetweenLines != null) cfg.GapBetweenLines.TryGetValue(anim, out _voiceGap);
+
             _voicePlayer.Stop();
             _voicePlayer.VolumeDb = Mathf.LinearToDb(Mathf.Clamp(cfg.Volume, 0.001f, 1f));
+
+            // 延迟起播（例：Boss 开场先站 0.5 秒再开口）
+            float startDelay = 0f;
+            if (cfg.StartDelay != null) cfg.StartDelay.TryGetValue(anim, out startDelay);
+            if (startDelay > 0.02f && GetTree() != null)
+            {
+                int token = _voiceToken;
+                SceneTreeTimer delayTimer = GetTree().CreateTimer(startDelay);
+                delayTimer.Timeout += () =>
+                {
+                    if (token != _voiceToken) return;
+                    PlayNextVoice(token);
+                };
+                return;
+            }
+
             PlayNextVoice(_voiceToken);
         }
         catch (Exception e)
@@ -1674,6 +1696,25 @@ public partial class JinAnimatedBody : Node2D
 
     private void OnVoiceFinished()
     {
+        if (_voiceQueue.Count == 0)
+        {
+            PlayNextVoice(_voiceToken);
+            return;
+        }
+
+        // 句子之间留间隔
+        if (_voiceGap > 0.02f && GetTree() != null)
+        {
+            int token = _voiceToken;
+            SceneTreeTimer gapTimer = GetTree().CreateTimer(_voiceGap);
+            gapTimer.Timeout += () =>
+            {
+                if (token != _voiceToken) return;
+                PlayNextVoice(token);
+            };
+            return;
+        }
+
         PlayNextVoice(_voiceToken);
     }
 
@@ -1963,8 +2004,13 @@ public partial class JinAnimatedBody : Node2D
             _crestSprite.Texture = tex;
             _crestIsHakumen = hakumen;
             _crestFlipAtLaunch = _sprite != null && IsInstanceValid(_sprite) && _sprite.FlipH;
+            // 诊断用：把几层缩放都打出来，方便核对「纹章跟不跟人物一起缩放」
+            float gs = _sprite != null && IsInstanceValid(_sprite) ? _sprite.GlobalScale.X : 0f;
+            float ps = this.GlobalScale.X;
             MainFile.Logger.Info(
-                $"[JinMod] 纹章显示：{(hakumen ? "白面" : "琴恩")} {tex.GetWidth()}x{tex.GetHeight()} 基准缩放 {_baseScale:0.###}");
+                $"[JinMod] 纹章显示：{(hakumen ? "白面" : "琴恩")} {tex.GetWidth()}x{tex.GetHeight()}" +
+                $" 基准缩放 {_baseScale:0.###} 立绘全局缩放 {gs:0.###} 本体全局缩放 {ps:0.###}" +
+                $" 朝向 {(_crestFlipAtLaunch ? "左" : "右")}");
             _crestStartAt = NowSeconds();
             _crestSprite.Visible = true;
             ApplyCrestFrame(0.0);
@@ -2020,18 +2066,22 @@ public partial class JinAnimatedBody : Node2D
             return;
         }
 
-        float baseScale = _baseScale * cfg.Scale;
+        // 缩放跟立绘同步：须佐形态等动作会把立绘整体放大（AnimScales），
+        // 纹章必须乘同一个系数，否则人物变大而纹章不变。
+        string anim = _sprite != null && IsInstanceValid(_sprite) ? _sprite.Animation.ToString() : string.Empty;
+        float animScale = string.IsNullOrEmpty(anim) ? 1f : _cfg.ScaleFor(anim);
+        float baseScale = _baseScale * animScale * cfg.Scale;
         _crestSprite.Scale = new Vector2(baseScale, baseScale) * grow;
         _crestSprite.Modulate = new Color(1f, 1f, 1f, alpha);
-        // 朝向用触发时的那一帧，演出里被镜像也不跟着翻
-        _crestSprite.FlipH = _crestFlipAtLaunch;
+        // 纹章贴图**不镜像**（转身时保持原朝向），但位置要跟着翻过去
+        _crestSprite.FlipH = false;
 
         // 位置：默认放在角色身体中段，跟着立绘的水平/竖直微调
-        float width = _crestSprite.Texture?.GetWidth() ?? 0f;
-        float height = _crestSprite.Texture?.GetHeight() ?? 0f;
         float yCenter = -TargetHeight * 0.5f;
+        bool facingLeft = _sprite != null && IsInstanceValid(_sprite) && _sprite.FlipH;
+        float offsetX = facingLeft ? -cfg.OffsetX : cfg.OffsetX;
         // 钉在「站姿位置」：演出里琴恩会瞬移（虚空刃雪风冲刺等），纹章不跟着走
-        Vector2 local = new Vector2(cfg.OffsetX, yCenter + cfg.OffsetY);
+        Vector2 local = new Vector2(offsetX, yCenter + cfg.OffsetY);
         local += _homePos - Position;
         _crestSprite.Position = local;
     }

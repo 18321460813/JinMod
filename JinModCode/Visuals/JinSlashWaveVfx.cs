@@ -18,7 +18,7 @@ public partial class JinSlashWaveVfx : Node2D
 {
     private const int FrameCount = 15;
     private const float JinTargetHeight = 278f;   // 琴恩在战斗里的显示身高
-    private const float WaveContentHeight = 382f; // 切好的帧里气刃的最大内容高度
+    private const float WaveContentHeight = 291f; // 切好的帧里气刃的最大内容高度
 
     private AnimatedSprite2D? _sprite;
     private float _dir = 1f;
@@ -95,9 +95,13 @@ public partial class JinSlashWaveVfx : Node2D
         // 飞行方向：和琴恩朝向一致
         _dir = desiredRight ? 1f : -1f;
 
-        // 匀速：第 ReachEdgeFrame 帧（0 基）到达屏幕边缘
+        // 速度：朝左朝右必须一样快。
+        // 原来用「到朝向那一侧屏幕边缘的距离」算，琴恩站在左侧时朝左只有 300px、
+        // 朝右有 1600px，速度差 5 倍 —— 所以改成用「一屏宽」当参考距离。
         float timeToEdge = Mathf.Max(0.05f, cfg.ReachEdgeFrame / fps);
-        _speed = DistanceToEdge(body) / timeToEdge;
+        Vector2 view = GetViewport()?.GetVisibleRect().Size ?? new Vector2(1920f, 1080f);
+        float reference = Mathf.Max(1200f, view.X);
+        _speed = cfg.Speed > 1f ? cfg.Speed : reference / timeToEdge;
     }
 
     /// <summary>从琴恩当前位置到对应方向屏幕边缘的距离（像素）。</summary>

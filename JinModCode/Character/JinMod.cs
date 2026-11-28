@@ -82,6 +82,14 @@ public class JinMod : PlaceholderCharacterModel
         }
     }
     public override string CustomIconTexturePath => "character_icon_char_name.png".CharacterUiPath();
+
+    /// <summary>
+    /// 头像的「描边层」：远古对话气泡 / HUD 头像下面垫的那张。
+    /// 不提供的话会落回原版默认图，看起来像有个灰影压在琴恩头像下面。
+    /// 素材是「纯白剪影」（RGB 全 255，alpha 沿用头像）。
+    /// </summary>
+    public override string CustomIconOutlineTexturePath =>
+        "character_icon_char_name_outline.png".CharacterUiPath();
     public override string CustomCharacterSelectIconPath => "char_select_char_name.png".CharacterUiPath();
     public override string CustomCharacterSelectLockedIconPath => "char_select_char_name_locked.png".CharacterUiPath();
     public override string CustomMapMarkerPath => "map_marker_char_name.png".CharacterUiPath();

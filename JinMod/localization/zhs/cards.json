@@ -118,12 +118,18 @@
   "JINMOD-COMBO_STUDY.title": "连段学习",
   "JINMOD-COMBO_STUDY.description": "获得{Block:diff()}点格挡。给手牌中的一张牌添加保留。",
   "JINMOD-COMBO_STUDY.selectionScreenPrompt": "选择要添加保留的卡牌。",
-  "JINMOD-NETWORK_LAG.title": "网络延迟",
+  "JINMOD-NETWORK_LAG.title": "放帧",
   "JINMOD-NETWORK_LAG.description": "在本回合保留你的手牌。在下回合，抽{Cards}张牌并获得{Energy:energyIcons()}。",
   "JINMOD-ACTIVE_STATE.title": "活性状态",
   "JINMOD-ACTIVE_STATE.description": "获得{Multiplier:diff()}×本场战斗中所打出攻击牌数的活力。",
   "JINMOD-EROSION.title": "侵蚀",
   "JINMOD-EROSION.description": "造成{Damage:diff()}点伤害。获得1层脆弱。随机将你手牌中的一张牌变化为这张牌。",
   "JINMOD-JIN_SLASH_WAVE.title": "Jin斩波",
-  "JINMOD-JIN_SLASH_WAVE.description": "对所有敌人造成{Damage:diff()}点伤害。所有敌人在本回合失去{StrengthLoss:diff()}点力量。"
+  "JINMOD-JIN_SLASH_WAVE.description": "对所有敌人造成{Damage:diff()}点伤害。所有敌人在本回合失去{StrengthLoss:diff()}点力量。",
+  "JINMOD-FOOTSIES.title": "立回",
+  "JINMOD-FOOTSIES.description": "{IfUpgraded:show:给予{VulnerablePower:diff()}层易伤。降级这张牌。|获得{Block:diff()}点格挡，给予{WeakPower:diff()}层虚弱。升级这张牌。}",
+  "JINMOD-MISFORTUNE_TRIGGER.title": "厄运扳机",
+  "JINMOD-MISFORTUNE_TRIGGER.description": "造成{Damage:diff()}点伤害。将一张随机诅咒加入你的弃牌堆。",
+  "JINMOD-CALAMITY.title": "灾难",
+  "JINMOD-CALAMITY.description": "随机造成{Damage:diff()}点伤害9次。这张牌的目标包括你。"
 }

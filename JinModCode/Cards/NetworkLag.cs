@@ -8,7 +8,7 @@ using MegaCrit.Sts2.Core.Models.Powers;
 namespace JinMod.JinModCode.Cards;
 
 /// <summary>
-/// 网络延迟。1 费技能，罕见。
+/// 放帧（原「网络延迟」）。1 费技能，罕见。
 /// 在本回合保留你的手牌。在下回合，抽 1 张牌并获得 1(2) 点能量。
 ///
 /// 参考原版「汇流」（Convergence）：RetainHandPower + 下回合能量；

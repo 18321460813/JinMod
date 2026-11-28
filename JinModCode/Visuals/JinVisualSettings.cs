@@ -216,8 +216,14 @@ public sealed class SlashWaveSettings
     /// <summary>素材默认朝向是否为「朝左」（本套素材是朝左画的，所以默认 true）。</summary>
     public bool ArtFacesLeft { get; set; } = true;
 
-    /// <summary>第几帧到达屏幕边缘（0 基）。默认第 10 帧。</summary>
+    /// <summary>第几帧到达屏幕边缘（0 基）。默认第 10 帧。用于自动算速度。</summary>
     public int ReachEdgeFrame { get; set; } = 10;
+
+    /// <summary>
+    /// 固定速度（像素/秒）。&gt;0 时直接用它，不再按「第几帧到屏幕边缘」自动算。
+    /// 自动算时用「一屏宽 / 到边缘的帧数」当参考距离，所以朝左朝右速度一致。
+    /// </summary>
+    public float Speed { get; set; } = 0f;
 
     /// <summary>触发帧（0 基）：冻牙冰刃 / OD 版播到这一帧时冒出剑气。默认第 12 帧。</summary>
     public int TriggerFrame { get; set; } = 12;
@@ -294,6 +300,17 @@ public sealed class VoiceSettings
     /// 例："RandomOneOf": [ "ice_wing" ] → 冰翼月鸣在两条台词里随机一条。
     /// </summary>
     public List<string> RandomOneOf { get; set; } = new();
+
+    /// <summary>
+    /// 「延迟起播」：动作名 → 秒。到点后才开始播 Lines 里的语音（例：Boss 开场先站 0.5 秒再开口）。
+    /// </summary>
+    public Dictionary<string, float> StartDelay { get; set; } = new();
+
+    /// <summary>
+    /// 同一条目里多句语音之间的间隔（动作名 → 秒）。上一句播完后等这么久再播下一句。
+    /// 例：Boss 开场两句之间停 0.5 秒。
+    /// </summary>
+    public Dictionary<string, float> GapBetweenLines { get; set; } = new();
 
     /// <summary>
     /// 「轮流播」的动作名列表：Lines 里那组 wav 按顺序循环（第 1 次播第 1 条，第 2 次第 2 条…）。

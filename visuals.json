@@ -792,6 +792,7 @@
     "HeightScale": 2.0,
     "Fps": 20.0,
     "ReachEdgeFrame": 10,
+      "Speed": 0.0,
     "TriggerFrame": 12,
     "OffsetX": 0.0,
     "OffsetY": -100.0,
@@ -801,6 +802,10 @@
     "Enabled": true,
     "Volume": 0.8,
     "Lines": {
+      "intro_wait": [
+        "res://JinMod/voice/intro_b.wav",
+        "res://JinMod/voice/intro_a.wav"
+      ],
       "ice_fang_blade": [
         "res://JinMod/voice/ice_fang_blade_a.wav"
       ],
@@ -853,6 +858,10 @@
     "CycleOneOf": [
       "ice_wing"
     ],
+      "_StartDelayNote": "动作名 → 秒：到点后才开始播该动作的语音（Boss 开场 0.5s）。",
+      "StartDelay": { "intro_wait": 0.5 },
+      "_GapBetweenLinesNote": "同一条目里多句语音之间的间隔（动作名 → 秒）。",
+      "GapBetweenLines": { "intro_wait": 0.5 },
     "Overlay": {
       "susanoo": [
         {
