@@ -127,7 +127,7 @@
   "JINMOD-JIN_SLASH_WAVE.title": "Jin Slash Wave",
   "JINMOD-JIN_SLASH_WAVE.description": "Deal {Damage:diff()} damage to ALL enemies. ALL enemies lose {StrengthLoss:diff()} Strength this turn.",
   "JINMOD-FOOTSIES.title": "Footsies",
-  "JINMOD-FOOTSIES.description": "{IfUpgraded:show:Apply {VulnerablePower:diff()} Vulnerable. Downgrade this card.|Gain {Block:diff()} Block. Apply {WeakPower:diff()} Weak. Upgrade this card.}",
+  "JINMOD-FOOTSIES.description": "{IfUpgraded:show:Apply {VulnerablePower:diff()} Vulnerable. Draw {Cards:diff()} cards. Downgrade this card.|Gain {Block:diff()} Block. Apply {WeakPower:diff()} Weak. Upgrade this card.}",
   "JINMOD-MISFORTUNE_TRIGGER.title": "Misfortune Trigger",
   "JINMOD-MISFORTUNE_TRIGGER.description": "Deal {Damage:diff()} damage. Add a random Curse to your discard pile.",
   "JINMOD-CALAMITY.title": "Calamity",

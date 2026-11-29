@@ -127,7 +127,7 @@
   "JINMOD-JIN_SLASH_WAVE.title": "Jin斩波",
   "JINMOD-JIN_SLASH_WAVE.description": "对所有敌人造成{Damage:diff()}点伤害。所有敌人在本回合失去{StrengthLoss:diff()}点力量。",
   "JINMOD-FOOTSIES.title": "立回",
-  "JINMOD-FOOTSIES.description": "{IfUpgraded:show:给予{VulnerablePower:diff()}层易伤。降级这张牌。|获得{Block:diff()}点格挡，给予{WeakPower:diff()}层虚弱。升级这张牌。}",
+  "JINMOD-FOOTSIES.description": "{IfUpgraded:show:给予{VulnerablePower:diff()}层易伤，抽{Cards:diff()}张牌。降级这张牌。|获得{Block:diff()}点格挡，给予{WeakPower:diff()}层虚弱。升级这张牌。}",
   "JINMOD-MISFORTUNE_TRIGGER.title": "厄运扳机",
   "JINMOD-MISFORTUNE_TRIGGER.description": "造成{Damage:diff()}点伤害。将一张随机诅咒加入你的弃牌堆。",
   "JINMOD-CALAMITY.title": "灾难",

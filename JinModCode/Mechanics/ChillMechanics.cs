@@ -68,9 +68,33 @@ public static class ChillMechanics
         }
     }
 
-    /// <summary>当前该敌人的冰寒阈值（初始 2，每次转化后 +1）。</summary>
+    /// <summary>
+    /// 联机人数（单人 = 1）。多人时冻结阈值整体放大，避免多人叠加冰寒过强。
+    /// </summary>
+    public static int PlayerCount(Creature target)
+    {
+        try
+        {
+            return Math.Max(1, target.CombatState?.Players.Count ?? 1);
+        }
+        catch
+        {
+            return 1;
+        }
+    }
+
+    /// <summary>基础阈值 = 2 × 人数（单人 2，4 人 8）。</summary>
+    public static int BaseThreshold(Creature target) => 2 * PlayerCount(target);
+
+    /// <summary>每次冻结后阈值增量 = 人数（单人 +1，4 人 +4）。</summary>
+    public static int StepPerFreeze(Creature target) => PlayerCount(target);
+
+    /// <summary>
+    /// 当前该敌人的冰寒阈值。
+    /// 单人：2 → 3 → 4 …；4 人：8 → 12 → 16 …
+    /// </summary>
     public static int GetThreshold(Creature target)
-        => 2 + target.GetPowerAmount<ChillStagePower>();
+        => BaseThreshold(target) + StepPerFreeze(target) * target.GetPowerAmount<ChillStagePower>();
 
     /// <summary>
     /// 把「阈值」同步进冰寒能力的卡面变量。

@@ -14,8 +14,8 @@ namespace JinMod.JinModCode.Powers;
 /// 关键：转化逻辑写在 AfterPowerAmountChanged 里，所以**任何**增加冰寒的来源
 /// （卡牌、遗物、控制台指令、其它 mod）都会正确地触发转化。
 ///
-/// 规则：层数达到阈值 → 给予 1 层冻结 → 清空全部冰寒层数 → 该敌人阈值 +1。
-/// 阈值 = 2 + 已转化次数，每个敌人各自独立（存在该生物的 ChillStagePower 上）。
+/// 规则：层数达到阈值 → 给予 1 层冻结 → 清空全部冰寒层数 → 该敌人阈值提高。
+/// 阈值 = 2×人数 + 人数×已转化次数，每个敌人各自独立（存在该生物的 ChillStagePower 上）。
 /// </summary>
 public class ChillPower : JinModPower
 {
@@ -23,6 +23,11 @@ public class ChillPower : JinModPower
 
     public override PowerStackType StackType => PowerStackType.Counter;
 
+    /// <summary>
+    /// 阈值（显示用）。真正计算在 ChillMechanics.GetThreshold：
+    /// 基础 = 2 × 人数，每次冻结 + 人数。这里给 2 只是初始占位值，
+    /// 每次层数变化都会由 SyncThreshold 覆盖。
+    /// </summary>
     protected override IEnumerable<DynamicVar> CanonicalVars => [new DynamicVar("Threshold", 2m)];
 
     public override async Task AfterPowerAmountChanged(
@@ -48,7 +53,7 @@ public class ChillPower : JinModPower
         // 清空该敌人身上全部冰寒层数
         await PowerCmd.Remove(this);
 
-        // 该敌人的阈值 +1
+        // 该敌人的阈值提高（单人 +1，多人 +人数）
         await PowerCmd.Apply<ChillStagePower>(choiceContext, Owner, 1, applier, cardSource, silent: true);
     }
 }

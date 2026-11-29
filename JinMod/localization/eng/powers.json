@@ -1,7 +1,7 @@
 {
   "JINMOD-CHILL_POWER.title": "Chill",
-  "JINMOD-CHILL_POWER.description": "When Chill reaches its threshold, all Chill is cleared, 1 Freeze is applied, and this creature's threshold increases by 1.",
-  "JINMOD-CHILL_POWER.smartDescription": "{Amount} Chill. At {Threshold}, all Chill is cleared and 1 Freeze is applied; the threshold then increases by 1.",
+  "JINMOD-CHILL_POWER.description": "When Chill reaches the threshold, clear all Chill and apply 1 Freeze; the threshold then increases.",
+  "JINMOD-CHILL_POWER.smartDescription": "{Amount} Chill. At {Threshold} Chill, clear all Chill and apply 1 Freeze; the threshold then increases.",
   "JINMOD-FREEZE_POWER.title": "Freeze",
   "JINMOD-FREEZE_POWER.description": "This creature skips its turn.",
   "JINMOD-FREEZE_POWER.smartDescription": "Skips its turn for {Amount} more turn(s).",

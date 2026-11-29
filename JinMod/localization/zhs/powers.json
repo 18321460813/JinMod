@@ -1,7 +1,7 @@
 {
   "JINMOD-CHILL_POWER.title": "冰寒",
-  "JINMOD-CHILL_POWER.description": "冰寒达到阈值时，清空全部冰寒层数并给予1层冻结，之后该敌人的阈值+1。",
-  "JINMOD-CHILL_POWER.smartDescription": "冰寒{Amount}层。达到{Threshold}层时，清空全部冰寒层数并给予1层冻结，之后该敌人的阈值+1。",
+  "JINMOD-CHILL_POWER.description": "冰寒达到阈值时，清空全部冰寒层数并给予1层冻结，之后该敌人的阈值提高。",
+  "JINMOD-CHILL_POWER.smartDescription": "冰寒{Amount}层。达到{Threshold}层时，清空全部冰寒层数并给予1层冻结，之后该敌人的阈值提高。",
   "JINMOD-FREEZE_POWER.title": "冻结",
   "JINMOD-FREEZE_POWER.description": "该角色跳过本回合。",
   "JINMOD-FREEZE_POWER.smartDescription": "剩余{Amount}个回合跳过行动。",

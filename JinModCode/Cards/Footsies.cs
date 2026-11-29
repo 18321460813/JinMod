@@ -11,7 +11,7 @@ namespace JinMod.JinModCode.Cards;
 /// 立回。1 费技能，罕见。
 ///
 /// 未升级（立回）：获得 8 点格挡，给予 1 层虚弱。打出后**把这张牌升级**。
-/// 升级后（立回+）：0 费，给予 2 层易伤。打出后**把这张牌降级**。
+/// 升级后（立回+）：0 费，给予 1 层易伤并抽 2 张牌。打出后**把这张牌降级**。
 ///
 /// 所以它会一直在「1 费挡+虚弱」和「0 费易伤」之间来回翻面：
 /// 打出前是哪一面就结算哪一面，结算完翻到另一面。
@@ -28,7 +28,8 @@ public class Footsies : JinModCard
     [
         new BlockVar(8m, ValueProp.Move),
         new PowerVar<WeakPower>(1m),
-        new PowerVar<VulnerablePower>(2m),
+        new PowerVar<VulnerablePower>(1m),
+        new CardsVar(2),
     ];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
@@ -37,7 +38,7 @@ public class Footsies : JinModCard
 
         if (IsUpgraded)
         {
-            // 立回+：0 费，给 2 层易伤，然后降级回「立回」
+            // 立回+：0 费，给 1 层易伤 + 抽 2 张牌，然后降级回「立回」
             await PowerCmd.Apply<VulnerablePower>(
                 choiceContext,
                 cardPlay.Target,
@@ -45,7 +46,9 @@ public class Footsies : JinModCard
                 Owner.Creature,
                 this);
 
-            MainFile.Logger.Info("[JinMod] 立回+：给予易伤后降级");
+            await CardPileCmd.Draw(choiceContext, DynamicVars["Cards"].BaseValue, Owner);
+
+            MainFile.Logger.Info("[JinMod] 立回+：易伤+抽牌后降级");
             CardCmd.Downgrade(this);
             return;
         }
