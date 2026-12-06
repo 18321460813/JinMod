@@ -1,0 +1,79 @@
+﻿### 卡牌
+JINMOD-ACTIVE_STATE         活性状态        Active State
+JINMOD-BATTLE_SPIRIT        战意            Battle Spirit
+JINMOD-BITTER_COLD          酷寒            Bitter Cold
+JINMOD-BLADE_DRAW_GUARD     拔刀格挡        Blade-Draw Guard
+JINMOD-BLIZZARD             吹雪            Blizzard
+JINMOD-BOUNDARY_SALVAGE     境界打捞        Boundary Salvage
+JINMOD-CALAMITY             灾难            Calamity
+JINMOD-COLD_WAVE            寒潮            Cold Wave
+JINMOD-COMBO_CHART          连招表          Combo Chart
+JINMOD-COMBO_STUDY          连段学习        Combo Study
+JINMOD-CONTINUITY_CHANGE    连续变换        Continuity Change
+JINMOD-CRYSTAL_STRIKE       突晶击          Crystal Strike
+JINMOD-DAMAGE_CORRECTION    伤害修正        Damage Correction
+JINMOD-DEFEND_JIN           防御            Defend
+JINMOD-DISTORTION           扭曲            Distortion
+JINMOD-EDGE_PRESSURE        版边压制        Edge Pressure
+JINMOD-EROSION              侵蚀            Erosion
+JINMOD-EXTREME_DODGE        极限闪避        Extreme Dodge
+JINMOD-FIGHT                战！            Fight!
+JINMOD-FOOTSIES             立回            Footsies
+JINMOD-FROSTBREAK           冰天断华        Frostbreak
+JINMOD-FROSTWING_BLADE      冰翔剑          Frostwing Blade
+JINMOD-FROST_FLASH          冰刹翔          Frost Flash
+JINMOD-HANDSOME_MODE        帅气模式        Handsome Mode
+JINMOD-ICE_BLOSSOM          冰花            Ice Blossom
+JINMOD-ICE_FANG_BLADE       冻牙冰刃        Ice Fang Blade
+JINMOD-ICE_SEAL             冰封            Ice Seal
+JINMOD-ICE_SLASH_FLASH      冰斩闪          Ice Slash Flash
+JINMOD-ICE_SPIKE_STRIKE     冰锥打击        Ice Spike Strike
+JINMOD-ICE_WALL             冰墙            Ice Wall
+JINMOD-ICE_WING_MOON_CRY    冰翼月鸣        Ice Wing Moon Cry
+JINMOD-INFINITE_FIREPOWER   无限火力        Infinite Firepower
+JINMOD-JIN_SLASH_WAVE       Jin斩波         Jin Slash Wave
+JINMOD-MISFORTUNE_TO_FORTUNE 转祸为福        Misfortune Into Fortune
+JINMOD-MISFORTUNE_TRIGGER   厄运扳机        Misfortune Trigger
+JINMOD-MIST_SPEAR           雾枪            Mist Spear
+JINMOD-MIXUP                二择            Mix-up
+JINMOD-MOONLIT_ICE_PALACE   月下冰楼        Moonlit Ice Palace
+JINMOD-NETWORK_LAG          放帧            Frame Delay
+JINMOD-NORMAL_THROW         普通投技        Normal Throw
+JINMOD-NUOBAO_PIAN          诺宝片          Nuobao Tablet
+JINMOD-ORDER                秩序            Order
+JINMOD-OVERDRAFT            透支            Overdraft
+JINMOD-OVERLOAD_BLADE       超载绝刀        Overload Blade
+JINMOD-PURGATORY_NIGHT      炼狱冰夜        Purgatory Night
+JINMOD-QUICK_CANCEL         快速取消        Quick Cancel
+JINMOD-REPEATED_FREEZE      暴风雪          Snowstorm
+JINMOD-REREAD               复读            Reread
+JINMOD-SEARING_BURST        灼热冲爆        Searing Burst
+JINMOD-SHATTER_ICE          裂冰            Shatter Ice
+JINMOD-SLASH                斩击            Slash
+JINMOD-SNOWFLAKE_DUST       雪华尘          Snowflake Dust
+JINMOD-SPINEL_SLASH         尖晶斩          Spinel Slash
+JINMOD-STRIKE_JIN           打击            Strike
+JINMOD-SUPER_OVERLOAD_BLADE 超级强的超载绝刀 Super Overload Blade
+JINMOD-SUSANOO_FORM         须佐形态        Susanoo Form
+JINMOD-TAUNT                挑衅            Taunt
+JINMOD-THROW_BREAK          拆投            Throw Break
+JINMOD-TWIN_FROST_CHAIN     冰连双          Twin Frost Chain
+JINMOD-VOID_SNOWSTORM       虚空刃雪风      Void Snowstorm
+JINMOD-XIONG_DAO            兄岛            Xiong Dao
+JINMOD-ZERO_BLADE           零刀            Zero Blade
+
+### 遗物
+JINMOD-AVALANCHE      雪崩    Avalanche
+JINMOD-FLAWLESS_REWARD 无伤奖励 Flawless Reward
+JINMOD-IKARUGA_HERO   斑鸠英雄 Hero of Ikaruga
+JINMOD-MINI_JIN       迷你琴恩 Mini Jin
+JINMOD-ORDER_POWER    秩序之力 Order Power
+JINMOD-QUICK_RELOAD   快速填装 Quick Reload
+JINMOD-SNOWSTORM      凛冬    Deep Winter
+JINMOD-SNOW_WOMAN     雪女    Snow Woman
+JINMOD-THERMOMETER    温度计  Thermometer
+
+### 药水
+JINMOD-BOTTLED_HAIL_POTION 瓶装冰雹 Bottled Hail
+JINMOD-ENERGY_DRINK_POTION 功能饮料 Energy Drink
+JINMOD-MAGIC_ESSENCE_POTION 魔素药水 Magic Essence

@@ -10,14 +10,14 @@ using MegaCrit.Sts2.Core.ValueProps;
 namespace JinMod.JinModCode.Relics;
 
 /// <summary>
-/// 无伤奖励（稀有遗物）。战斗结束时，如果你没有受到伤害，获得 30 金币。
+/// 无伤奖励（稀有遗物）。战斗结束时，如果你没有受到伤害，获得 50 金币。
 ///
 /// 「受到伤害」按**未格挡的伤害**算：格挡住的攻击不算受伤。
 /// 每场战斗开始清零标记，结算时给钱并清标记。
 /// </summary>
 public class FlawlessReward : JinModRelic
 {
-    private const int GoldReward = 30;
+    private const int GoldReward = 50;
 
     private bool _tookDamageThisCombat;
 

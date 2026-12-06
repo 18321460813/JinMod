@@ -10,32 +10,31 @@ namespace JinMod.JinModCode.Cards;
 
 /// <summary>
 /// 无限火力。1 费能力，稀有。
-/// 当一名敌人被冻结时，获得 1(2) 点能量。
+/// 每当你花费热气值时，获得 1 点能量。升级：获得**固有**（没升级就没有）。
 ///
-/// 没有「每回合一次」限制：一回合冻住多个敌人就回多次能量。
+/// 触发点挂在 HeatMechanics.TrySpendHeat（热气值消耗的唯一出口）上，
+/// 所以所有「热气值N：」牌的消耗都能吃到；须佐形态期间「不消耗热气」的那部分不触发（因为没扣）。
+/// 只「获得热气」不触发。
 /// </summary>
 public class InfiniteFirepower : JinModCard
 {
-    private const string EnergyKey = "Energy";
-
     public InfiniteFirepower() : base(1, CardType.Power, CardRarity.Rare, TargetType.Self)
     {
     }
 
-    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
-        [FreezeMechanics.CreateTip(), ChillMechanics.CreateTip()];
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [HeatMechanics.CreateTip()];
 
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DynamicVar(EnergyKey, 1m)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new EnergyVar(1)];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         await PowerCmd.Apply<InfiniteFirepowerPower>(
-            choiceContext, Owner.Creature, DynamicVars[EnergyKey].BaseValue, Owner.Creature, this);
+            choiceContext, Owner.Creature, DynamicVars["Energy"].BaseValue, Owner.Creature, this);
     }
 
     protected override void OnUpgrade()
     {
-        // 1 → 2 点能量
-        DynamicVars[EnergyKey].UpgradeValueBy(1m);
+        // 升级：获得固有
+        AddKeyword(CardKeyword.Innate);
     }
 }

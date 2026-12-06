@@ -893,7 +893,7 @@
     "FadeOut": 0.3,
     "ScaleEnd": 1.5,
     "Scale": 2.5,
-    "OffsetX": -35,
+    "OffsetX": -40,
     "OffsetY": -50,
     "Anims": [
       "overload",

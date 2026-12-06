@@ -22,7 +22,9 @@ public class EdgePressure : JinModCard
     }
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DynamicVar("CardPlay", 3m), new DynamicVar(EnergyKey, 1m)];
+        // 能量必须用 EnergyVar：卡面 {Energy:energyIcons()} 只认 EnergyVar / 数值，
+        // 用普通 DynamicVar 会抛 LocException，整段描述退回原文（会露出占位符）。
+        [new DynamicVar("CardPlay", 3m), new EnergyVar(1)];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {

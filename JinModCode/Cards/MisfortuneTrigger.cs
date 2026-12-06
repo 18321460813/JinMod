@@ -10,7 +10,7 @@ using MegaCrit.Sts2.Core.ValueProps;
 namespace JinMod.JinModCode.Cards;
 
 /// <summary>
-/// 厄运扳机。0 费攻击，稀有。造成 20(25) 点伤害，然后把一张随机诅咒加入你的弃牌堆。
+/// 厄运扳机。0 费攻击，稀有。造成 25(30) 点伤害，然后把一张随机诅咒加入你的弃牌堆。
 ///
 /// 诅咒池与原版「纽奥的骨头」一致：
 ///   CurseCardPool.GetUnlockedCards(...) + CanBeGeneratedByModifiers，再 orderby Id 保证确定性。
@@ -22,7 +22,7 @@ public class MisfortuneTrigger : JinModCard
     {
     }
 
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(20m, ValueProp.Move)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(25m, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {

@@ -47,16 +47,18 @@ public static class HeatMechanics
     {
         if (cost <= 0) return true;
 
-        // 须佐形态：攻击牌的热气段无条件触发、不消耗热气值
-        if (source?.Type == CardType.Attack && owner.HasPower<SusanooFormPower>())
-        {
-            return true;
-        }
-
         var heat = owner.GetPower<HeatPower>();
         if (heat == null || heat.Amount < cost) return false;
 
         await PowerCmd.ModifyAmount(choiceContext, heat, -cost, owner, source, silent: true);
+
+        // 「无限火力」：每当你花费热气值时，获得能量
+        var firepower = owner.GetPower<InfiniteFirepowerPower>();
+        if (firepower != null)
+        {
+            await firepower.OnHeatSpent(choiceContext);
+        }
+
         return true;
     }
 

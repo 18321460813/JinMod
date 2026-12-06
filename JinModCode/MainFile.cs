@@ -16,6 +16,9 @@ public partial class MainFile : Node
 
     public static void Initialize()
     {
+        // 自定义本地化表（首启弹窗那封信）。必须在 LocManager 加载语言之前注册。
+        BaseLib.Utils.CustomLocTableManager.Register("jinmod_misc");
+
         var assembly = Assembly.GetExecutingAssembly();
 
         //If you want to use scripts defined in your mod for Godot scenes, uncomment the following line.

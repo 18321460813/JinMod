@@ -11,13 +11,9 @@ namespace JinMod.JinModCode.Cards;
 
 /// <summary>
 /// 须佐形态。3 费能力，稀有。虚无。
-/// 每当你使用攻击牌时，触发超载和热气值效果且不消耗热气值。
+/// 在你的回合开始时，将 1 张「须佐单元」加入你的手牌。
+/// 在你的回合结束时，如果本回合没有敌人死亡，失去 1 点生命。
 /// 升级：去掉虚无。
-///
-/// 实现上没有逐张牌改逻辑，而是改了两个判定入口：
-///   · OverloadMechanics.IsOverloaded → 形态期间返回 true（视觉也按超载处理）
-///   · HeatMechanics.TrySpendHeat    → 形态期间攻击牌直接返回 true 且不扣热气
-/// 所以以后新增的「超载：」「热气值N：」牌会自动吃到这个形态的加成。
 /// </summary>
 public class SusanooForm : JinModCard
 {
@@ -27,8 +23,9 @@ public class SusanooForm : JinModCard
 
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Ethereal];
 
+    // 悬浮时把「须佐单元」这张牌本身弹出来（和原版「无尽刀刃」悬浮弹小刀一样）
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
-        [OverloadMechanics.CreateTip(), HeatMechanics.CreateTip()];
+        [HoverTipFactory.FromCard<SusanooUnit>()];
 
     protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<SusanooFormPower>(1m)];
 
@@ -49,6 +46,7 @@ public class SusanooForm : JinModCard
 
     protected override void OnUpgrade()
     {
+        // 升级：去掉虚无
         RemoveKeyword(CardKeyword.Ethereal);
     }
 }
