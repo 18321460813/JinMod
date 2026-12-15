@@ -3,6 +3,7 @@ using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.MonsterMoves.Intents;
+using JinMod.JinModCode.Powers;
 
 namespace JinMod.JinModCode.Mechanics;
 
@@ -26,6 +27,37 @@ public static class StanceMechanics
         foreach (var enemy in combatState.Enemies)
         {
             if (enemy.IsDead) continue;
+
+            var intents = enemy.Monster?.NextMove?.Intents;
+            if (intents == null) continue;
+
+            foreach (var intent in intents)
+            {
+                if (intent.IntentType == IntentType.Attack) return enemy;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// 演出用：找出「第一个有攻击意图、且没有被冻结」的敌人来播出手动画。
+    ///
+    /// 为什么要排除冻结：被冻结的敌人这一回合根本不会出手，而且它的立绘被
+    /// FreezeTintDriver 定格住了 —— 动画切过去也会被立刻按回冻结姿势，
+    /// 看起来就像「全场没有怪出手」。全都被冻住时返回 null（不播动画）。
+    ///
+    /// 注意：只用于**动画**。当身判定仍然用 <see cref="FindAttackingEnemy"/>，
+    /// 因为冻结的敌人身上依然挂着攻击意图。
+    /// </summary>
+    public static Creature? FindAttackingEnemyForAnimation(ICombatState? combatState)
+    {
+        if (combatState == null) return null;
+
+        foreach (var enemy in combatState.Enemies)
+        {
+            if (enemy.IsDead) continue;
+            if (enemy.GetPowerAmount<FreezePower>() > 0) continue;   // 冻结的不出手
 
             var intents = enemy.Monster?.NextMove?.Intents;
             if (intents == null) continue;

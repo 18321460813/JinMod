@@ -144,5 +144,11 @@
   "JINMOD-SUSANOO_UNIT.title": "Susanoo Unit",
   "JINMOD-SUSANOO_UNIT.description": "Gain {Energy:energyIcons()}. Draw 1 card. Gain {StrengthPower:diff()} Strength.",
   "JINMOD-THREE_SHINING_GODS.title": "Three Shining Gods",
-  "JINMOD-THREE_SHINING_GODS.description": "Add a random {IfUpgraded:show:upgraded |}Unit card to your hand."
+  "JINMOD-THREE_SHINING_GODS.description": "Add a random {IfUpgraded:show:upgraded |}Unit card to your hand.",
+  "JINMOD-COUNTER_HIT.title": "Counter Hit",
+  "JINMOD-COUNTER_HIT.description": "Gain {Block:diff()} Block. (Stance: your Attacks deal double damage next turn.)",
+  "JINMOD-COMBO.title": "Combo",
+  "JINMOD-COMBO.description": "Gain {Energy:energyIcons()} for each card in your hand with Retain.",
+  "JINMOD-PRACTICE.title": "Practice",
+  "JINMOD-PRACTICE.description": "At the end of your turn, give a card in your hand Retain."
 }

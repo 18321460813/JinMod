@@ -19,6 +19,9 @@ public partial class MainFile : Node
         // 自定义本地化表（首启弹窗那封信）。必须在 LocManager 加载语言之前注册。
         BaseLib.Utils.CustomLocTableManager.Register("jinmod_misc");
 
+        // 预热「冻结染色」着色器：提前编译，并把编译结果写进日志
+        Visuals.FreezeTintDriver.Warmup();
+
         var assembly = Assembly.GetExecutingAssembly();
 
         //If you want to use scripts defined in your mod for Godot scenes, uncomment the following line.

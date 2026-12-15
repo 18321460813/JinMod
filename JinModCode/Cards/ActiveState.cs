@@ -45,7 +45,8 @@ public class ActiveState : JinModCard
             $"[JinMod] 活性状态：本场已打出 {attacksPlayed} 张攻击牌 → 获得 {vigor} 点活力");
     }
 
-    private int CountAttacksPlayedThisCombat()
+    /// <summary>本场战斗里该玩家打出的攻击牌数（卡面实时描述也用它）。</summary>
+    public int CountAttacksPlayedThisCombat()
     {
         try
         {

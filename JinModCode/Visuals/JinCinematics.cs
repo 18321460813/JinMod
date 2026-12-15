@@ -39,7 +39,7 @@ public static class JinCinematics
     {
         try
         {
-            Creature? attacker = StanceMechanics.FindAttackingEnemy(combatState);
+            Creature? attacker = StanceMechanics.FindAttackingEnemyForAnimation(combatState);
             if (attacker == null || attacker.GetCreatureNode() == null) return null;
             return CreatureCmd.TriggerAnim(attacker, "Attack", AttackWindupNormal);
         }
@@ -81,7 +81,7 @@ public static class JinCinematics
                 body.PlayVoidSnowstormParry();
             }
 
-            Creature? attacker = StanceMechanics.FindAttackingEnemy(combatState);
+            Creature? attacker = StanceMechanics.FindAttackingEnemyForAnimation(combatState);
             // 正常流程里 windup 已经在出牌瞬间就开始播了（和架势同帧）；调试指令没传就现在补一次
             Task? attack = windup;
             if (attack == null && attacker != null && attacker.GetCreatureNode() != null)
@@ -183,10 +183,12 @@ public static class JinCinematics
             if (!parryAlreadyPlaying) body.PlayVoidOdStance();
 
             Creature? attacker = StanceMechanics.FindAttackingEnemy(combatState);
+            // 演出只看「没被冻结的第一个攻击者」；attacker 仍用于决定落点/朝向
+            Creature? animAttacker = StanceMechanics.FindAttackingEnemyForAnimation(combatState);
             Task? attack = windup;
-            if (attack == null && attacker != null && attacker.GetCreatureNode() != null)
+            if (attack == null && animAttacker != null && animAttacker.GetCreatureNode() != null)
             {
-                attack = CreatureCmd.TriggerAnim(attacker, "Attack", AttackWindupNormal);
+                attack = CreatureCmd.TriggerAnim(animAttacker, "Attack", AttackWindupNormal);
             }
 
             if (attack != null)

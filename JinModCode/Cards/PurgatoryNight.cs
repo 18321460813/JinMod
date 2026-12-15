@@ -11,9 +11,9 @@ using JinMod.JinModCode.Visuals;
 namespace JinMod.JinModCode.Cards;
 
 /// <summary>
-/// 炼狱冰夜。3 费技能，稀有，消耗。
+/// 炼狱冰夜。3(2) 费技能，稀有，保留，消耗。
 /// 热气值100：给予所有敌人 1 层冻结；将所有生命值不大于其最大生命值 1/3 的敌人的生命值变为 0。
-/// 升级：获得保留。
+/// 升级：费用 3 → 2。
 ///
 /// 两段都在热气值 100 的门槛内（热气不足时连冻结也不给），顺序是「先集体冻结、再斩杀」。
 /// </summary>
@@ -25,9 +25,10 @@ public class PurgatoryNight : JinModCard
     {
     }
 
-    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Retain, CardKeyword.Exhaust];
 
-    protected override IEnumerable<IHoverTip> ExtraHoverTips => [FreezeMechanics.CreateTip()];
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [FreezeMechanics.CreateTip(), HoverTipFactory.FromKeyword(CardKeyword.Retain)];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
@@ -82,6 +83,7 @@ public class PurgatoryNight : JinModCard
 
     protected override void OnUpgrade()
     {
-        AddKeyword(CardKeyword.Retain);
+        // 3 → 2
+        EnergyCost.UpgradeBy(-1);
     }
 }

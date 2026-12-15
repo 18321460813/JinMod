@@ -144,5 +144,11 @@
   "JINMOD-SUSANOO_UNIT.title": "须佐单元",
   "JINMOD-SUSANOO_UNIT.description": "获得{Energy:energyIcons()}。抽1张牌。获得{StrengthPower:diff()}点力量。",
   "JINMOD-THREE_SHINING_GODS.title": "三辉神",
-  "JINMOD-THREE_SHINING_GODS.description": "将一张随机{IfUpgraded:show:升级过的|}单元牌加入你的手牌。"
+  "JINMOD-THREE_SHINING_GODS.description": "将一张随机{IfUpgraded:show:升级过的|}单元牌加入你的手牌。",
+  "JINMOD-COUNTER_HIT.title": "确反",
+  "JINMOD-COUNTER_HIT.description": "获得{Block:diff()}点格挡。（当身：在下个回合，你所有的攻击伤害翻倍。）",
+  "JINMOD-COMBO.title": "连段",
+  "JINMOD-COMBO.description": "你的手牌中每有一张有保留词条的牌，就获得{Energy:energyIcons()}。",
+  "JINMOD-PRACTICE.title": "练习",
+  "JINMOD-PRACTICE.description": "在你的回合结束时，给手牌中的1张牌添加保留。"
 }

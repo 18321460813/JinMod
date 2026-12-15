@@ -13,7 +13,7 @@ namespace JinMod.JinModCode.Cards;
 
 /// <summary>
 /// 侵蚀。1 费攻击，普通。
-/// 造成 13(16) 点伤害。获得 1 层脆弱。
+/// 造成 11(14) 点伤害。获得 1 层脆弱。
 /// 将你手牌中的一张牌变化为这张牌。
 ///
 /// 「变化成这张牌」参考原版「生长」（Growth）：用 <see cref="CardModel.CreateClone"/> 复制本体，
@@ -30,7 +30,7 @@ public class Erosion : JinModCard
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
         [HoverTipFactory.FromKeyword(CardKeyword.Exhaust), HoverTipFactory.FromPower<FrailPower>()];
 
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(13m, ValueProp.Move)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(11m, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
@@ -63,6 +63,6 @@ public class Erosion : JinModCard
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Damage.UpgradeValueBy(3m);   // 13 → 16
+        DynamicVars.Damage.UpgradeValueBy(3m);   // 11 → 14
     }
 }

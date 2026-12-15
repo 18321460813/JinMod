@@ -8,7 +8,7 @@ using MegaCrit.Sts2.Core.Models;
 namespace JinMod.JinModCode.Cards;
 
 /// <summary>
-/// 战！1(0) 费技能，稀有。消耗。抽 10 张牌，消耗所有非攻击牌。
+/// 战！1(0) 费技能，稀有。保留，消耗。抽 10 张牌，消耗所有非攻击牌。
 ///
 /// 消耗部分参考原版「重振精神」：取出全部非攻击牌再逐张消耗（先取快照，避免边遍历边改手牌）。
 /// 注意这张牌自己也是「非攻击牌」，但它在打出时已经离开手牌，不会被自己消耗。
@@ -23,10 +23,10 @@ public class Fight : JinModCard
 
     protected override IEnumerable<DynamicVar> CanonicalVars => [new DynamicVar("Draw", DrawCount)];
 
-    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Retain, CardKeyword.Exhaust];
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
-        [HoverTipFactory.FromKeyword(CardKeyword.Exhaust)];
+        [HoverTipFactory.FromKeyword(CardKeyword.Retain), HoverTipFactory.FromKeyword(CardKeyword.Exhaust)];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {

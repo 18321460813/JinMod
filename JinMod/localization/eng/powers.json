@@ -73,5 +73,12 @@
   "JINMOD-EDGE_PRESSURE_POWER.smartDescription": "Play {CardPlay} Attacks in a turn to gain {Amount:energyIcons()} next turn.",
   "JINMOD-REREAD_POWER.title": "Reread",
   "JINMOD-REREAD_POWER.description": "Cards you play are placed on top of your draw pile.",
-  "JINMOD-REREAD_POWER.smartDescription": "{Amount} {Amount:plural:turn|turns} left: cards you play are placed on top of your draw pile."
+  "JINMOD-REREAD_POWER.smartDescription": "{Amount} {Amount:plural:turn|turns} left: cards you play are placed on top of your draw pile.",
+  "JINMOD-COUNTER_READY_POWER.title": "Counter",
+  "JINMOD-COUNTER_READY_POWER.description": "At the start of your next turn, gain Double Damage.",
+  "JINMOD-COUNTER_READY_POWER.smartDescription": "At the start of your next turn, gain {Amount} Double Damage.",
+  "JINMOD-PRACTICE_POWER.title": "Practice",
+  "JINMOD-PRACTICE_POWER.description": "At the end of your turn, give a card in your hand Retain.",
+  "JINMOD-PRACTICE_POWER.smartDescription": "At the end of your turn, give {Amount} {Amount:plural:card|cards} in your hand Retain.",
+  "JINMOD-PRACTICE_POWER.selectionScreenPrompt": "Choose a card to give Retain."
 }

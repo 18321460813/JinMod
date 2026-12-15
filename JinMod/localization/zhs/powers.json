@@ -73,5 +73,12 @@
   "JINMOD-EDGE_PRESSURE_POWER.smartDescription": "本回合已打出若干攻击牌，满{CardPlay}张后下回合获得{Amount:energyIcons()}。",
   "JINMOD-REREAD_POWER.title": "复读",
   "JINMOD-REREAD_POWER.description": "你打出的牌会被置于你的抽牌堆顶端。",
-  "JINMOD-REREAD_POWER.smartDescription": "剩余{Amount}回合：你打出的牌会被置于你的抽牌堆顶端。"
+  "JINMOD-REREAD_POWER.smartDescription": "剩余{Amount}回合：你打出的牌会被置于你的抽牌堆顶端。",
+  "JINMOD-COUNTER_READY_POWER.title": "确反",
+  "JINMOD-COUNTER_READY_POWER.description": "在你的下个回合开始时，获得伤害翻倍。",
+  "JINMOD-COUNTER_READY_POWER.smartDescription": "下个回合开始时获得{Amount}层伤害翻倍。",
+  "JINMOD-PRACTICE_POWER.title": "练习",
+  "JINMOD-PRACTICE_POWER.description": "在你的回合结束时，给手牌中的1张牌添加保留。",
+  "JINMOD-PRACTICE_POWER.smartDescription": "在你的回合结束时，给手牌中的{Amount}张牌添加保留。",
+  "JINMOD-PRACTICE_POWER.selectionScreenPrompt": "选择要添加保留的卡牌。"
 }
