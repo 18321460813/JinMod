@@ -16,6 +16,8 @@ namespace JinMod.JinModCode.Cards;
 /// 升级：费用 3 → 2。
 ///
 /// 两段都在热气值 100 的门槛内（热气不足时连冻结也不给），顺序是「先集体冻结、再斩杀」。
+/// 冻结与起手动画第 18 帧（jn450_18）绑定：该帧第一次出现时结算；
+/// 斩杀仍然绑定在收尾 29add04 那一帧（时机未变）。
 /// </summary>
 public class PurgatoryNight : JinModCard
 {
@@ -35,10 +37,9 @@ public class PurgatoryNight : JinModCard
         if (!await HeatMechanics.TrySpendHeat(choiceContext, Owner.Creature, HeatCost, this)) return;
         if (CombatState == null) return;
 
-        // 效果不在出牌瞬间结算，而是等演出演到收尾快结束的时候（回调里触发）
-        async Task Effect()
+        // 冻结：绑定在起手第 18 帧（jn450_18）出现的瞬间
+        async Task Freeze()
         {
-            // 先给所有敌人 1 层冻结
             foreach (var enemy in CombatState.Enemies.ToList())
             {
                 if (enemy.IsDead) continue;
@@ -50,8 +51,11 @@ public class PurgatoryNight : JinModCard
                     Owner.Creature,
                     this);
             }
+        }
 
-            // 再斩杀：生命值不大于其最大生命值的 1/3
+        // 斩杀：仍然绑定在收尾 29add04 那一帧（时机未变）
+        async Task Effect()
+        {
             int executed = 0;
             foreach (var enemy in CombatState.Enemies.ToList())
             {
@@ -78,7 +82,7 @@ public class PurgatoryNight : JinModCard
             }
         }
 
-        await JinCinematics.PlayPurgatoryNightAsync(Owner.Creature, CombatState, Effect);
+        await JinCinematics.PlayPurgatoryNightAsync(Owner.Creature, CombatState, Effect, Freeze);
     }
 
     protected override void OnUpgrade()

@@ -80,5 +80,11 @@
   "JINMOD-PRACTICE_POWER.title": "Practice",
   "JINMOD-PRACTICE_POWER.description": "At the end of your turn, give a card in your hand Retain.",
   "JINMOD-PRACTICE_POWER.smartDescription": "At the end of your turn, give {Amount} {Amount:plural:card|cards} in your hand Retain.",
-  "JINMOD-PRACTICE_POWER.selectionScreenPrompt": "Choose a card to give Retain."
+  "JINMOD-PRACTICE_POWER.selectionScreenPrompt": "Choose a card to give Retain.",
+  "JINMOD-UNRESTRAINED_POWER.title": "Poise",
+  "JINMOD-UNRESTRAINED_POWER.description": "When you play a card from your hand, if its position in your hand is the same as the previous card you played this turn, draw 1 card.",
+  "JINMOD-UNRESTRAINED_POWER.smartDescription": "When you play a card from your hand, if its position in your hand is the same as the previous card you played this turn, draw {Amount} {Amount:plural:card|cards}.",
+  "JINMOD-ICE_WALL_PLUS_POWER.title": "Ice Wall+",
+  "JINMOD-ICE_WALL_PLUS_POWER.description": "At the start of each turn, lose 1 stack and add an Ice Blossom+ to your hand.",
+  "JINMOD-ICE_WALL_PLUS_POWER.smartDescription": "{Amount} {Amount:plural:stack|stacks} left: each turn start, lose 1 and add an Ice Blossom+."
 }

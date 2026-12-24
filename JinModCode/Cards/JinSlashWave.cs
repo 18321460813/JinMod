@@ -10,7 +10,7 @@ using JinMod.JinModCode.Powers;
 namespace JinMod.JinModCode.Cards;
 
 /// <summary>
-/// Jin斩波。1 费攻击，稀有。
+/// Jin斩波。1 费攻击，稀有，保留。
 /// 对所有敌人造成 5(7) 点伤害。所有敌人在本回合失去 5(7) 点力量。
 ///
 /// 参考原版「星灭」（DyingStar）：全体伤害 + 给每个敌人挂「本回合失力」。
@@ -22,8 +22,10 @@ public class JinSlashWave : JinModCard
     {
     }
 
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Retain];
+
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
-        [HoverTipFactory.FromPower<StrengthPower>()];
+        [HoverTipFactory.FromPower<StrengthPower>(), HoverTipFactory.FromKeyword(CardKeyword.Retain)];
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [

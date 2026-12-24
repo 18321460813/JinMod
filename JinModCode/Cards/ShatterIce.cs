@@ -10,7 +10,7 @@ using MegaCrit.Sts2.Core.HoverTips;
 namespace JinMod.JinModCode.Cards;
 
 /// <summary>
-/// 裂冰。0 费攻击，稀有。造成 4(7) 点伤害。
+/// 裂冰。0 费攻击，稀有。造成 5(8) 点伤害。
 /// 你每给予冰寒，就将这张牌从弃牌堆放回手牌（由 ChillMechanics 统一触发）。
 /// </summary>
 public class ShatterIce : JinModCard
@@ -21,7 +21,7 @@ public class ShatterIce : JinModCard
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [ChillMechanics.CreateTip(), FreezeMechanics.CreateTip()];
 
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(4m, ValueProp.Move)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(5m, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {

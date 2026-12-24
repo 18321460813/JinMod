@@ -523,17 +523,40 @@ public static class JinCinematics
         }
     }
 
+    /// <summary>炼狱冰夜：冻结绑定的那一帧（0 基）：jn450_18。</summary>
+    private const int PurgatoryFreezeFrame = 18;
+
+    /// <summary>等到「从 animStartAt 起算的第 target 秒」那一刻；用绝对时间点算剩余量，避免串行累加。</summary>
+    private static async Task WaitUntilAnimTime(float target, double animStartAt)
+    {
+        try
+        {
+            float elapsed = (float)(Time.GetTicksMsec() / 1000.0 - animStartAt);
+            float remain = target - elapsed;
+            if (remain > 0.02f)
+            {
+                await Cmd.CustomScaledWait(remain, remain, ignoreCombatEnd: true);
+            }
+        }
+        catch (Exception e)
+        {
+            MainFile.Logger.Warn($"[JinMod] 等待演出时间点失败（已忽略）：{e.Message}");
+        }
+    }
+
     /// <summary>
     /// 炼狱冰夜：起手（jn450 00~21）→ 吊在剑上随机抖动约 1.5 秒 → 收尾（21~37）。
-    /// 效果（冻结 + 斩杀）在收尾快结束时触发，不是出牌瞬间。
+    /// 冻结绑定在起手第 18 帧（jn450_18）播到的那一刻（onFreeze，每次演出只触发一次）；
+    /// 斩杀仍然绑定在收尾 29add04 那一帧（onEffect，时机不变）。
     /// 抖动段只在 19/20/21 三帧里随机换，同一时刻只有一帧。
     /// </summary>
     public static async Task PlayPurgatoryNightAsync(Creature owner, ICombatState? combatState,
-        Func<Task>? onEffect = null)
+        Func<Task>? onEffect = null, Func<Task>? onFreeze = null)
     {
         JinAnimatedBody? body = JinAnimatedBody.Active;
         if (body == null || !GodotObject.IsInstanceValid(body))
         {
+            if (onFreeze != null) await onFreeze();
             if (onEffect != null) await onEffect();
             return;
         }
@@ -542,6 +565,7 @@ public static class JinCinematics
         {
             MainFile.Logger.Info("[JinMod] 炼狱冰夜：极速模式，跳过演出直接结算");
             try { body.PlayIdle(); } catch { }
+            if (onFreeze != null) await onFreeze();
             if (onEffect != null) await onEffect();
             return;
         }
@@ -552,10 +576,24 @@ public static class JinCinematics
             try { body.ClearTrail(); } catch { }
 
             // ---- 1. 起手 00~21 ----
+            double animStartAt = Time.GetTicksMsec() / 1000.0;
             body.PlayPurgatoryNight();
             float intro = body.DurationOf("purgatory_night");
             try { body.SuppressGenericAttack(intro + 0.3f); } catch { }
-            await Cmd.CustomScaledWait(intro, intro, ignoreCombatEnd: true);
+
+            // 冻结与第 18 帧（jn450_18）绑定：该帧第一次出现的那一刻结算
+            float freezeAt = body.TimeOfFrameEnd("purgatory_night", PurgatoryFreezeFrame - 1);
+            await WaitUntilAnimTime(freezeAt, animStartAt);
+            if (!BodyAlive(body)) return;
+
+            if (onFreeze != null)
+            {
+                try { await onFreeze(); }
+                catch (Exception e) { MainFile.Logger.Warn($"[JinMod] 炼狱冰夜冻结结算失败（已忽略）：{e.Message}"); }
+            }
+
+            // 起手剩下的部分播完（用绝对时间点，避免两次等待串行累加）
+            await WaitUntilAnimTime(intro, animStartAt);
             if (!BodyAlive(body)) return;
 
             // ---- 2. 定格随机抖动（19/20/21）----

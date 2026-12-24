@@ -80,5 +80,11 @@
   "JINMOD-PRACTICE_POWER.title": "练习",
   "JINMOD-PRACTICE_POWER.description": "在你的回合结束时，给手牌中的1张牌添加保留。",
   "JINMOD-PRACTICE_POWER.smartDescription": "在你的回合结束时，给手牌中的{Amount}张牌添加保留。",
-  "JINMOD-PRACTICE_POWER.selectionScreenPrompt": "选择要添加保留的卡牌。"
+  "JINMOD-PRACTICE_POWER.selectionScreenPrompt": "选择要添加保留的卡牌。",
+  "JINMOD-UNRESTRAINED_POWER.title": "自如",
+  "JINMOD-UNRESTRAINED_POWER.description": "当你打出手牌时，若其在手中的位置和本回合打出的上一张牌相同，抽1张牌。",
+  "JINMOD-UNRESTRAINED_POWER.smartDescription": "当你打出手牌时，若其在手中的位置和本回合打出的上一张牌相同，抽{Amount}张牌。",
+  "JINMOD-ICE_WALL_PLUS_POWER.title": "冰墙+",
+  "JINMOD-ICE_WALL_PLUS_POWER.description": "每回合开始时减少1层，并添加1张冰花+到你的手牌。",
+  "JINMOD-ICE_WALL_PLUS_POWER.smartDescription": "还剩{Amount}层：每回合开始减1层并给1张冰花+。"
 }

@@ -10,7 +10,7 @@ using MegaCrit.Sts2.Core.ValueProps;
 namespace JinMod.JinModCode.Cards;
 
 /// <summary>
-/// 连段学习。1 费技能，普通。
+/// 编排（原「连段学习」，ID 未变）。1 费技能，普通。
 /// 获得 5(8) 点格挡。给手牌中的一张牌添加保留。
 ///
 /// 加保留的部分参考原版「响指」（Snap）：打开手牌选择界面，
